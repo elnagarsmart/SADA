@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../app.dart';
 import '../models.dart';
+import '../platform/bytes.dart';
 import '../theme.dart';
 
 class RecordingDetailScreen extends StatefulWidget {
@@ -20,6 +21,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
   List<ShareEntry> _shares = const [];
   bool _playing = false;
   bool _busy = false;
+  late String _title = widget.recording.title;
   String? _error;
   Duration _position = Duration.zero;
   Duration _total = Duration.zero;
@@ -166,6 +168,61 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
     }
   }
 
+  void _show(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _download() async {
+    if (!supportsFileDownload) {
+      _show('التنزيل المباشر متاح في تطبيقات الجوال والكمبيوتر.');
+      return;
+    }
+    setState(() => _busy = true);
+    try {
+      final url = await SadaScope.of(context).recordings.signedUrl(widget.recording.storagePath);
+      final bytes = await readFileBytes(url);
+      final extension = widget.recording.storagePath.split('.').last;
+      final path = await saveDownload(bytes, '$_title.$extension');
+      _show('تم حفظ الملف في: $path');
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _error = 'تعذر التنزيل: $error');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _rename() async {
+    final controller = TextEditingController(text: _title);
+    final value = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('اسم التسجيل'),
+        content: TextField(controller: controller, autofocus: true),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('إلغاء')),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, controller.text.trim()),
+            child: const Text('حفظ'),
+          ),
+        ],
+      ),
+    );
+    if (value == null || value.isEmpty || value == _title) return;
+    setState(() => _busy = true);
+    try {
+      await SadaScope.of(context).recordings.rename(widget.recording, value);
+      if (!mounted) return;
+      setState(() => _title = value);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _error = 'تعذر تغيير الاسم: $error');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _addSegment() async {
     final controller = TextEditingController();
     final value = await showDialog<String>(
@@ -208,9 +265,20 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
     final recording = widget.recording;
     return Scaffold(
       appBar: AppBar(
-        title: Text(recording.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+        title: Text(_title, maxLines: 1, overflow: TextOverflow.ellipsis),
         actions: [
+          if (recording.isMine || recording.canDownload)
+            IconButton(
+              tooltip: 'تنزيل',
+              onPressed: _busy ? null : _download,
+              icon: const Icon(Icons.download_rounded),
+            ),
           if (recording.isMine) ...[
+            IconButton(
+              tooltip: 'تغيير الاسم',
+              onPressed: _busy ? null : _rename,
+              icon: const Icon(Icons.edit_outlined),
+            ),
             IconButton(
               tooltip: 'مشاركة',
               onPressed: _busy ? null : _shareSheet,
