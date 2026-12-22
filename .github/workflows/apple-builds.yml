@@ -1,8 +1,10 @@
 name: SADA Apple builds
 
+# macOS runners are scarce on this account: jobs queue and are cancelled after
+# 15 minutes without a runner. Run this workflow by hand (or on a tag) when one
+# is available instead of firing it on every push.
 on:
   push:
-    branches: [main, app-foundation]
     tags: ["v*"]
   workflow_dispatch:
 
