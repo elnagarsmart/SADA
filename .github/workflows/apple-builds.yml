@@ -1,0 +1,87 @@
+name: SADA Apple builds
+
+on:
+  push:
+    branches: [main, app-foundation]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    name: macOS DMG
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Generate native platform folders
+        run: flutter create --platforms=android,ios,windows,macos --org com.elnagarsmart --project-name sada .
+      - name: Add microphone usage description
+        run: |
+          python3 - <<'PY'
+          import plistlib
+          from pathlib import Path
+          for target in ["macos/Runner/Info.plist", "ios/Runner/Info.plist"]:
+              p = Path(target)
+              if not p.exists():
+                  continue
+              data = plistlib.loads(p.read_bytes())
+              data["NSMicrophoneUsageDescription"] = "SADA needs microphone access to record audio you choose to save."
+              p.write_bytes(plistlib.dumps(data, fmt=plistlib.FMT_XML))
+          PY
+      - run: flutter pub get
+      - run: >
+          flutter build macos --release
+          --dart-define=SUPABASE_URL=${{ vars.SADA_SUPABASE_URL }}
+          --dart-define=SUPABASE_ANON_KEY=${{ vars.SADA_SUPABASE_ANON_KEY }}
+      - name: Package DMG
+        run: |
+          mkdir -p dist
+          hdiutil create -volname SADA -srcfolder build/macos/Build/Products/Release/sada.app -ov -format UDZO dist/SADA-macOS.dmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SADA-macOS
+          path: dist/SADA-macOS.dmg
+          if-no-files-found: error
+          retention-days: 30
+
+  ios:
+    name: iOS unsigned build
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Generate native platform folders
+        run: flutter create --platforms=android,ios,windows,macos --org com.elnagarsmart --project-name sada .
+      - name: Add microphone usage description
+        run: |
+          python3 - <<'PY'
+          import plistlib
+          from pathlib import Path
+          p = Path("ios/Runner/Info.plist")
+          data = plistlib.loads(p.read_bytes())
+          data["NSMicrophoneUsageDescription"] = "SADA needs microphone access to record audio you choose to save."
+          p.write_bytes(plistlib.dumps(data, fmt=plistlib.FMT_XML))
+          PY
+      - run: flutter pub get
+      - run: >
+          flutter build ios --release --no-codesign
+          --dart-define=SUPABASE_URL=${{ vars.SADA_SUPABASE_URL }}
+          --dart-define=SUPABASE_ANON_KEY=${{ vars.SADA_SUPABASE_ANON_KEY }}
+      - name: Package unsigned iOS app bundle
+        run: |
+          mkdir -p dist
+          cd build/ios/iphoneos
+          zip -r ../../../dist/SADA-iOS-unsigned.zip Runner.app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SADA-iOS-unsigned
+          path: dist/SADA-iOS-unsigned.zip
+          if-no-files-found: error
+          retention-days: 30
