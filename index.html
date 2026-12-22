@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d1c">
+<title>SADA | صدى — تنزيل التطبيق</title>
+<meta name="description" content="نزّل تطبيق SADA الأصلي لأندرويد وويندوز وماك.">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 15% 5%,#27305c 0,transparent 38%),linear-gradient(145deg,#090d1c,#10152c 55%,#080b16);color:#f6f7ff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+main{width:min(940px,calc(100% - 32px));margin:0 auto;padding:64px 0 42px}.brand{display:flex;align-items:center;gap:14px}.mark{width:54px;height:54px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(135deg,#a18bff,#49c9e8);font-size:27px;box-shadow:0 12px 35px #5f71de55}.brand h1{font-size:25px;margin:0;letter-spacing:3px}.brand p{margin:3px 0 0;color:#abb4d2;font-size:13px}
+h2{font-size:clamp(30px,5vw,48px);line-height:1.2;margin:55px 0 12px}.sub{color:#b7bfd9;line-height:1.8;max-width:650px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px;margin-top:30px}.card{padding:22px;border:1px solid #ffffff1b;background:#ffffff0b;border-radius:23px;backdrop-filter:blur(14px)}.card .ico{font-size:30px}.card h3{margin:13px 0 5px}.card p{margin:0 0 20px;color:#aeb7d2;font-size:13px;min-height:40px}.btn{display:block;text-align:center;text-decoration:none;padding:13px 15px;background:linear-gradient(100deg,#9282ff,#49bfe5);color:#07101d;border-radius:13px;font-weight:800}.btn.disabled{background:#27304b;color:#9ca8c8;pointer-events:none}.small{font-size:12px;color:#9ca8c8;margin-top:12px;line-height:1.7}.status{margin-top:20px;padding:13px 16px;border-radius:14px;background:#ffffff0b;color:#b8c2de;font-size:13px}.footer{margin-top:38px;color:#828eaf;font-size:12px;line-height:1.8}.footer a{color:#9bcbf4}
+@media(max-width:560px){main{padding-top:34px}.grid{grid-template-columns:1fr}.card p{min-height:0}}
+</style>
+</head>
+<body><main>
+<div class="brand"><div class="mark">〰</div><div><h1>SADA</h1><p>صدى • تسجيلاتك الصوتية في مكان واحد</p></div></div>
+<h2>نزّل SADA على جهازك.</h2>
+<p class="sub">تطبيق مستقل لأجهزتك، وليس نسخة ويب قابلة للتثبيت. اختر نظام جهازك واضغط تنزيل لتحصل على ملف التثبيت المناسب.</p>
+<section class="grid">
+<article class="card"><div class="ico">🤖</div><h3>Android</h3><p>ملف APK للتثبيت على هاتفك أو جهازك اللوحي.</p><a id="android" class="btn disabled" href="#">جارٍ تجهيز الرابط</a><div class="small">قد يطلب Android تأكيد تثبيت التطبيقات من خارج المتجر.</div></article>
+<article class="card"><div class="ico">🪟</div><h3>Windows</h3><p>مثبّت EXE لأجهزة الكمبيوتر واللابتوب.</p><a id="windows" class="btn disabled" href="#">جارٍ تجهيز الرابط</a><div class="small">يدعم Windows 10 وWindows 11 بعد اختبار التوافق.</div></article>
+<article class="card"><div class="ico">🍎</div><h3>macOS</h3><p>حزمة DMG لأجهزة Mac.</p><a id="macos" class="btn disabled" href="#">جارٍ تجهيز الرابط</a><div class="small">التوزيع الموثوق يحتاج توقيع Apple وتوثيق التطبيق.</div></article>
+<article class="card"><div class="ico">📱</div><h3>iPhone / iPad</h3><p>نسخة iOS رسمية عبر App Store أو TestFlight.</p><a id="ios" class="btn disabled" href="#">قريبًا عبر Apple</a><div class="small">ملف IPA غير الموقّع ليس تثبيتًا مباشرًا على iPhone.</div></article>
+</section>
+<div id="status" class="status">لم يتم نشر ملفات تثبيت حتى الآن. ستظهر روابط التنزيل هنا تلقائيًا بعد اكتمال إصدار GitHub.</div>
+<div class="footer">© SADA. مشروع مستقل. <a href="https://github.com/elnagarsmart/SADA">المصدر والتحديثات</a>.</div>
+</main>
+<script>
+(async()=>{
+  const status=document.getElementById('status');
+  const set=(id,url)=>{const a=document.getElementById(id);if(url){a.href=url;a.classList.remove('disabled');a.textContent='تنزيل مباشر';a.setAttribute('download','');}};
+  try{
+    const response=await fetch('https://api.github.com/repos/elnagarsmart/SADA/releases/latest',{headers:{'Accept':'application/vnd.github+json'}});
+    if(!response.ok) throw new Error('No published release');
+    const release=await response.json();
+    const assets=release.assets||[];
+    const find=(pattern)=>assets.find(x=>pattern.test(x.name));
+    const android=find(/SADA.*Android.*\.apk$|app-release\.apk$/i);
+    const windows=find(/SADA.*Windows.*Setup.*\.exe$/i);
+    const mac=find(/SADA.*macOS.*\.dmg$/i);
+    set('android',android?.browser_download_url);
+    set('windows',windows?.browser_download_url);
+    set('macos',mac?.browser_download_url);
+    const ready=[android,windows,mac].filter(Boolean).length;
+    status.textContent=ready ? ('أحدث إصدار: '+release.tag_name+' — روابط التنزيل المتاحة: '+ready+' من 3.') : 'الإصدار منشور، لكن ملفات التثبيت غير موجودة في هذا الإصدار.';
+  }catch(e){status.textContent='ملفات التثبيت لم تُنشر بعد. افتح صفحة الإصدارات لمعرفة حالة البناء.';}
+})();
+</script>
+</body></html>
