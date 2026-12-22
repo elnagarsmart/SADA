@@ -1,18 +1,63 @@
-name: SADA native builds
+name: SADA builds
 
 on:
   push:
-    branches: [main]
+    branches: [main, app-foundation]
     tags: ["v*"]
   workflow_dispatch:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
+
+env:
+  SUPABASE_URL: ${{ vars.SADA_SUPABASE_URL }}
+  SUPABASE_ANON_KEY: ${{ vars.SADA_SUPABASE_ANON_KEY }}
 
 jobs:
+  analyze:
+    name: Analyze
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter pub get
+      - run: flutter analyze
+
+  web:
+    name: Web build (test harness)
+    runs-on: ubuntu-latest
+    needs: analyze
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter create --platforms=web --org com.elnagarsmart --project-name sada .
+      - run: flutter pub get
+      - run: >
+          flutter build web --release
+          --dart-define=SUPABASE_URL=${{ vars.SADA_SUPABASE_URL }}
+          --dart-define=SUPABASE_ANON_KEY=${{ vars.SADA_SUPABASE_ANON_KEY }}
+          --base-href /SADA/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SADA-web
+          path: build/web
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/app-foundation'
+        with:
+          path: build/web
+
   android:
     name: Android APK
     runs-on: ubuntu-latest
+    needs: analyze
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -20,20 +65,28 @@ jobs:
           channel: stable
       - name: Generate native platform folders
         run: flutter create --platforms=android,ios,windows,macos --org com.elnagarsmart --project-name sada .
-      - name: Add microphone permission
+      - name: Add microphone and network permissions
         run: |
-          python - <<'PY'
+          python3 - <<'PY'
           from pathlib import Path
           p = Path("android/app/src/main/AndroidManifest.xml")
           s = p.read_text()
-          permission = '    <uses-permission android:name="android.permission.RECORD_AUDIO" />\\n'
-          if "android.permission.RECORD_AUDIO" not in s:
-              pos = s.find(">") + 1
-              s = s[:pos] + "\\n" + permission + s[pos:]
-              p.write_text(s)
+          needed = [
+              '<uses-permission android:name="android.permission.RECORD_AUDIO" />',
+              '<uses-permission android:name="android.permission.INTERNET" />',
+          ]
+          for line in needed:
+              key = line.split('"')[1]
+              if key not in s:
+                  pos = s.find(">") + 1
+                  s = s[:pos] + "\n    " + line + s[pos:]
+          p.write_text(s)
           PY
       - run: flutter pub get
-      - run: flutter build apk --release
+      - run: >
+          flutter build apk --release
+          --dart-define=SUPABASE_URL=${{ vars.SADA_SUPABASE_URL }}
+          --dart-define=SUPABASE_ANON_KEY=${{ vars.SADA_SUPABASE_ANON_KEY }}
       - uses: actions/upload-artifact@v4
         with:
           name: SADA-Android
@@ -44,6 +97,7 @@ jobs:
   windows:
     name: Windows installer
     runs-on: windows-latest
+    needs: analyze
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -52,11 +106,14 @@ jobs:
       - name: Generate native platform folders
         run: flutter create --platforms=android,ios,windows,macos --org com.elnagarsmart --project-name sada .
       - run: flutter pub get
-      - run: flutter build windows --release
+      - run: >
+          flutter build windows --release
+          --dart-define=SUPABASE_URL=${{ vars.SADA_SUPABASE_URL }}
+          --dart-define=SUPABASE_ANON_KEY=${{ vars.SADA_SUPABASE_ANON_KEY }}
       - name: Build installer
         shell: pwsh
         run: |
-          $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\\ISCC.exe'
+          $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
           if (!(Test-Path $iscc)) { choco install innosetup -y --no-progress }
           & $iscc "SADA.iss"
       - uses: actions/upload-artifact@v4
@@ -69,6 +126,7 @@ jobs:
   macos:
     name: macOS DMG
     runs-on: macos-latest
+    needs: analyze
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -81,13 +139,19 @@ jobs:
           python3 - <<'PY'
           import plistlib
           from pathlib import Path
-          p = Path("macos/Runner/Info.plist")
-          data = plistlib.loads(p.read_bytes())
-          data["NSMicrophoneUsageDescription"] = "SADA needs microphone access to record audio you choose to save."
-          p.write_bytes(plistlib.dumps(data, fmt=plistlib.FMT_XML))
+          for target in ["macos/Runner/Info.plist", "ios/Runner/Info.plist"]:
+              p = Path(target)
+              if not p.exists():
+                  continue
+              data = plistlib.loads(p.read_bytes())
+              data["NSMicrophoneUsageDescription"] = "SADA needs microphone access to record audio you choose to save."
+              p.write_bytes(plistlib.dumps(data, fmt=plistlib.FMT_XML))
           PY
       - run: flutter pub get
-      - run: flutter build macos --release
+      - run: >
+          flutter build macos --release
+          --dart-define=SUPABASE_URL=${{ vars.SADA_SUPABASE_URL }}
+          --dart-define=SUPABASE_ANON_KEY=${{ vars.SADA_SUPABASE_ANON_KEY }}
       - name: Package DMG
         run: |
           mkdir -p dist
@@ -102,6 +166,7 @@ jobs:
   ios:
     name: iOS unsigned build
     runs-on: macos-latest
+    needs: analyze
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -120,7 +185,10 @@ jobs:
           p.write_bytes(plistlib.dumps(data, fmt=plistlib.FMT_XML))
           PY
       - run: flutter pub get
-      - run: flutter build ios --release --no-codesign
+      - run: >
+          flutter build ios --release --no-codesign
+          --dart-define=SUPABASE_URL=${{ vars.SADA_SUPABASE_URL }}
+          --dart-define=SUPABASE_ANON_KEY=${{ vars.SADA_SUPABASE_ANON_KEY }}
       - name: Package unsigned iOS app bundle
         run: |
           mkdir -p dist
@@ -135,7 +203,7 @@ jobs:
 
   publish:
     name: Publish Android and Windows release assets
-    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main'
     needs: [android, windows]
     runs-on: ubuntu-latest
     steps:

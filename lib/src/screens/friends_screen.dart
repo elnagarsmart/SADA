@@ -1,0 +1,244 @@
+import 'package:flutter/material.dart';
+
+import '../app.dart';
+import '../models.dart';
+import '../theme.dart';
+
+class FriendsScreen extends StatefulWidget {
+  const FriendsScreen({super.key});
+
+  @override
+  State<FriendsScreen> createState() => _FriendsScreenState();
+}
+
+class _FriendsScreenState extends State<FriendsScreen> {
+  final TextEditingController _query = TextEditingController();
+  List<FriendEntry> _entries = const [];
+  List<Profile> _results = const [];
+  bool _loading = true;
+  bool _searching = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _query.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    setState(() => _loading = true);
+    try {
+      final entries = await SadaScope.of(context).friends.load();
+      if (!mounted) return;
+      setState(() {
+        _entries = entries;
+        _error = null;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _error = error.toString());
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _search() async {
+    final text = _query.text.trim();
+    if (text.length < 2) return;
+    setState(() {
+      _searching = true;
+      _error = null;
+    });
+    try {
+      final results = await SadaScope.of(context).profiles.search(text);
+      if (!mounted) return;
+      setState(() => _results = results);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _error = error.toString());
+    } finally {
+      if (mounted) setState(() => _searching = false);
+    }
+  }
+
+  Future<void> _add(Profile profile) async {
+    try {
+      await SadaScope.of(context).friends.sendRequest(profile.id);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('تم إرسال طلب صداقة إلى ${profile.label}.')));
+      await _load();
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _error = error.toString());
+    }
+  }
+
+  Future<void> _respond(FriendEntry entry, bool accept) async {
+    try {
+      await SadaScope.of(context).friends.respond(entry.friendshipId, accept);
+      await _load();
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _error = error.toString());
+    }
+  }
+
+  Future<void> _remove(FriendEntry entry) async {
+    try {
+      await SadaScope.of(context).friends.remove(entry.friendshipId);
+      await _load();
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _error = error.toString());
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final incoming = _entries.where((entry) => entry.incoming && entry.isPending).toList();
+    final outgoing = _entries.where((entry) => !entry.incoming && entry.isPending).toList();
+    final friends = _entries.where((entry) => entry.isAccepted).toList();
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('الأصدقاء')),
+      body: Container(
+        decoration: SadaTheme.gradient,
+        child: SafeArea(
+          child: RefreshIndicator(
+            onRefresh: _load,
+            child: ListView(
+              padding: const EdgeInsets.all(18),
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _query,
+                        textInputAction: TextInputAction.search,
+                        onSubmitted: (_) => _search(),
+                        decoration: const InputDecoration(
+                          labelText: 'ابحث باسم المستخدم أو الاسم',
+                          prefixIcon: Icon(Icons.search_rounded),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    FilledButton(
+                      onPressed: _searching ? null : _search,
+                      child: _searching
+                          ? const SizedBox(
+                              height: 16, width: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                          : const Text('بحث'),
+                    ),
+                  ],
+                ),
+                if (_error != null) ...[
+                  const SizedBox(height: 10),
+                  Text(_error!, style: const TextStyle(color: SadaColors.danger, fontSize: 12)),
+                ],
+                if (_results.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  _section('نتائج البحث'),
+                  ..._results.map((profile) => _profileTile(
+                        profile,
+                        trailing: FilledButton.tonal(
+                          onPressed: () => _add(profile),
+                          child: const Text('إضافة'),
+                        ),
+                      )),
+                ],
+                if (_loading)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 26),
+                    child: Center(child: CircularProgressIndicator()),
+                  ),
+                if (incoming.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  _section('طلبات صداقة وصلتك'),
+                  ...incoming.map((entry) => _profileTile(
+                        entry.profile,
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              tooltip: 'قبول',
+                              onPressed: () => _respond(entry, true),
+                              icon: const Icon(Icons.check_circle_outline_rounded),
+                            ),
+                            IconButton(
+                              tooltip: 'رفض',
+                              onPressed: () => _respond(entry, false),
+                              icon: const Icon(Icons.cancel_outlined),
+                            ),
+                          ],
+                        ),
+                      )),
+                ],
+                if (outgoing.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  _section('طلبات بعتها'),
+                  ...outgoing.map((entry) => _profileTile(
+                        entry.profile,
+                        trailing: const Text('بانتظار الموافقة',
+                            style: TextStyle(color: SadaColors.muted, fontSize: 11)),
+                      )),
+                ],
+                const SizedBox(height: 16),
+                _section('أصدقائي (${friends.length})'),
+                if (friends.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 10),
+                    child: Text('لسه مفيش أصدقاء. ابحث باسم المستخدم وابعت طلب.',
+                        style: TextStyle(color: SadaColors.muted, fontSize: 12)),
+                  )
+                else
+                  ...friends.map((entry) => _profileTile(
+                        entry.profile,
+                        trailing: IconButton(
+                          tooltip: 'إزالة',
+                          onPressed: () => _remove(entry),
+                          icon: const Icon(Icons.person_remove_outlined),
+                        ),
+                      )),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _section(String title) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+    );
+  }
+
+  Widget _profileTile(Profile profile, {Widget? trailing}) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      decoration: BoxDecoration(
+        color: SadaColors.surfaceSoft,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: ListTile(
+        leading: CircleAvatar(
+          backgroundColor: const Color(0x33171D37),
+          child: Text(profile.label.characters.first),
+        ),
+        title: Text(profile.label, maxLines: 1, overflow: TextOverflow.ellipsis),
+        subtitle: Text('@${profile.username ?? ''}',
+            style: const TextStyle(fontSize: 11, color: SadaColors.muted)),
+        trailing: trailing,
+      ),
+    );
+  }
+}

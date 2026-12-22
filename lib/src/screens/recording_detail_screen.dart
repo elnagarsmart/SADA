@@ -1,0 +1,473 @@
+import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/material.dart';
+
+import '../app.dart';
+import '../models.dart';
+import '../theme.dart';
+
+class RecordingDetailScreen extends StatefulWidget {
+  const RecordingDetailScreen({super.key, required this.recording});
+
+  final Recording recording;
+
+  @override
+  State<RecordingDetailScreen> createState() => _RecordingDetailScreenState();
+}
+
+class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
+  final AudioPlayer _player = AudioPlayer();
+  List<TranscriptSegment> _segments = const [];
+  List<ShareEntry> _shares = const [];
+  bool _playing = false;
+  bool _busy = false;
+  String? _error;
+  Duration _position = Duration.zero;
+  Duration _total = Duration.zero;
+
+  @override
+  void initState() {
+    super.initState();
+    _player.onPlayerComplete.listen((_) {
+      if (mounted) setState(() => _playing = false);
+    });
+    _player.onPositionChanged.listen((value) {
+      if (mounted) setState(() => _position = value);
+    });
+    _player.onDurationChanged.listen((value) {
+      if (mounted) setState(() => _total = value);
+    });
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _player.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    try {
+      final services = SadaScope.of(context);
+      final segments = (widget.recording.canViewTranscript || widget.recording.isMine)
+          ? await services.transcripts.forRecording(widget.recording.id)
+          : <TranscriptSegment>[];
+      final shares = widget.recording.isMine
+          ? await services.shares.sharesFor(widget.recording)
+          : <ShareEntry>[];
+      if (!mounted) return;
+      setState(() {
+        _segments = segments;
+        _shares = shares;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _error = error.toString());
+    }
+  }
+
+  Future<void> _togglePlay() async {
+    try {
+      if (_playing) {
+        await _player.pause();
+        if (mounted) setState(() => _playing = false);
+        return;
+      }
+      final url = await SadaScope.of(context).recordings.signedUrl(widget.recording.storagePath);
+      await _player.play(UrlSource(url));
+      if (mounted) setState(() => _playing = true);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _error = 'تعذر التشغيل: $error');
+    }
+  }
+
+  Future<void> _delete() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('حذف التسجيل؟'),
+        content: const Text('هيتحذف التسجيل الأصلي من حسابك ومن أي مشاركة.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('إلغاء')),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('حذف')),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    setState(() => _busy = true);
+    try {
+      await SadaScope.of(context).recordings.delete(widget.recording);
+      if (!mounted) return;
+      Navigator.of(context).pop();
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = 'تعذر الحذف: $error';
+      });
+    }
+  }
+
+  Future<void> _shareSheet() async {
+    final services = SadaScope.of(context);
+    List<FriendEntry> friends;
+    try {
+      friends = (await services.friends.load()).where((entry) => entry.isAccepted).toList();
+    } catch (error) {
+      setState(() => _error = error.toString());
+      return;
+    }
+    if (!mounted) return;
+    if (friends.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('ضيف صديق الأول عشان تقدر تشارك معاه.')),
+      );
+      return;
+    }
+    final result = await showModalBottomSheet<_ShareChoice>(
+      context: context,
+      backgroundColor: const Color(0xFF11162B),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) => _ShareSheet(friends: friends),
+    );
+    if (result == null) return;
+    setState(() => _busy = true);
+    try {
+      await services.shares.share(
+        recording: widget.recording,
+        recipientId: result.friendId,
+        canDownload: result.canDownload,
+        canViewTranscript: result.canViewTranscript,
+        canReshare: result.canReshare,
+      );
+      await _load();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تمت المشاركة.')));
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _error = 'تعذر المشاركة: $error');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _revoke(ShareEntry share) async {
+    setState(() => _busy = true);
+    try {
+      await SadaScope.of(context).shares.revoke(share.id);
+      await _load();
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _error = error.toString());
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _addSegment() async {
+    final controller = TextEditingController();
+    final value = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('إضافة نص للتسجيل'),
+        content: TextField(
+          controller: controller,
+          maxLines: 3,
+          decoration: const InputDecoration(labelText: 'النص'),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('إلغاء')),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, controller.text.trim()),
+            child: const Text('إضافة'),
+          ),
+        ],
+      ),
+    );
+    if (value == null || value.isEmpty) return;
+    setState(() => _busy = true);
+    try {
+      await SadaScope.of(context).transcripts.addSegment(
+            recordingId: widget.recording.id,
+            content: value,
+            startSeconds: _position.inMilliseconds / 1000,
+          );
+      await _load();
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _error = error.toString());
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final recording = widget.recording;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(recording.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+        actions: [
+          if (recording.isMine) ...[
+            IconButton(
+              tooltip: 'مشاركة',
+              onPressed: _busy ? null : _shareSheet,
+              icon: const Icon(Icons.ios_share_rounded),
+            ),
+            IconButton(
+              tooltip: 'حذف',
+              onPressed: _busy ? null : _delete,
+              icon: const Icon(Icons.delete_outline_rounded),
+            ),
+          ],
+        ],
+      ),
+      body: Container(
+        decoration: SadaTheme.gradient,
+        child: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.all(20),
+            children: [
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: SadaColors.surface,
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: SadaColors.border),
+                ),
+                child: Column(
+                  children: [
+                    IconButton.filled(
+                      onPressed: _togglePlay,
+                      iconSize: 34,
+                      padding: const EdgeInsets.all(18),
+                      icon: Icon(_playing ? Icons.pause_rounded : Icons.play_arrow_rounded),
+                    ),
+                    const SizedBox(height: 12),
+                    LinearProgressIndicator(
+                      value: _total.inMilliseconds == 0
+                          ? 0
+                          : (_position.inMilliseconds / _total.inMilliseconds).clamp(0.0, 1.0),
+                      minHeight: 3,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      '${_format(_position)} / '
+                      '${_total.inMilliseconds == 0 ? recording.durationText : _format(_total)}',
+                      style: const TextStyle(color: SadaColors.muted, fontSize: 12),
+                    ),
+                    if (!recording.isMine) ...[
+                      const SizedBox(height: 10),
+                      Text(
+                        recording.canDownload
+                            ? 'مشاركة من صاحب التسجيل — الاستماع والتنزيل مسموح'
+                            : 'مشاركة من صاحب التسجيل — الاستماع فقط',
+                        style: const TextStyle(color: SadaColors.muted, fontSize: 11),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              if (_error != null) ...[
+                const SizedBox(height: 12),
+                Text(_error!, style: const TextStyle(color: SadaColors.danger, fontSize: 12)),
+              ],
+              if (recording.isMine) ...[
+                const SizedBox(height: 18),
+                Row(
+                  children: [
+                    const Expanded(
+                      child: Text('المشاركات',
+                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                    ),
+                    Text('${_shares.length}',
+                        style: const TextStyle(color: SadaColors.muted, fontSize: 12)),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                if (_shares.isEmpty)
+                  const Text('مفيش مشاركات لحد الآن.',
+                      style: TextStyle(color: SadaColors.muted, fontSize: 12))
+                else
+                  ..._shares.map((share) => Container(
+                        margin: const EdgeInsets.only(bottom: 8),
+                        decoration: BoxDecoration(
+                          color: SadaColors.surfaceSoft,
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: ListTile(
+                          title: Text(share.recipient?.label ?? 'مستخدم'),
+                          subtitle: Text(
+                            [
+                              if (share.canDownload) 'تنزيل',
+                              if (share.canViewTranscript) 'نص',
+                              if (share.canReshare) 'إعادة مشاركة',
+                              if (!share.canDownload &&
+                                  !share.canViewTranscript &&
+                                  !share.canReshare)
+                                'استماع فقط',
+                            ].join(' • '),
+                            style: const TextStyle(fontSize: 11),
+                          ),
+                          trailing: IconButton(
+                            tooltip: 'إلغاء المشاركة',
+                            onPressed: _busy ? null : () => _revoke(share),
+                            icon: const Icon(Icons.link_off_rounded),
+                          ),
+                        ),
+                      )),
+              ],
+              const SizedBox(height: 18),
+              Row(
+                children: [
+                  const Expanded(
+                    child: Text('النص والتفريغ',
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  ),
+                  if (recording.isMine)
+                    TextButton.icon(
+                      onPressed: _busy ? null : _addSegment,
+                      icon: const Icon(Icons.add_rounded, size: 18),
+                      label: const Text('إضافة'),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              if (_segments.isEmpty)
+                const Text('مفيش نص محفوظ للتسجيل ده.',
+                    style: TextStyle(color: SadaColors.muted, fontSize: 12))
+              else
+                ..._segments.map((segment) => Container(
+                      margin: const EdgeInsets.only(bottom: 8),
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: SadaColors.surfaceSoft,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(segment.stamp,
+                              style: const TextStyle(color: SadaColors.accent, fontSize: 12)),
+                          const SizedBox(width: 12),
+                          Expanded(child: Text(segment.content, style: const TextStyle(height: 1.6))),
+                        ],
+                      ),
+                    )),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _format(Duration duration) {
+    final minutes = duration.inMinutes.remainder(60).toString().padLeft(2, '0');
+    final seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
+    return '$minutes:$seconds';
+  }
+}
+
+class _ShareChoice {
+  const _ShareChoice({
+    required this.friendId,
+    required this.canDownload,
+    required this.canViewTranscript,
+    required this.canReshare,
+  });
+
+  final String friendId;
+  final bool canDownload;
+  final bool canViewTranscript;
+  final bool canReshare;
+}
+
+class _ShareSheet extends StatefulWidget {
+  const _ShareSheet({required this.friends});
+
+  final List<FriendEntry> friends;
+
+  @override
+  State<_ShareSheet> createState() => _ShareSheetState();
+}
+
+class _ShareSheetState extends State<_ShareSheet> {
+  String? _selected;
+  bool _download = false;
+  bool _transcript = false;
+  bool _reshare = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(
+        left: 20,
+        right: 20,
+        top: 18,
+        bottom: MediaQuery.of(context).viewInsets.bottom + 20,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text('شارك التسجيل',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 4),
+          const Text('اختار صديق وحدد الصلاحيات.',
+              style: TextStyle(color: SadaColors.muted, fontSize: 12)),
+          const SizedBox(height: 12),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: 220),
+            child: ListView.builder(
+              shrinkWrap: true,
+              itemCount: widget.friends.length,
+              itemBuilder: (context, index) {
+                final friend = widget.friends[index];
+                return RadioListTile<String>(
+                  value: friend.profile.id,
+                  groupValue: _selected,
+                  onChanged: (value) => setState(() => _selected = value),
+                  title: Text(friend.profile.label),
+                  subtitle: Text('@${friend.profile.username ?? ''}',
+                      style: const TextStyle(fontSize: 11)),
+                );
+              },
+            ),
+          ),
+          SwitchListTile(
+            value: _download,
+            onChanged: (value) => setState(() => _download = value),
+            title: const Text('السماح بالتنزيل'),
+          ),
+          SwitchListTile(
+            value: _transcript,
+            onChanged: (value) => setState(() => _transcript = value),
+            title: const Text('السماح برؤية النص'),
+          ),
+          SwitchListTile(
+            value: _reshare,
+            onChanged: (value) => setState(() => _reshare = value),
+            title: const Text('السماح بإعادة المشاركة'),
+          ),
+          const SizedBox(height: 8),
+          FilledButton(
+            onPressed: _selected == null
+                ? null
+                : () => Navigator.pop(
+                      context,
+                      _ShareChoice(
+                        friendId: _selected!,
+                        canDownload: _download,
+                        canViewTranscript: _transcript,
+                        canReshare: _reshare,
+                      ),
+                    ),
+            child: const Text('مشاركة'),
+          ),
+        ],
+      ),
+    );
+  }
+}
