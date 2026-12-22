@@ -12,7 +12,7 @@ class AuthService {
   Future<void> sendEmailCode(String email) async {
     final value = email.trim();
     if (value.isEmpty || !value.contains('@')) {
-      throw const AuthException('اكتب بريد إلكتروني صحيح.');
+      throw AuthException('اكتب بريد إلكتروني صحيح.');
     }
     await _client.auth.signInWithOtp(email: value);
   }
@@ -24,7 +24,7 @@ class AuthService {
       token: code.trim(),
     );
     if (response.session == null) {
-      throw const AuthException('الكود مش مقبول. جرب تاني أو اطلب كود جديد.');
+      throw AuthException('الكود مش مقبول. جرب تاني أو اطلب كود جديد.');
     }
   }
 

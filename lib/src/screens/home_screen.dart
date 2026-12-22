@@ -242,7 +242,7 @@ class _HomeScreenState extends State<HomeScreen> {
             radius: 22,
             backgroundColor: const Color(0x33171D37),
             child: Text(
-              widget.profile.label.characters.first,
+              widget.profile.label.substring(0, 1),
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
           ),

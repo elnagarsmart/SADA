@@ -232,7 +232,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
       child: ListTile(
         leading: CircleAvatar(
           backgroundColor: const Color(0x33171D37),
-          child: Text(profile.label.characters.first),
+          child: Text(profile.label.substring(0, 1)),
         ),
         title: Text(profile.label, maxLines: 1, overflow: TextOverflow.ellipsis),
         subtitle: Text('@${profile.username ?? ''}',

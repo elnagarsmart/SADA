@@ -425,10 +425,12 @@ class _ShareSheetState extends State<_ShareSheet> {
               itemCount: widget.friends.length,
               itemBuilder: (context, index) {
                 final friend = widget.friends[index];
-                return RadioListTile<String>(
-                  value: friend.profile.id,
-                  groupValue: _selected,
-                  onChanged: (value) => setState(() => _selected = value),
+                final selected = _selected == friend.profile.id;
+                return ListTile(
+                  onTap: () => setState(() => _selected = friend.profile.id),
+                  leading: Icon(selected
+                      ? Icons.radio_button_checked_rounded
+                      : Icons.radio_button_unchecked_rounded),
                   title: Text(friend.profile.label),
                   subtitle: Text('@${friend.profile.username ?? ''}',
                       style: const TextStyle(fontSize: 11)),
