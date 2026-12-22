@@ -1,0 +1,151 @@
+name: SADA native builds
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    name: Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Generate native platform folders
+        run: flutter create --platforms=android,ios,windows,macos --org com.elnagarsmart --project-name sada .
+      - name: Add microphone permission
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+          permission = '    <uses-permission android:name="android.permission.RECORD_AUDIO" />\\n'
+          if "android.permission.RECORD_AUDIO" not in s:
+              pos = s.find(">") + 1
+              s = s[:pos] + "\\n" + permission + s[pos:]
+              p.write_text(s)
+          PY
+      - run: flutter pub get
+      - run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SADA-Android
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 30
+
+  windows:
+    name: Windows installer
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Generate native platform folders
+        run: flutter create --platforms=android,ios,windows,macos --org com.elnagarsmart --project-name sada .
+      - run: flutter pub get
+      - run: flutter build windows --release
+      - name: Build installer
+        shell: pwsh
+        run: |
+          $iscc = "$env:ProgramFiles(x86)\\Inno Setup 6\\ISCC.exe"
+          if (!(Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          & $iscc "SADA.iss"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SADA-Windows
+          path: dist/SADA-Windows-Setup.exe
+          if-no-files-found: error
+          retention-days: 30
+
+  macos:
+    name: macOS DMG
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Generate native platform folders
+        run: flutter create --platforms=android,ios,windows,macos --org com.elnagarsmart --project-name sada .
+      - name: Add microphone usage description
+        run: |
+          python3 - <<'PY'
+          import plistlib
+          from pathlib import Path
+          p = Path("macos/Runner/Info.plist")
+          data = plistlib.loads(p.read_bytes())
+          data["NSMicrophoneUsageDescription"] = "SADA needs microphone access to record audio you choose to save."
+          p.write_bytes(plistlib.dumps(data, fmt=plistlib.FMT_XML))
+          PY
+      - run: flutter pub get
+      - run: flutter build macos --release
+      - name: Package DMG
+        run: |
+          mkdir -p dist
+          hdiutil create -volname SADA -srcfolder build/macos/Build/Products/Release/sada.app -ov -format UDZO dist/SADA-macOS.dmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SADA-macOS
+          path: dist/SADA-macOS.dmg
+          if-no-files-found: error
+          retention-days: 30
+
+  ios:
+    name: iOS unsigned build
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Generate native platform folders
+        run: flutter create --platforms=android,ios,windows,macos --org com.elnagarsmart --project-name sada .
+      - name: Add microphone usage description
+        run: |
+          python3 - <<'PY'
+          import plistlib
+          from pathlib import Path
+          p = Path("ios/Runner/Info.plist")
+          data = plistlib.loads(p.read_bytes())
+          data["NSMicrophoneUsageDescription"] = "SADA needs microphone access to record audio you choose to save."
+          p.write_bytes(plistlib.dumps(data, fmt=plistlib.FMT_XML))
+          PY
+      - run: flutter pub get
+      - run: flutter build ios --release --no-codesign
+      - name: Package unsigned iOS app bundle
+        run: |
+          mkdir -p dist
+          cd build/ios/iphoneos
+          zip -r ../../../dist/SADA-iOS-unsigned.zip Runner.app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SADA-iOS-unsigned
+          path: dist/SADA-iOS-unsigned.zip
+          if-no-files-found: error
+          retention-days: 30
+
+  publish:
+    name: Publish release assets
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [android, windows, macos, ios]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true
+          make_latest: true
