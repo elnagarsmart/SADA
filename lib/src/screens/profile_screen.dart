@@ -1,6 +1,9 @@
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../app.dart';
+import '../platform/bytes.dart';
 import '../theme.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -18,6 +21,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   bool _busy = false;
   String? _error;
   String? _notice;
+  String? _avatarPath;
 
   @override
   void initState() {
@@ -41,12 +45,57 @@ class _ProfileScreenState extends State<ProfileScreen> {
         _username.text = profile?.username ?? '';
         _displayName.text = profile?.displayName ?? '';
         _bio.text = profile?.bio ?? '';
+        _avatarPath = profile?.avatarPath;
       });
     } catch (error) {
       if (!mounted) return;
       setState(() => _error = error.toString());
     } finally {
       if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _pickAvatar() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+      _notice = null;
+    });
+    try {
+      final result = await FilePicker.platform.pickFiles(
+        type: FileType.image,
+        allowMultiple: false,
+        withData: kIsWeb,
+      );
+      if (result == null || result.files.isEmpty) {
+        setState(() => _busy = false);
+        return;
+      }
+      final picked = result.files.single;
+      Uint8List? bytes = picked.bytes;
+      if (bytes == null && picked.path != null) {
+        bytes = await readFileBytes(picked.path!);
+      }
+      if (bytes == null) {
+        setState(() {
+          _busy = false;
+          _error = 'تعذر الوصول إلى الصورة.';
+        });
+        return;
+      }
+      final extension = (picked.extension ?? 'jpg').toLowerCase() == 'png' ? 'png' : 'jpg';
+      final services = SadaScope.of(context);
+      final path = await services.profiles.uploadAvatar(bytes, extension);
+      if (!mounted) return;
+      setState(() {
+        _avatarPath = path;
+        _notice = 'تم تحديث الصورة.';
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _error = 'تعذر رفع الصورة: $error');
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
@@ -87,6 +136,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  Widget _avatar() {
+    final path = _avatarPath;
+    if (path != null && path.isNotEmpty) {
+      final url = SadaScope.of(context).profiles.publicAvatarUrl(path);
+      return CircleAvatar(radius: 34, backgroundImage: NetworkImage(url));
+    }
+    return const CircleAvatar(
+      radius: 34,
+      backgroundColor: Color(0x33171D37),
+      child: Icon(Icons.person_outline_rounded, size: 30),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final email = SadaScope.of(context).auth.currentUser?.email ?? '';
@@ -100,9 +162,31 @@ class _ProfileScreenState extends State<ProfileScreen> {
               : ListView(
                   padding: const EdgeInsets.all(20),
                   children: [
-                    Text(email,
-                        style: const TextStyle(color: SadaColors.muted, fontSize: 12)),
-                    const SizedBox(height: 18),
+                    Row(
+                      children: [
+                        GestureDetector(
+                          onTap: _busy ? null : _pickAvatar,
+                          child: _avatar(),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(email,
+                                  style: const TextStyle(color: SadaColors.muted, fontSize: 12)),
+                              const SizedBox(height: 4),
+                              TextButton.icon(
+                                onPressed: _busy ? null : _pickAvatar,
+                                icon: const Icon(Icons.photo_camera_outlined, size: 18),
+                                label: const Text('تغيير الصورة'),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
                     TextField(
                       controller: _username,
                       textDirection: TextDirection.ltr,

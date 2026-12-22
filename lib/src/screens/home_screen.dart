@@ -26,6 +26,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final AudioRecorder _recorder = AudioRecorder();
+  late Profile _profile = widget.profile;
   final List<Recording> _mine = [];
   final List<Recording> _incoming = [];
   Timer? _timer;
@@ -55,8 +56,10 @@ class _HomeScreenState extends State<HomeScreen> {
       final services = SadaScope.of(context);
       final mine = await services.recordings.listMine();
       final incoming = await services.recordings.listSharedWithMe();
+      final profile = await services.profiles.mine();
       if (!mounted) return;
       setState(() {
+        if (profile != null) _profile = profile;
         _mine
           ..clear()
           ..addAll(mine);
@@ -237,25 +240,26 @@ class _HomeScreenState extends State<HomeScreen> {
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 8),
       child: Row(
         children: [
-          CircleAvatar(
-            radius: 22,
-            backgroundColor: const Color(0x33171D37),
-            child: Text(
-              widget.profile.label.substring(0, 1),
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
+          GestureDetector(
+            onTap: () async {
+              await Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const ProfileScreen()),
+              );
+              await _refresh();
+            },
+            child: _avatar(),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(widget.profile.label,
+                Text(_profile.label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                if ((widget.profile.username ?? '').isNotEmpty)
-                  Text('@${widget.profile.username}',
+                if ((_profile.username ?? '').isNotEmpty)
+                  Text('@${_profile.username}',
                       style: const TextStyle(color: SadaColors.muted, fontSize: 12)),
               ],
             ),
@@ -275,6 +279,22 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: const Icon(Icons.person_outline_rounded),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _avatar() {
+    final path = _profile.avatarPath;
+    if (path != null && path.isNotEmpty) {
+      final url = SadaScope.of(context).profiles.publicAvatarUrl(path);
+      return CircleAvatar(radius: 22, backgroundImage: NetworkImage(url));
+    }
+    return CircleAvatar(
+      radius: 22,
+      backgroundColor: const Color(0x33171D37),
+      child: Text(
+        _profile.label.substring(0, 1),
+        style: const TextStyle(fontWeight: FontWeight.bold),
       ),
     );
   }

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models.dart';
@@ -35,6 +37,30 @@ class ProfileService {
       'bio': (bio ?? '').trim().isEmpty ? null : bio!.trim(),
       'updated_at': DateTime.now().toUtc().toIso8601String(),
     }).eq('id', uid);
+  }
+
+  /// Uploads a new profile picture and stores its path on the profile.
+  Future<String> uploadAvatar(Uint8List bytes, String extension) async {
+    final uid = _client.auth.currentUser?.id;
+    if (uid == null) throw StateError('لازم تسجل دخول الأول.');
+    final path = '$uid/avatar.$extension';
+    await _client.storage.from('avatars').uploadBinary(
+          path,
+          bytes,
+          fileOptions: FileOptions(
+            contentType: extension == 'png' ? 'image/png' : 'image/jpeg',
+            upsert: true,
+          ),
+        );
+    await _client.from('profiles').update({
+      'avatar_path': path,
+      'updated_at': DateTime.now().toUtc().toIso8601String(),
+    }).eq('id', uid);
+    return path;
+  }
+
+  String publicAvatarUrl(String path) {
+    return _client.storage.from('avatars').getPublicUrl(path);
   }
 
   Future<List<Profile>> search(String query) async {
