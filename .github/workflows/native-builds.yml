@@ -26,10 +26,10 @@ jobs:
           from pathlib import Path
           p = Path("android/app/src/main/AndroidManifest.xml")
           s = p.read_text()
-          permission = '    <uses-permission android:name="android.permission.RECORD_AUDIO" />\\n'
+          permission = '    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n'
           if "android.permission.RECORD_AUDIO" not in s:
               pos = s.find(">") + 1
-              s = s[:pos] + "\\n" + permission + s[pos:]
+              s = s[:pos] + "\n" + permission + s[pos:]
               p.write_text(s)
           PY
       - run: flutter pub get
@@ -56,7 +56,7 @@ jobs:
       - name: Build installer
         shell: pwsh
         run: |
-          $iscc = "$env:ProgramFiles(x86)\\Inno Setup 6\\ISCC.exe"
+          $iscc = "$env:ProgramFiles(x86)\Inno Setup 6\ISCC.exe"
           if (!(Test-Path $iscc)) { choco install innosetup -y --no-progress }
           & $iscc "SADA.iss"
       - uses: actions/upload-artifact@v4
