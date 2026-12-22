@@ -19,6 +19,7 @@
     "react": "19.1.1",
     "react-dom": "19.1.1",
     "@capacitor/core": "^7.4.3",
+    "@capacitor/android": "^7.4.3",
     "@capacitor/ios": "^7.4.3"
   },
   "devDependencies": {
