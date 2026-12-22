@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../app.dart';
-import '../models.dart';
 import '../theme.dart';
 
 class ProfileScreen extends StatefulWidget {
