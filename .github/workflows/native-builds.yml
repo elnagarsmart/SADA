@@ -26,10 +26,10 @@ jobs:
           from pathlib import Path
           p = Path("android/app/src/main/AndroidManifest.xml")
           s = p.read_text()
-          permission = '    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n'
+          permission = '    <uses-permission android:name="android.permission.RECORD_AUDIO" />\\n'
           if "android.permission.RECORD_AUDIO" not in s:
               pos = s.find(">") + 1
-              s = s[:pos] + "\n" + permission + s[pos:]
+              s = s[:pos] + "\\n" + permission + s[pos:]
               p.write_text(s)
           PY
       - run: flutter pub get
@@ -56,7 +56,7 @@ jobs:
       - name: Build installer
         shell: pwsh
         run: |
-          $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\\ISCC.exe'
           if (!(Test-Path $iscc)) { choco install innosetup -y --no-progress }
           & $iscc "SADA.iss"
       - uses: actions/upload-artifact@v4
@@ -134,9 +134,9 @@ jobs:
           retention-days: 30
 
   publish:
-    name: Publish release assets
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: [android, windows, macos, ios]
+    name: Publish Android and Windows release assets
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+    needs: [android, windows]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -146,6 +146,7 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'v1.0.0' }}
           files: dist/*
           generate_release_notes: true
           make_latest: true
