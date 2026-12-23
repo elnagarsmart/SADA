@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../app.dart';
 import '../platform/bytes.dart';
 import '../theme.dart';
+import '../errors.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -56,7 +57,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       });
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = error.toString());
+      setState(() => _error = sadaErrorText(error, 'تعذر تحديث البيانات.'));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -108,7 +109,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       });
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = 'تعذر رفع الصورة: $error');
+      setState(() => _error = sadaErrorText(error, 'تعذر رفع الصورة.'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -151,7 +152,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       });
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = error.toString());
+      setState(() => _error = sadaErrorText(error, 'تعذر تحديث البيانات.'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

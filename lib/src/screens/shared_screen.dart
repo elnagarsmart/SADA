@@ -4,6 +4,7 @@ import '../app.dart';
 import '../models.dart';
 import '../theme.dart';
 import 'recording_detail_screen.dart';
+import '../errors.dart';
 
 class SharedScreen extends StatefulWidget {
   const SharedScreen({super.key});
@@ -35,7 +36,7 @@ class _SharedScreenState extends State<SharedScreen> {
       });
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = error.toString());
+      setState(() => _error = sadaErrorText(error, 'تعذر تحميل المشاركات.'));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -62,7 +63,7 @@ class _SharedScreenState extends State<SharedScreen> {
       await _load();
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = error.toString());
+      setState(() => _error = sadaErrorText(error, 'تعذر تحميل المشاركات.'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

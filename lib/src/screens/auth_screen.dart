@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../app.dart';
 import '../theme.dart';
 import '../widgets/glass.dart';
+import '../errors.dart';
 
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key});
@@ -62,18 +63,8 @@ class _AuthScreenState extends State<AuthScreen> {
     }
   }
 
-  String _readable(Object error) {
-    final text = error.toString();
-    if (text.contains('Invalid login credentials')) return 'بيانات الدخول غير صحيحة.';
-    if (text.contains('Email not confirmed')) return 'البريد لسه متأكدش.';
-    if (text.contains('rate limit') || text.contains('Too many')) {
-      return 'حاولت كتير في وقت قصير. استنى شوية وجرب تاني.';
-    }
-    if (text.contains('AuthException')) {
-      return text.replaceFirst('AuthException(message: ', '').replaceFirst(')', '');
-    }
-    return text;
-  }
+  String _readable(Object error) =>
+      sadaErrorText(error, 'تعذر إكمال الدخول. جرب تاني.');
 
   @override
   Widget build(BuildContext context) {

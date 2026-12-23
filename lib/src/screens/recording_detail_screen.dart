@@ -5,8 +5,8 @@ import '../app.dart';
 import '../models.dart';
 import '../platform/bytes.dart';
 import '../services/share_service.dart';
-import '../storage/storage_failure.dart';
 import '../theme.dart';
+import '../errors.dart';
 
 class RecordingDetailScreen extends StatefulWidget {
   const RecordingDetailScreen({super.key, required this.recording});
@@ -27,6 +27,13 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
   String? _error;
   Duration _position = Duration.zero;
   Duration _total = Duration.zero;
+
+  /// The player reports its duration late on web, so fall back to the length
+  /// stored with the recording until it does.
+  int get _totalMs {
+    if (_total.inMilliseconds > 0) return _total.inMilliseconds;
+    return (widget.recording.durationSeconds ?? 0) * 1000;
+  }
 
   @override
   void initState() {
@@ -107,7 +114,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
       if (!mounted) return;
       setState(() {
         _busy = false;
-        _error = 'تعذر الحذف: $error';
+        _error = sadaErrorText(error, 'تعذر حذف التسجيل.');
       });
     }
   }
@@ -118,7 +125,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
     try {
       friends = (await services.friends.load()).where((entry) => entry.isAccepted).toList();
     } catch (error) {
-      setState(() => _error = error.toString());
+      setState(() => _error = sadaErrorText(error, 'تعذر تحميل المشاركات.'));
       return;
     }
     if (!mounted) return;
@@ -158,7 +165,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
       );
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = 'تعذر المشاركة: $error');
+      setState(() => _error = sadaErrorText(error, 'تعذر المشاركة.'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -171,7 +178,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
       await _load();
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = error.toString());
+      setState(() => _error = sadaErrorText(error, 'تعذر تحميل المشاركات.'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -184,8 +191,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
 
   /// A storage failure already reads as an Arabic sentence; anything else keeps
   /// its technical detail behind the action's own wording.
-  String _readable(Object error, String fallback) =>
-      error is StorageFailure ? error.message : '$fallback: $error';
+  String _readable(Object error, String fallback) => sadaErrorText(error, fallback);
 
   Future<void> _download() async {
     if (!supportsFileDownload) {
@@ -231,7 +237,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
       setState(() => _title = value);
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = 'تعذر تغيير الاسم: $error');
+      setState(() => _error = sadaErrorText(error, 'تعذر تغيير الاسم.'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -268,7 +274,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
       await _load();
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = error.toString());
+      setState(() => _error = sadaErrorText(error, 'تعذر تحميل المشاركات.'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -329,15 +335,15 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
                     ),
                     const SizedBox(height: 12),
                     LinearProgressIndicator(
-                      value: _total.inMilliseconds == 0
+                      value: _totalMs == 0
                           ? 0
-                          : (_position.inMilliseconds / _total.inMilliseconds).clamp(0.0, 1.0),
+                          : (_position.inMilliseconds / _totalMs).clamp(0.0, 1.0),
                       minHeight: 3,
                     ),
                     const SizedBox(height: 8),
                     Text(
                       '${_format(_position)} / '
-                      '${_total.inMilliseconds == 0 ? recording.durationText : _format(_total)}',
+                      '${_totalMs == 0 ? recording.durationText : _format(Duration(milliseconds: _totalMs))}',
                       style: const TextStyle(color: SadaColors.muted, fontSize: 12),
                     ),
                     if (!recording.isMine) ...[

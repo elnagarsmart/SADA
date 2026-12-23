@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../app.dart';
 import '../models.dart';
 import '../theme.dart';
+import '../errors.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key, required this.profile, required this.onSaved});
@@ -70,7 +71,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       widget.onSaved();
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = error.toString());
+      setState(() => _error = sadaErrorText(error, 'تعذر إنشاء الحساب. جرب تاني.'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

@@ -9,7 +9,6 @@ import 'package:record/record.dart';
 import '../app.dart';
 import '../audio_settings.dart';
 import '../models.dart';
-import '../storage/storage_failure.dart';
 import '../platform/bytes.dart';
 import '../theme.dart';
 import '../widgets/glass.dart';
@@ -18,6 +17,7 @@ import 'friends_screen.dart';
 import 'profile_screen.dart';
 import 'recording_detail_screen.dart';
 import 'shared_screen.dart';
+import '../errors.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, required this.profile});
@@ -74,7 +74,7 @@ class _HomeScreenState extends State<HomeScreen> {
       });
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = error.toString());
+      setState(() => _error = sadaErrorText(error, 'تعذر تحميل التسجيلات.'));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -111,7 +111,7 @@ class _HomeScreenState extends State<HomeScreen> {
         if (mounted) setState(() => _elapsed += const Duration(seconds: 1));
       });
     } catch (error) {
-      _showMessage('تعذر بدء التسجيل: $error');
+      _showMessage(sadaErrorText(error, 'تعذر بدء التسجيل.'));
     }
   }
 
@@ -126,7 +126,7 @@ class _HomeScreenState extends State<HomeScreen> {
       }
       await _upload(path, duration: _elapsed.inMilliseconds / 1000);
     } catch (error) {
-      _showMessage('تعذر إيقاف التسجيل: $error');
+      _showMessage(sadaErrorText(error, 'تعذر إيقاف التسجيل.'));
     }
   }
 
@@ -192,8 +192,7 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  String _readable(Object error, String fallback) =>
-      error is StorageFailure ? error.message : '$fallback: $error';
+  String _readable(Object error, String fallback) => sadaErrorText(error, fallback);
 
   String _stamp() {
     final now = DateTime.now();

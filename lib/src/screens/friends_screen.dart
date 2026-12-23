@@ -4,6 +4,7 @@ import '../app.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../widgets/page_body.dart';
+import '../errors.dart';
 
 class FriendsScreen extends StatefulWidget {
   const FriendsScreen({super.key});
@@ -43,7 +44,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
       });
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = error.toString());
+      setState(() => _error = sadaErrorText(error, 'تعذر تحميل قائمة الأصدقاء.'));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -62,7 +63,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
       setState(() => _results = results);
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = error.toString());
+      setState(() => _error = sadaErrorText(error, 'تعذر تحميل قائمة الأصدقاء.'));
     } finally {
       if (mounted) setState(() => _searching = false);
     }
@@ -77,7 +78,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
       await _load();
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = error.toString());
+      setState(() => _error = sadaErrorText(error, 'تعذر تحميل قائمة الأصدقاء.'));
     }
   }
 
@@ -87,7 +88,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
       await _load();
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = error.toString());
+      setState(() => _error = sadaErrorText(error, 'تعذر تحميل قائمة الأصدقاء.'));
     }
   }
 
@@ -102,7 +103,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
       await _load();
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = error.toString());
+      setState(() => _error = sadaErrorText(error, 'تعذر تحميل قائمة الأصدقاء.'));
     }
   }
 
