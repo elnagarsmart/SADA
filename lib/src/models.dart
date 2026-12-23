@@ -1,3 +1,15 @@
+const String _arabicDigitsMap = '٠١٢٣٤٥٦٧٨٩';
+
+String _arabicDigits(String value) {
+  final buffer = StringBuffer();
+  for (final rune in value.runes) {
+    final char = String.fromCharCode(rune);
+    final digit = '0123456789'.indexOf(char);
+    buffer.write(digit >= 0 ? _arabicDigitsMap[digit] : char);
+  }
+  return buffer.toString();
+}
+
 class Profile {
   const Profile({
     required this.id,
@@ -83,11 +95,13 @@ class Recording {
     return h > 0 ? '${h.toString().padLeft(2, '0')}:$mm:$ss' : '$mm:$ss';
   }
 
+  /// Arabic numerals and Arabic units, number first: ٢ ك.ب، ١٫٤ م.ب.
   String get sizeText {
     final bytes = fileSize ?? 0;
     if (bytes <= 0) return '';
-    if (bytes < 1024 * 1024) return '${(bytes / 1024).round()} KB';
-    return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+    if (bytes < 1024 * 1024) return '${_arabicDigits('${(bytes / 1024).round()}')} ك.ب';
+    final megabytes = (bytes / (1024 * 1024)).toStringAsFixed(1).replaceAll('.', '٫');
+    return '${_arabicDigits(megabytes)} م.ب';
   }
 
   factory Recording.fromMap(Map<String, dynamic> map, {Map<String, dynamic>? share}) {

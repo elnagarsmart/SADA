@@ -63,9 +63,11 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
         _segments = segments;
         _shares = shares;
       });
-    } catch (error) {
+    } catch (error, stack) {
       if (!mounted) return;
-      setState(() => _error = error.toString());
+      // TEMP: show where it broke while the detail screen is under repair.
+      final where = stack.toString().split('\n').take(4).join('\n');
+      setState(() => _error = '$error\n$where');
     }
   }
 

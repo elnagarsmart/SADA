@@ -215,29 +215,54 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final wide = MediaQuery.sizeOf(context).width >= 900;
+    final record = _recordPanel();
+    final sections = <Widget>[
+      if (_error != null)
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 22),
+          child: Text(_error!, style: SadaText.style(size: 12.5, color: SadaColors.danger)),
+        ),
+      if (_incoming.isNotEmpty) _incomingSection(),
+      _mineSection(),
+    ];
     return Scaffold(
       body: Container(
         decoration: SadaTheme.gradient,
         child: SafeArea(
           child: PageBody(
+            maxWidth: 1100,
             child: RefreshIndicator(
-            onRefresh: _refresh,
-            child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.only(bottom: 32),
-              children: [
-                _wordmark(),
-                _header(),
-                _recordPanel(),
-                if (_error != null)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 22),
-                    child: Text(_error!, style: const TextStyle(color: SadaColors.danger)),
-                  ),
-                if (_incoming.isNotEmpty) _incomingSection(),
-                _mineSection(),
-              ],
-            ),
+              onRefresh: _refresh,
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.only(bottom: 32),
+                children: [
+                  _wordmark(),
+                  _header(),
+                  if (wide)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(18, 6, 18, 0),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SizedBox(width: 380, child: record),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: sections,
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  else ...[
+                    record,
+                    ...sections,
+                  ],
+                ],
+              ),
             ),
           ),
         ),

@@ -16,5 +16,8 @@ class AppConfig {
   static String get uploadFunctionUrl => '$supabaseUrl/functions/v1/sada-upload-url';
   static const String coversBucket = 'sada-covers';
 
+  /// Bumped by hand so a deployed bundle can be identified from the outside.
+  static const String buildTag = 'sada-build-r7';
+
   static bool get isConfigured => supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
 }
