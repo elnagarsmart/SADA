@@ -446,7 +446,12 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Row(
             children: [
               Expanded(
-                child: Text('وصلت لك', style: SadaText.display(size: 18)),
+                child: Text(
+                  _incoming.any((r) => r.isPendingShare)
+                      ? 'وصلت لك (${_incoming.where((r) => r.isPendingShare).length})'
+                      : 'وصلت لك',
+                  style: SadaText.display(size: 18),
+                ),
               ),
               TextButton(
                 onPressed: () => Navigator.of(context).push(
@@ -530,7 +535,11 @@ class _HomeScreenState extends State<HomeScreen> {
         border: Border.all(color: SadaColors.border),
       ),
       child: ListTile(
-        onTap: () => _open(recording),
+        onTap: recording.isPendingShare
+            ? () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const SharedScreen()),
+                )
+            : () => _open(recording),
         leading: CircleAvatar(
           backgroundColor: (incoming ? SadaColors.accent : SadaColors.primary)
               .withValues(alpha: 0.14),
@@ -540,9 +549,11 @@ class _HomeScreenState extends State<HomeScreen> {
         title: Text(recording.title,
             maxLines: 1, overflow: TextOverflow.ellipsis, style: SadaText.style(size: 14)),
         subtitle: Text(
-          [recording.durationText, recording.sizeText]
-              .where((value) => value.isNotEmpty)
-              .join(' • '),
+          recording.isPendingShare
+              ? 'طلب مشاركة • اضغط للمراجعة'
+              : [recording.durationText, recording.sizeText]
+                  .where((value) => value.isNotEmpty)
+                  .join(' • '),
           style: SadaText.style(size: 11.5, color: SadaColors.muted),
         ),
         trailing: const Icon(Icons.chevron_left_rounded),

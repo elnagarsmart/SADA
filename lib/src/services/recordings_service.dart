@@ -48,11 +48,45 @@ class RecordingsService {
       for (final row in recordings)
         (Map<String, dynamic>.from(row)['id'] as String): Map<String, dynamic>.from(row)
     };
+    // A pending share has no readable recording yet: the policy only lets an
+    // active recipient read the row. Show the request from the share row and the
+    // owner's profile instead, with a placeholder title, so the person can still
+    // accept or decline it. The real title appears once they accept.
+    final hiddenOwners = shares
+        .where((share) => byId[share['recording_id']] == null)
+        .map((share) => share['owner_id'] as String)
+        .toSet()
+        .toList();
+    final owners = hiddenOwners.isEmpty
+        ? <String, Map<String, dynamic>>{}
+        : {
+            for (final row in await _client
+                .from('profiles')
+                .select('id, username, display_name')
+                .inFilter('id', hiddenOwners))
+              (Map<String, dynamic>.from(row)['id'] as String):
+                  Map<String, dynamic>.from(row)
+          };
     final result = <Recording>[];
     for (final share in shares) {
       final recording = byId[share['recording_id']];
-      if (recording == null) continue;
-      result.add(Recording.fromMap(recording, share: share));
+      if (recording != null) {
+        result.add(Recording.fromMap(recording, share: share));
+        continue;
+      }
+      final owner = owners[share['owner_id'] as String];
+      final handle = (owner?['username'] as String?)?.trim();
+      final name = (owner?['display_name'] as String?)?.trim();
+      final label = (handle != null && handle.isNotEmpty)
+          ? '@$handle'
+          : ((name != null && name.isNotEmpty) ? name : 'صاحب التسجيل');
+      result.add(Recording.fromMap({
+        'id': share['recording_id'],
+        'owner_id': share['owner_id'],
+        'title': 'تسجيل من $label',
+        'storage_path': '',
+        'created_at': share['created_at'],
+      }, share: share));
     }
     return result;
   }
