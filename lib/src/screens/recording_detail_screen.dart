@@ -28,11 +28,19 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
   Duration _position = Duration.zero;
   Duration _total = Duration.zero;
 
-  /// The player reports its duration late on web, so fall back to the length
-  /// stored with the recording until it does.
+  /// The length stored with the recording is the one we wrote when it was
+  /// uploaded, so it wins: on web the player can report a partial duration
+  /// while it is still buffering, which made the total read 00:00.
   int get _totalMs {
-    if (_total.inMilliseconds > 0) return _total.inMilliseconds;
-    return (widget.recording.durationSeconds ?? 0) * 1000;
+    final stored = (widget.recording.durationSeconds ?? 0) * 1000;
+    if (stored > 0) return stored;
+    return _total.inMilliseconds;
+  }
+
+  String get _positionText {
+    final total = _totalMs;
+    final ms = total > 0 ? _position.inMilliseconds.clamp(0, total) : _position.inMilliseconds;
+    return _format(Duration(milliseconds: ms));
   }
 
   @override
@@ -342,7 +350,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      '${_format(_position)} / '
+                      '$_positionText / '
                       '${_totalMs == 0 ? recording.durationText : _format(Duration(milliseconds: _totalMs))}',
                       style: const TextStyle(color: SadaColors.muted, fontSize: 12),
                     ),
