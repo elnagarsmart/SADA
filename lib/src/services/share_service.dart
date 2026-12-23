@@ -114,8 +114,27 @@ class ShareService {
   }
 
   /// The owner (or the person who passed it on) closes the share.
+  /// Revoking a share must also cut off everyone it was reshared to. The rows
+  /// that came from it point back through parent_share_id, so the whole subtree
+  /// is revoked with it; without this a reshared recipient keeps its own active
+  /// row and the storage function still hands them the file.
   Future<void> revoke(String shareId) async {
     await _client.from('recording_shares').update({'status': 'revoked'}).eq('id', shareId);
+    var parents = <String>[shareId];
+    for (var depth = 0; depth < 8; depth++) {
+      final rows = await _client
+          .from('recording_shares')
+          .select('id')
+          .inFilter('parent_share_id', parents);
+      final children = rows
+          .map((row) => Map<String, dynamic>.from(row)['id'] as String)
+          .toList();
+      if (children.isEmpty) break;
+      await _client
+          .from('recording_shares')
+          .update({'status': 'revoked'}).inFilter('id', children);
+      parents = children;
+    }
   }
 
   Future<void> updatePermissions(
