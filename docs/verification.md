@@ -32,3 +32,28 @@
 - **التفريغ التلقائي:** النص يُخزّن ويُشارك بصلاحيات، ولا يوجد محرّك صوت إلى نص بعد.
 - **iOS وماك:** البناء يحتاج runner من GitHub؛ حساب هذا المستودع لا يحصل عليه غالبًا.
 - **مشاركة الصوت من التخزين:** تعتمد على سياسات دلو `sada-audio`، ومسار الملف `<uid>/<recording id>/<file>`.
+
+## Storage move to Backblaze B2 (23 Dec 2026)
+
+Recordings now live in the private B2 bucket `sada-audio`, reached only through
+the `sada-upload-url` function. The app never holds a bucket credential: it asks
+for a short-lived presigned URL, uploads the original untouched, and asks again
+for a listen or download URL so the server checks permission every time.
+
+Run against the live function with two fresh accounts:
+
+| Step | Result |
+| --- | --- |
+| upload ticket + PUT to B2 | 200, returned `storage_path` matches the row |
+| listen URL fetch | 200, 2012 bytes, byte-identical to the upload |
+| download URL fetch | 200, byte-identical |
+| recipient with no share | 403 forbidden |
+| share pending | 403 forbidden |
+| share accepted, listen allowed | 200 |
+| download without permission | 403 download_not_allowed |
+| owner grants download | 200 |
+| owner revokes | 403 again |
+| owner listen / download | 200 / 200 |
+
+Every one of those codes reaches the UI as an Arabic sentence, never as a raw
+code (see `lib/src/storage/storage_failure.dart`).
