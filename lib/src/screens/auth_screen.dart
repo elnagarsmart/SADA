@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../app.dart';
 import '../theme.dart';
@@ -106,7 +107,7 @@ class _AuthScreenState extends State<AuthScreen> {
                           const SizedBox(height: 6),
                           Text(
                             _codeStage
-                                ? 'الكود مكوّن من ٦ أرقام وبيتبعت على ${_email.text.trim()}'
+                                ? 'اكتب الكود اللي وصلك على ${_email.text.trim()}'
                                 : 'بنبعت كود على بريدك، من غير كلمة سر.',
                             style: const TextStyle(color: SadaColors.muted, fontSize: 13, height: 1.6),
                           ),
@@ -140,8 +141,14 @@ class _AuthScreenState extends State<AuthScreen> {
                               controller: _code,
                               keyboardType: TextInputType.number,
                               textAlign: TextAlign.center,
+                              maxLength: 10,
+                              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                               style: const TextStyle(fontSize: 24, letterSpacing: 8),
-                              decoration: const InputDecoration(labelText: 'كود الدخول'),
+                              decoration: const InputDecoration(
+                                labelText: 'كود الدخول',
+                                counterText: '',
+                                helperText: 'الكود بيوصلك في البريد، اكتب كل أرقامه',
+                              ),
                             ),
                             const SizedBox(height: 14),
                             FilledButton(

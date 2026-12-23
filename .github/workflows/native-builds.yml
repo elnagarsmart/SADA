@@ -11,9 +11,6 @@ permissions:
   pages: write
   id-token: write
 
-env:
-  SUPABASE_URL: ${{ vars.SADA_SUPABASE_URL }}
-  SUPABASE_ANON_KEY: ${{ vars.SADA_SUPABASE_ANON_KEY }}
 
 jobs:
   analyze:
@@ -41,8 +38,8 @@ jobs:
       - run: flutter pub get
       - run: >
           flutter build web --release
-          --dart-define=SUPABASE_URL=${{ vars.SADA_SUPABASE_URL }}
-          --dart-define=SUPABASE_ANON_KEY=${{ vars.SADA_SUPABASE_ANON_KEY }}
+          --dart-define=SUPABASE_URL=${{ secrets.SADA_SUPABASE_URL }}
+          --dart-define=SUPABASE_ANON_KEY=${{ secrets.SADA_SUPABASE_ANON_KEY }}
           --base-href /SADA/
       - uses: actions/upload-artifact@v4
         with:
@@ -86,8 +83,8 @@ jobs:
       - run: flutter pub get
       - run: >
           flutter build apk --release
-          --dart-define=SUPABASE_URL=${{ vars.SADA_SUPABASE_URL }}
-          --dart-define=SUPABASE_ANON_KEY=${{ vars.SADA_SUPABASE_ANON_KEY }}
+          --dart-define=SUPABASE_URL=${{ secrets.SADA_SUPABASE_URL }}
+          --dart-define=SUPABASE_ANON_KEY=${{ secrets.SADA_SUPABASE_ANON_KEY }}
       - uses: actions/upload-artifact@v4
         with:
           name: SADA-Android
@@ -109,8 +106,8 @@ jobs:
       - run: flutter pub get
       - run: >
           flutter build windows --release
-          --dart-define=SUPABASE_URL=${{ vars.SADA_SUPABASE_URL }}
-          --dart-define=SUPABASE_ANON_KEY=${{ vars.SADA_SUPABASE_ANON_KEY }}
+          --dart-define=SUPABASE_URL=${{ secrets.SADA_SUPABASE_URL }}
+          --dart-define=SUPABASE_ANON_KEY=${{ secrets.SADA_SUPABASE_ANON_KEY }}
       - name: Build installer
         shell: pwsh
         run: |

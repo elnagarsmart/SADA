@@ -38,8 +38,8 @@ jobs:
       - run: flutter pub get
       - run: >
           flutter build macos --release
-          --dart-define=SUPABASE_URL=${{ vars.SADA_SUPABASE_URL }}
-          --dart-define=SUPABASE_ANON_KEY=${{ vars.SADA_SUPABASE_ANON_KEY }}
+          --dart-define=SUPABASE_URL=${{ secrets.SADA_SUPABASE_URL }}
+          --dart-define=SUPABASE_ANON_KEY=${{ secrets.SADA_SUPABASE_ANON_KEY }}
       - name: Package DMG
         run: |
           mkdir -p dist
@@ -74,8 +74,8 @@ jobs:
       - run: flutter pub get
       - run: >
           flutter build ios --release --no-codesign
-          --dart-define=SUPABASE_URL=${{ vars.SADA_SUPABASE_URL }}
-          --dart-define=SUPABASE_ANON_KEY=${{ vars.SADA_SUPABASE_ANON_KEY }}
+          --dart-define=SUPABASE_URL=${{ secrets.SADA_SUPABASE_URL }}
+          --dart-define=SUPABASE_ANON_KEY=${{ secrets.SADA_SUPABASE_ANON_KEY }}
       - name: Package unsigned iOS app bundle
         run: |
           mkdir -p dist
