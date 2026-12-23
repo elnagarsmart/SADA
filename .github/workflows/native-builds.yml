@@ -46,7 +46,8 @@ jobs:
       - name: Verify the installable web app is complete
         run: |
           test -f build/web/manifest.json
-          test -f build/web/flutter_service_worker.js
+          test -f build/web/sw.js
+          grep -q "addEventListener('fetch'" build/web/sw.js
           test -f build/web/icons/Icon-512.png
           grep -q '"SADA' build/web/manifest.json
           grep -q 'display' build/web/manifest.json
