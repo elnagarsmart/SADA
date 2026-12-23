@@ -27,12 +27,13 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
   String? _error;
   Duration _position = Duration.zero;
   Duration _total = Duration.zero;
+  int? _storedSeconds;
 
   /// The length stored with the recording is the one we wrote when it was
   /// uploaded, so it wins: on web the player can report a partial duration
   /// while it is still buffering, which made the total read 00:00.
   int get _totalMs {
-    final stored = (widget.recording.durationSeconds ?? 0) * 1000;
+    final stored = (_storedSeconds ?? widget.recording.durationSeconds ?? 0) * 1000;
     if (stored > 0) return stored;
     return _total.inMilliseconds;
   }
@@ -67,6 +68,8 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
   Future<void> _load() async {
     try {
       final services = SadaScope.of(context);
+      final stored = widget.recording.durationSeconds ??
+          await services.recordings.durationOf(widget.recording.id);
       final segments = (widget.recording.canViewTranscript || widget.recording.isMine)
           ? await services.transcripts.forRecording(widget.recording.id)
           : <TranscriptSegment>[];
@@ -75,6 +78,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
           : <ShareEntry>[];
       if (!mounted) return;
       setState(() {
+        _storedSeconds = stored;
         _segments = segments;
         _shares = shares;
       });

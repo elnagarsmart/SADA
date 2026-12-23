@@ -57,6 +57,18 @@ class RecordingsService {
     return result;
   }
 
+  /// The length stored with a recording, read fresh from its row: a screen can
+  /// be handed an object that was built without it.
+  Future<int?> durationOf(String id) async {
+    final row = await _client
+        .from('recordings')
+        .select('duration_seconds')
+        .eq('id', id)
+        .maybeSingle();
+    if (row == null) return null;
+    return (row['duration_seconds'] as num?)?.toInt();
+  }
+
   /// Uploads the untouched original file and records it.
   /// The row is created first so the storage function can check ownership, and
   /// it is removed again if the upload does not land.
