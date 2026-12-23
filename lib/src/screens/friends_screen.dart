@@ -146,7 +146,9 @@ class _FriendsScreenState extends State<FriendsScreen> {
                 ),
                 if (_error != null) ...[
                   const SizedBox(height: 10),
-                  Text(_error!, style: const TextStyle(color: SadaColors.danger, fontSize: 12)),
+                  Text(_error!,
+                      style: SadaText.style(
+                          size: 12.5, color: SadaColors.danger, height: 1.6)),
                 ],
                 if (_results.isNotEmpty) ...[
                   const SizedBox(height: 16),
@@ -160,9 +162,20 @@ class _FriendsScreenState extends State<FriendsScreen> {
                       )),
                 ],
                 if (_loading)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 26),
-                    child: Center(child: CircularProgressIndicator()),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 26),
+                    child: Column(
+                      children: [
+                        const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                        const SizedBox(height: 10),
+                        Text('بنجيب قائمة أصدقائك…',
+                            style: SadaText.style(size: 12, color: SadaColors.muted)),
+                      ],
+                    ),
                   ),
                 if (incoming.isNotEmpty) ...[
                   const SizedBox(height: 16),
@@ -201,10 +214,11 @@ class _FriendsScreenState extends State<FriendsScreen> {
                 const SizedBox(height: 16),
                 _section('أصدقائي (${friends.length})'),
                 if (friends.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 10),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
                     child: Text('لسه مفيش أصدقاء. ابحث باسم المستخدم وابعت طلب.',
-                        style: TextStyle(color: SadaColors.muted, fontSize: 12)),
+                        style: SadaText.style(
+                            size: 12.5, color: SadaColors.muted, height: 1.7)),
                   )
                 else
                   ...friends.map((entry) => _profileTile(
@@ -226,7 +240,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
   Widget _section(String title) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
-      child: Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+      child: Text(title, style: SadaText.display(size: 18)),
     );
   }
 
@@ -235,17 +249,19 @@ class _FriendsScreenState extends State<FriendsScreen> {
       margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
         color: SadaColors.surfaceSoft,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: SadaColors.border),
       ),
       child: ListTile(
         leading: CircleAvatar(
           backgroundColor: const Color(0x33171D37),
           child: Text(profile.label.substring(0, 1)),
         ),
-        title: Text(profile.label, maxLines: 1, overflow: TextOverflow.ellipsis),
+        title: Text(profile.label,
+            maxLines: 1, overflow: TextOverflow.ellipsis, style: SadaText.style(size: 14)),
         subtitle: Text('@${profile.username ?? ''}',
             textDirection: TextDirection.ltr,
-            style: const TextStyle(fontSize: 11, color: SadaColors.muted)),
+            style: SadaText.style(size: 11.5, color: SadaColors.muted)),
         trailing: trailing,
       ),
     );

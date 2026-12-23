@@ -191,7 +191,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(email,
-                                  style: const TextStyle(color: SadaColors.muted, fontSize: 12)),
+                                  style: SadaText.style(size: 12, color: SadaColors.muted)),
                               const SizedBox(height: 4),
                               TextButton.icon(
                                 onPressed: _busy ? null : _pickAvatar,
@@ -230,11 +230,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                     if (_notice != null) ...[
                       const SizedBox(height: 10),
-                      Text(_notice!, style: const TextStyle(color: SadaColors.accent, fontSize: 12)),
+                      Text(_notice!, style: SadaText.style(size: 12.5, color: SadaColors.accent)),
                     ],
                     if (_error != null) ...[
                       const SizedBox(height: 10),
-                      Text(_error!, style: const TextStyle(color: SadaColors.danger, fontSize: 12)),
+                      Text(_error!, style: SadaText.style(size: 12.5, color: SadaColors.danger)),
                     ],
                     const SizedBox(height: 26),
                     OutlinedButton.icon(

@@ -91,11 +91,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const Text('كمّل ملفك الشخصي',
-                        style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+                        style: SadaText.display(size: 24)),
                     const SizedBox(height: 6),
                     const Text(
                       'اسم المستخدم بيظهر لأصدقائك وهو اللي بيخليهم يلاقوك.',
-                      style: TextStyle(color: SadaColors.muted, fontSize: 13, height: 1.6),
+                      style: SadaText.style(size: 13, color: SadaColors.muted, height: 1.7),
                     ),
                     const SizedBox(height: 22),
                     TextField(
@@ -111,7 +111,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     if (_usernameState != null) ...[
                       const SizedBox(height: 6),
                       Text(_usernameState!,
-                          style: const TextStyle(color: SadaColors.accent, fontSize: 12)),
+                          style: SadaText.style(size: 12.5, color: SadaColors.accent)),
                     ],
                     const SizedBox(height: 14),
                     TextField(
@@ -129,7 +129,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     ),
                     if (_error != null) ...[
                       const SizedBox(height: 12),
-                      Text(_error!, style: const TextStyle(color: SadaColors.danger, fontSize: 12)),
+                      Text(_error!,
+                          style: SadaText.style(size: 12.5, color: SadaColors.danger)),
                     ],
                     const SizedBox(height: 18),
                     TextButton(

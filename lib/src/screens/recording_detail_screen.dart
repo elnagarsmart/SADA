@@ -354,24 +354,24 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
               ),
               if (_error != null) ...[
                 const SizedBox(height: 12),
-                Text(_error!, style: const TextStyle(color: SadaColors.danger, fontSize: 12)),
+                Text(_error!,
+                    style: SadaText.style(size: 12.5, color: SadaColors.danger)),
               ],
               if (recording.isMine) ...[
                 const SizedBox(height: 18),
                 Row(
                   children: [
-                    const Expanded(
-                      child: Text('المشاركات',
-                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                    Expanded(
+                      child: Text('المشاركات', style: SadaText.display(size: 18)),
                     ),
                     Text('${_shares.length}',
-                        style: const TextStyle(color: SadaColors.muted, fontSize: 12)),
+                        style: SadaText.style(size: 12, color: SadaColors.muted)),
                   ],
                 ),
                 const SizedBox(height: 8),
                 if (_shares.isEmpty)
-                  const Text('مفيش مشاركات لحد الآن.',
-                      style: TextStyle(color: SadaColors.muted, fontSize: 12))
+                  Text('مفيش مشاركات لحد الآن.',
+                      style: SadaText.style(size: 12.5, color: SadaColors.muted))
                 else
                   ..._shares.map((share) => Container(
                         margin: const EdgeInsets.only(bottom: 8),
@@ -398,9 +398,8 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
               const SizedBox(height: 18),
               Row(
                 children: [
-                  const Expanded(
-                    child: Text('النص والتفريغ',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  Expanded(
+                    child: Text('النص والتفريغ', style: SadaText.display(size: 18)),
                   ),
                   if (recording.isMine)
                     TextButton.icon(
@@ -412,8 +411,8 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
               ),
               const SizedBox(height: 8),
               if (_segments.isEmpty)
-                const Text('مفيش نص محفوظ للتسجيل ده.',
-                    style: TextStyle(color: SadaColors.muted, fontSize: 12))
+                Text('مفيش نص محفوظ للتسجيل ده.',
+                    style: SadaText.style(size: 12.5, color: SadaColors.muted))
               else
                 ..._segments.map((segment) => Container(
                       margin: const EdgeInsets.only(bottom: 8),
@@ -488,11 +487,10 @@ class _ShareSheetState extends State<_ShareSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text('شارك التسجيل',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          Text('شارك التسجيل', style: SadaText.display(size: 20)),
           const SizedBox(height: 4),
-          const Text('اختار صديق وحدد الصلاحيات.',
-              style: TextStyle(color: SadaColors.muted, fontSize: 12)),
+          Text('اختار صديق وحدد الصلاحيات.',
+              style: SadaText.style(size: 12.5, color: SadaColors.muted)),
           const SizedBox(height: 12),
           ConstrainedBox(
             constraints: const BoxConstraints(maxHeight: 220),

@@ -83,7 +83,8 @@ class _SharedScreenState extends State<SharedScreen> {
               padding: const EdgeInsets.all(18),
               children: [
                 if (_error != null)
-                  Text(_error!, style: const TextStyle(color: SadaColors.danger, fontSize: 12)),
+                  Text(_error!,
+                        style: SadaText.style(size: 12.5, color: SadaColors.danger)),
                 if (_loading)
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 30),
@@ -98,7 +99,7 @@ class _SharedScreenState extends State<SharedScreen> {
                 else ...[
                   if (pending.isNotEmpty) ...[
                     const Text('طلبات مشاركة',
-                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+                        style: SadaText.display(size: 18)),
                     const SizedBox(height: 6),
                     ...pending.map((recording) => _tile(recording, pending: true)),
                     const SizedBox(height: 14),
@@ -145,7 +146,7 @@ class _SharedScreenState extends State<SharedScreen> {
             if (recording.canDownload) 'تنزيل مسموح',
             if (recording.canViewTranscript) 'نص مسموح',
           ].join(' • '),
-          style: const TextStyle(fontSize: 11, color: SadaColors.muted),
+          style: SadaText.style(size: 11.5, color: SadaColors.muted),
         ),
         trailing: pending
             ? Row(
