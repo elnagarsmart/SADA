@@ -12,6 +12,7 @@ class UpdateInfo {
     required this.releasedAt,
     required this.notes,
     required this.apkUrl,
+    required this.windowsUrl,
     required this.webUrl,
   });
 
@@ -19,6 +20,7 @@ class UpdateInfo {
   final String releasedAt;
   final String notes;
   final String apkUrl;
+  final String windowsUrl;
   final String webUrl;
 
   /// True when [version] is newer than [current], comparing each dotted part as
@@ -62,6 +64,7 @@ class UpdateService {
         releasedAt: (map['released_at'] as String?) ?? '',
         notes: (map['notes'] as String?) ?? '',
         apkUrl: (map['apk_url'] as String?) ?? '',
+        windowsUrl: (map['windows_url'] as String?) ?? '',
         webUrl: (map['web_url'] as String?) ?? AppConfig.releaseBaseUrl,
       );
     } catch (error) {
@@ -75,5 +78,51 @@ class UpdateService {
     final latest = await UpdateService.latest();
     if (latest == null) return null;
     return latest.isNewerThan(AppConfig.appVersion) ? latest : null;
+  }
+}
+
+
+/// Where the update button sends this build.
+class UpdateTarget {
+  const UpdateTarget({
+    required this.url,
+    required this.reload,
+    required this.label,
+  });
+
+  final String url;
+  final bool reload;
+  final String label;
+}
+
+/// The platform picks the file. A Windows app must never hand him the Android
+/// package, and the web app can only reload itself.
+UpdateTarget updateTargetFor(
+  UpdateInfo info, {
+  required TargetPlatform platform,
+  required bool isWeb,
+}) {
+  const download = 'تنزيل التحديث';
+  if (isWeb) {
+    return UpdateTarget(url: info.webUrl, reload: true, label: 'إعادة التحميل');
+  }
+  switch (platform) {
+    case TargetPlatform.android:
+      return UpdateTarget(
+        url: info.apkUrl.isEmpty ? info.webUrl : info.apkUrl,
+        reload: false,
+        label: download,
+      );
+    case TargetPlatform.windows:
+      return UpdateTarget(
+        url: info.windowsUrl.isEmpty ? info.webUrl : info.windowsUrl,
+        reload: false,
+        label: download,
+      );
+    case TargetPlatform.iOS:
+    case TargetPlatform.macOS:
+    case TargetPlatform.linux:
+    case TargetPlatform.fuchsia:
+      return UpdateTarget(url: info.webUrl, reload: false, label: download);
   }
 }

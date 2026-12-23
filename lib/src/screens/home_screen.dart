@@ -285,6 +285,11 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _updateBanner(UpdateInfo update) {
+    final target = updateTargetFor(
+      update,
+      platform: defaultTargetPlatform,
+      isWeb: kIsWeb,
+    );
     return Container(
       margin: const EdgeInsets.fromLTRB(18, 6, 18, 0),
       padding: const EdgeInsets.all(16),
@@ -314,11 +319,8 @@ class _HomeScreenState extends State<HomeScreen> {
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: FilledButton(
-              onPressed: () => openUpdateLink(
-                update.apkUrl.isEmpty ? update.webUrl : update.apkUrl,
-                reloadInstead: update.apkUrl.isEmpty,
-              ),
-              child: Text(kIsWeb ? 'إعادة التحميل' : 'تنزيل التحديث'),
+              onPressed: () => openUpdateLink(target.url, reloadInstead: target.reload),
+              child: Text(target.label),
             ),
           ),
         ],
