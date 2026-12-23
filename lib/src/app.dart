@@ -37,9 +37,14 @@ class SadaScope extends InheritedWidget {
   final SadaServices services;
 
   static SadaServices of(BuildContext context) {
-    final scope = context.getInheritedWidgetOfExactType<SadaScope>();
-    assert(scope != null, 'SadaScope is missing above this widget');
-    return scope!.services;
+    // findAncestorWidgetOfExactType also works from initState, where the
+    // dependency-based lookup returns null and used to crash the screen.
+    final scope = context.getInheritedWidgetOfExactType<SadaScope>() ??
+        context.findAncestorWidgetOfExactType<SadaScope>();
+    if (scope == null) {
+      throw StateError('SadaScope is missing above this widget');
+    }
+    return scope.services;
   }
 
   @override
