@@ -29,7 +29,8 @@ class SupabaseAudioFiles implements AudioFiles {
           );
       return path;
     } on StorageException catch (error) {
-      throw StorageFailure(error.error, status: int.tryParse(error.statusCode ?? ''));
+      throw StorageFailure(error.error ?? 'storage_error',
+          status: int.tryParse(error.statusCode ?? ''));
     }
   }
 
@@ -44,7 +45,8 @@ class SupabaseAudioFiles implements AudioFiles {
     try {
       return await _client.storage.from(_bucket).createSignedUrl(path, 3600);
     } on StorageException catch (error) {
-      throw StorageFailure(error.error, status: int.tryParse(error.statusCode ?? ''));
+      throw StorageFailure(error.error ?? 'storage_error',
+          status: int.tryParse(error.statusCode ?? ''));
     }
   }
 
