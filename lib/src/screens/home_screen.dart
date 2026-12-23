@@ -263,6 +263,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                 if ((_profile.username ?? '').isNotEmpty)
                   Text('@${_profile.username}',
+                      textDirection: TextDirection.ltr,
                       style: const TextStyle(color: SadaColors.muted, fontSize: 12)),
               ],
             ),

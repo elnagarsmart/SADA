@@ -105,7 +105,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       decoration: const InputDecoration(
                         labelText: 'اسم المستخدم',
                         prefixText: '@',
-                        helperText: 'حروف وأرقام من غير مسافات، ٣ إلى ٢٤ حرفًا',
+                        helperText: 'حروف وأرقام من غير مسافات، ٣ إلى ٣٠ حرفًا',
                       ),
                     ),
                     if (_usernameState != null) ...[

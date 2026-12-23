@@ -244,6 +244,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
         ),
         title: Text(profile.label, maxLines: 1, overflow: TextOverflow.ellipsis),
         subtitle: Text('@${profile.username ?? ''}',
+            textDirection: TextDirection.ltr,
             style: const TextStyle(fontSize: 11, color: SadaColors.muted)),
         trailing: trailing,
       ),

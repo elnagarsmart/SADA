@@ -495,6 +495,7 @@ class _ShareSheetState extends State<_ShareSheet> {
                       : Icons.radio_button_unchecked_rounded),
                   title: Text(friend.profile.label),
                   subtitle: Text('@${friend.profile.username ?? ''}',
+                      textDirection: TextDirection.ltr,
                       style: const TextStyle(fontSize: 11)),
                 );
               },
