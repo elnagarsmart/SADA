@@ -27,3 +27,14 @@ String sadaErrorText(Object error, String fallback) {
   if (has(['duplicate key', 'unique', 'already'])) return 'العملية دي متكررة.';
   return fallback;
 }
+
+/// True when the failure is the session itself being unusable, so the app should
+/// send the person back to sign-in instead of leaving them on a dead screen.
+bool sadaIsAuthError(Object error) {
+  final text = error.toString().toLowerCase();
+  return text.contains('jwt') ||
+      text.contains('pgrst301') ||
+      text.contains('not authenticated') ||
+      text.contains('invalid claim') ||
+      text.contains('401');
+}

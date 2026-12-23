@@ -7,6 +7,7 @@ import 'screens/home_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'services/auth_service.dart';
 import 'services/friends_service.dart';
+import 'errors.dart';
 import 'services/profile_service.dart';
 import 'services/recordings_service.dart';
 import 'services/share_service.dart';
@@ -84,12 +85,25 @@ class _ProfileGateState extends State<_ProfileGate> {
   @override
   void initState() {
     super.initState();
-    _future = SadaScope.of(context).profiles.mine();
+    _future = _load();
+  }
+
+  /// An expired or unreadable session is not a broken screen: sign out so the
+  /// app falls back to the sign-in screen with a plain sentence.
+  Future<Profile?> _load() async {
+    try {
+      return await SadaScope.of(context).profiles.mine();
+    } catch (error) {
+      if (sadaIsAuthError(error)) {
+        await SadaScope.of(context).auth.signOut();
+      }
+      rethrow;
+    }
   }
 
   void _reload() {
     setState(() {
-      _future = SadaScope.of(context).profiles.mine();
+      _future = _load();
     });
   }
 
@@ -109,7 +123,9 @@ class _ProfileGateState extends State<_ProfileGate> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text('تعذر تحميل الملف الشخصي: ${snapshot.error}',
+                    Text(
+                        sadaErrorText(snapshot.error!,
+                            'تعذر تحميل الملف الشخصي. جرب تاني.'),
                         textAlign: TextAlign.center),
                     const SizedBox(height: 16),
                     FilledButton(onPressed: _reload, child: const Text('إعادة المحاولة')),
