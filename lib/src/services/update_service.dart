@@ -44,7 +44,7 @@ class UpdateInfo {
 
 /// Reads the small version file the app publishes next to itself.
 class UpdateService {
-  static Uri get _versionUri => Uri.parse('${AppConfig.releaseBaseUrl}/version.json');
+  static Uri get _versionUri => Uri.parse('${AppConfig.releaseBaseUrl}/release.json');
 
   /// The newest published version, or null when the file is missing or the
   /// network is down. A failed check is never an error the person has to see.
