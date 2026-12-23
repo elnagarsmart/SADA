@@ -1,5 +1,3 @@
-import 'dart:ui' show FontVariation;
-
 import 'package:flutter/material.dart';
 
 /// SADA's own palette: violet accent with a cool cyan light, on a deep night
@@ -21,12 +19,25 @@ class SadaColors {
   static const Color success = Color(0xFF54D6A4);
 }
 
-/// Cairo is embedded so Arabic reads the same on every platform.
+/// Two families, one job each: Amiri carries the voice (screen titles, the app
+/// name, big numbers, empty-state headings) and IBM Plex Sans Arabic carries
+/// everything you read or tap. Amiri is never set below 18px, where it turns
+/// thin and hard to read.
 class SadaText {
   const SadaText._();
 
-  static const String family = 'Cairo';
+  static const String family = 'IBMPlexSansArabic';
+  static const String displayFamily = 'Amiri';
+  static const double minDisplaySize = 18;
 
+  static FontWeight _weight(double weight) {
+    if (weight >= 700) return FontWeight.w700;
+    if (weight >= 600) return FontWeight.w600;
+    if (weight >= 500) return FontWeight.w500;
+    return FontWeight.w400;
+  }
+
+  /// Functional text: body, list rows, buttons, labels, inputs, errors.
   static TextStyle style({
     required double size,
     double weight = 400,
@@ -37,20 +48,39 @@ class SadaText {
     return TextStyle(
       fontFamily: family,
       fontSize: size,
+      fontWeight: _weight(weight),
       height: height,
       color: color,
       letterSpacing: letterSpacing,
-      fontVariations: [FontVariation('wght', weight)],
+    );
+  }
+
+  /// Display text in Amiri. Anything under [minDisplaySize] is raised to it so
+  /// a heading never looks thin.
+  static TextStyle display({
+    required double size,
+    double weight = 700,
+    Color color = SadaColors.text,
+    double height = 1.5,
+    double? letterSpacing,
+  }) {
+    return TextStyle(
+      fontFamily: displayFamily,
+      fontSize: size < minDisplaySize ? minDisplaySize : size,
+      fontWeight: weight >= 700 ? FontWeight.w700 : FontWeight.w400,
+      height: height,
+      color: color,
+      letterSpacing: letterSpacing,
     );
   }
 
   static TextTheme theme() {
     return TextTheme(
-      displayLarge: style(size: 34, weight: 800, height: 1.3),
-      displayMedium: style(size: 28, weight: 800, height: 1.3),
-      headlineLarge: style(size: 24, weight: 700, height: 1.35),
-      headlineMedium: style(size: 21, weight: 700, height: 1.4),
-      headlineSmall: style(size: 18, weight: 700, height: 1.45),
+      displayLarge: display(size: 34, height: 1.35),
+      displayMedium: display(size: 28, height: 1.35),
+      headlineLarge: display(size: 24, height: 1.4),
+      headlineMedium: display(size: 21, height: 1.4),
+      headlineSmall: display(size: 18, height: 1.45),
       titleLarge: style(size: 17, weight: 700),
       titleMedium: style(size: 15, weight: 600),
       titleSmall: style(size: 13.5, weight: 600),
@@ -86,7 +116,7 @@ class SadaTheme {
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: false,
-        titleTextStyle: textTheme.titleLarge,
+        titleTextStyle: SadaText.display(size: 22),
         iconTheme: const IconThemeData(color: SadaColors.text),
       ),
       inputDecorationTheme: InputDecorationTheme(
