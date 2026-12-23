@@ -14,8 +14,10 @@ void main() {
       'id': 'r1',
       'owner_id': 'u1',
       'title': 'تسجيل',
-      'storage_path': 'u1/file.m4a',
-      'size_bytes': 2048,
+      'storage_path': 'u1/r1/file.m4a',
+      'original_filename': 'file.m4a',
+      'mime_type': 'audio/mp4',
+      'file_size': 2048,
       'duration_seconds': 75,
       'created_at': '2026-12-22T08:00:00Z',
     });
@@ -24,23 +26,29 @@ void main() {
     expect(recording.durationText, '01:15');
   });
 
-  test('a shared recording carries the permissions of its share', () {
+  test('a shared recording carries the permissions and status of its share', () {
     final recording = Recording.fromMap(
       {
         'id': 'r2',
         'owner_id': 'u2',
         'title': 'مشترك',
-        'storage_path': 'u2/file.m4a',
+        'storage_path': 'u2/r2/file.m4a',
+        'original_filename': 'file.m4a',
+        'mime_type': 'audio/mp4',
+        'file_size': 1024,
         'duration_seconds': 5,
       },
       share: {
         'id': 's1',
+        'status': 'pending',
+        'can_listen': true,
         'can_download': true,
         'can_reshare': false,
         'can_view_transcript': true,
       },
     );
     expect(recording.isMine, isFalse);
+    expect(recording.isPendingShare, isTrue);
     expect(recording.canDownload, isTrue);
     expect(recording.canViewTranscript, isTrue);
     expect(recording.canReshare, isFalse);
@@ -52,5 +60,10 @@ void main() {
     expect(empty.isComplete, isFalse);
     expect(named.isComplete, isTrue);
     expect(named.label, '@marwan');
+  });
+
+  test('transcript timestamps are shown as mm:ss', () {
+    const segment = TranscriptSegment(id: 't1', startMs: 65000, text: 'نص');
+    expect(segment.stamp, '01:05');
   });
 }

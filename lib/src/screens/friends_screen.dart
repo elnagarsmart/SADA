@@ -92,7 +92,12 @@ class _FriendsScreenState extends State<FriendsScreen> {
 
   Future<void> _remove(FriendEntry entry) async {
     try {
-      await SadaScope.of(context).friends.remove(entry.friendshipId);
+      final services = SadaScope.of(context);
+      if (entry.isAccepted) {
+        await services.friends.block(entry.friendshipId);
+      } else {
+        await services.friends.cancelRequest(entry.friendshipId);
+      }
       await _load();
     } catch (error) {
       if (!mounted) return;
@@ -186,8 +191,11 @@ class _FriendsScreenState extends State<FriendsScreen> {
                   _section('طلبات بعتها'),
                   ...outgoing.map((entry) => _profileTile(
                         entry.profile,
-                        trailing: const Text('بانتظار الموافقة',
-                            style: TextStyle(color: SadaColors.muted, fontSize: 11)),
+                        trailing: IconButton(
+                          tooltip: 'إلغاء الطلب',
+                          onPressed: () => _remove(entry),
+                          icon: const Icon(Icons.close_rounded),
+                        ),
                       )),
                 ],
                 const SizedBox(height: 16),

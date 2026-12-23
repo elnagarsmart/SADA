@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:uuid/uuid.dart';
 
 import '../config.dart';
 import '../models.dart';
@@ -9,8 +10,9 @@ class RecordingsService {
   RecordingsService(this._client);
 
   final SupabaseClient _client;
+  static const Uuid _uuid = Uuid();
 
-  String get _bucket => AppConfig.recordingsBucket;
+  String get _bucket => AppConfig.audioBucket;
 
   String get _uid {
     final user = _client.auth.currentUser;
@@ -28,49 +30,66 @@ class RecordingsService {
     return rows.map((row) => Recording.fromMap(Map<String, dynamic>.from(row))).toList();
   }
 
+  /// Shares addressed to me that I have not closed: pending and active.
   Future<List<Recording>> listSharedWithMe() async {
     final rows = await _client
         .from('recording_shares')
-        .select('id, can_download, can_reshare, can_view_transcript, recording:recordings(*)')
+        .select()
         .eq('recipient_id', _uid)
-        .filter('revoked_at', 'is', null)
+        .inFilter('status', ['pending', 'active'])
         .order('created_at', ascending: false)
         .limit(200);
+    if (rows.isEmpty) return const [];
+    final shares = rows.map((row) => Map<String, dynamic>.from(row)).toList();
+    final ids = shares.map((share) => share['recording_id'] as String).toSet().toList();
+    final recordings = await _client.from('recordings').select().inFilter('id', ids);
+    final byId = {
+      for (final row in recordings)
+        (Map<String, dynamic>.from(row)['id'] as String): Map<String, dynamic>.from(row)
+    };
     final result = <Recording>[];
-    for (final row in rows) {
-      final map = Map<String, dynamic>.from(row);
-      final recording = map['recording'];
-      if (recording is Map) {
-        result.add(Recording.fromMap(Map<String, dynamic>.from(recording), share: map));
-      }
+    for (final share in shares) {
+      final recording = byId[share['recording_id']];
+      if (recording == null) continue;
+      result.add(Recording.fromMap(recording, share: share));
     }
     return result;
   }
 
+  /// Uploads the untouched original file and records it.
+  /// Storage path follows the bucket policy: <uid>/<recording id>/<file name>.
   Future<Recording> upload({
     required Uint8List bytes,
     required String title,
-    String? mimeType,
-    double? durationSeconds,
+    required String originalFilename,
+    required String mimeType,
+    int? durationSeconds,
   }) async {
     final uid = _uid;
-    final type = (mimeType == null || mimeType.isEmpty) ? 'audio/mp4' : mimeType;
-    final extension = _extensionFor(type);
-    final storagePath = '$uid/${DateTime.now().microsecondsSinceEpoch}.$extension';
+    final id = _uuid.v4();
+    final safeName = originalFilename.replaceAll(RegExp(r'[^\w.\-]'), '_');
+    final storagePath = '$uid/$id/$safeName';
     await _client.storage.from(_bucket).uploadBinary(
           storagePath,
           bytes,
-          fileOptions: FileOptions(contentType: type, upsert: false),
+          fileOptions: FileOptions(contentType: mimeType, upsert: false),
         );
-    final inserted = await _client.from('recordings').insert({
-      'owner_id': uid,
-      'title': title.trim().isEmpty ? 'تسجيل جديد' : title.trim(),
-      'storage_path': storagePath,
-      'mime_type': type,
-      'size_bytes': bytes.length,
-      'duration_seconds': durationSeconds,
-    }).select().single();
-    return Recording.fromMap(Map<String, dynamic>.from(inserted));
+    try {
+      final inserted = await _client.from('recordings').insert({
+        'id': id,
+        'owner_id': uid,
+        'title': title.trim().isEmpty ? 'تسجيل جديد' : title.trim().substring(0, title.trim().length > 160 ? 160 : title.trim().length),
+        'original_filename': originalFilename,
+        'mime_type': mimeType,
+        'file_size': bytes.length,
+        'storage_path': storagePath,
+        'duration_seconds': durationSeconds,
+      }).select().single();
+      return Recording.fromMap(Map<String, dynamic>.from(inserted));
+    } catch (error) {
+      await _client.storage.from(_bucket).remove([storagePath]);
+      rethrow;
+    }
   }
 
   Future<String> signedUrl(String storagePath, {int seconds = 3600}) {
@@ -78,8 +97,9 @@ class RecordingsService {
   }
 
   Future<void> rename(Recording recording, String title) async {
+    final value = title.trim();
     await _client.from('recordings').update({
-      'title': title.trim().isEmpty ? 'تسجيل جديد' : title.trim(),
+      'title': value.isEmpty ? 'تسجيل جديد' : (value.length > 160 ? value.substring(0, 160) : value),
       'updated_at': DateTime.now().toUtc().toIso8601String(),
     }).eq('id', recording.id);
   }
@@ -88,18 +108,8 @@ class RecordingsService {
     try {
       await _client.storage.from(_bucket).remove([recording.storagePath]);
     } catch (_) {
-      // The row is still removed below; an orphan file is reported, not fatal.
+      // Removing the row still removes access; a leftover object is reported, not fatal.
     }
     await _client.from('recordings').delete().eq('id', recording.id);
-  }
-
-  static String _extensionFor(String mimeType) {
-    final type = mimeType.toLowerCase();
-    if (type.contains('wav')) return 'wav';
-    if (type.contains('mpeg') || type.contains('mp3')) return 'mp3';
-    if (type.contains('ogg')) return 'ogg';
-    if (type.contains('webm')) return 'webm';
-    if (type.contains('aac')) return 'aac';
-    return 'm4a';
   }
 }

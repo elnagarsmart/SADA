@@ -3,14 +3,12 @@ class Profile {
     required this.id,
     this.username,
     this.displayName,
-    this.bio,
     this.avatarPath,
   });
 
   final String id;
   final String? username;
   final String? displayName;
-  final String? bio;
   final String? avatarPath;
 
   bool get isComplete => (username ?? '').trim().length >= 3;
@@ -28,7 +26,6 @@ class Profile {
       id: map['id'] as String,
       username: map['username'] as String?,
       displayName: map['display_name'] as String?,
-      bio: map['bio'] as String?,
       avatarPath: map['avatar_path'] as String?,
     );
   }
@@ -40,12 +37,16 @@ class Recording {
     required this.ownerId,
     required this.title,
     required this.storagePath,
+    this.description,
+    this.originalFilename,
     this.mimeType,
-    this.sizeBytes,
+    this.fileSize,
     this.durationSeconds,
+    this.coverPath,
     this.createdAt,
-    this.ownerLabel,
     this.shareId,
+    this.shareStatus,
+    this.canListen = true,
     this.canDownload = false,
     this.canReshare = false,
     this.canViewTranscript = false,
@@ -55,20 +56,25 @@ class Recording {
   final String ownerId;
   final String title;
   final String storagePath;
+  final String? description;
+  final String? originalFilename;
   final String? mimeType;
-  final int? sizeBytes;
-  final double? durationSeconds;
+  final int? fileSize;
+  final int? durationSeconds;
+  final String? coverPath;
   final DateTime? createdAt;
-  final String? ownerLabel;
   final String? shareId;
+  final String? shareStatus;
+  final bool canListen;
   final bool canDownload;
   final bool canReshare;
   final bool canViewTranscript;
 
   bool get isMine => shareId == null;
+  bool get isPendingShare => shareStatus == 'pending';
 
   String get durationText {
-    final seconds = (durationSeconds ?? 0).round();
+    final seconds = durationSeconds ?? 0;
     final h = seconds ~/ 3600;
     final m = (seconds % 3600) ~/ 60;
     final s = seconds % 60;
@@ -78,7 +84,7 @@ class Recording {
   }
 
   String get sizeText {
-    final bytes = sizeBytes ?? 0;
+    final bytes = fileSize ?? 0;
     if (bytes <= 0) return '';
     if (bytes < 1024 * 1024) return '${(bytes / 1024).round()} KB';
     return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
@@ -89,12 +95,17 @@ class Recording {
       id: map['id'] as String,
       ownerId: map['owner_id'] as String,
       title: (map['title'] as String?) ?? 'تسجيل',
-      storagePath: map['storage_path'] as String,
+      description: map['description'] as String?,
+      originalFilename: map['original_filename'] as String?,
       mimeType: map['mime_type'] as String?,
-      sizeBytes: (map['size_bytes'] as num?)?.toInt(),
-      durationSeconds: (map['duration_seconds'] as num?)?.toDouble(),
+      fileSize: (map['file_size'] as num?)?.toInt(),
+      durationSeconds: (map['duration_seconds'] as num?)?.toInt(),
+      storagePath: map['storage_path'] as String,
+      coverPath: map['cover_path'] as String?,
       createdAt: DateTime.tryParse((map['created_at'] as String?) ?? ''),
       shareId: share?['id'] as String?,
+      shareStatus: share?['status'] as String?,
+      canListen: (share?['can_listen'] as bool?) ?? true,
       canDownload: (share?['can_download'] as bool?) ?? false,
       canReshare: (share?['can_reshare'] as bool?) ?? false,
       canViewTranscript: (share?['can_view_transcript'] as bool?) ?? false,
@@ -123,39 +134,73 @@ class ShareEntry {
   const ShareEntry({
     required this.id,
     required this.recordingId,
-    required this.recipient,
-    required this.canStream,
+    required this.ownerId,
+    required this.recipientId,
+    required this.status,
+    required this.canListen,
     required this.canDownload,
     required this.canViewTranscript,
     required this.canReshare,
-    required this.createdAt,
+    this.recipient,
+    this.createdAt,
   });
 
   final String id;
   final String recordingId;
-  final Profile? recipient;
-  final bool canStream;
+  final String ownerId;
+  final String recipientId;
+  final String status;
+  final bool canListen;
   final bool canDownload;
   final bool canViewTranscript;
   final bool canReshare;
+  final Profile? recipient;
   final DateTime? createdAt;
+
+  String get permissionsText {
+    final parts = <String>[
+      if (canListen) 'استماع',
+      if (canDownload) 'تنزيل',
+      if (canViewTranscript) 'نص',
+      if (canReshare) 'إعادة مشاركة',
+    ];
+    return parts.isEmpty ? 'بدون صلاحيات' : parts.join(' • ');
+  }
+
+  factory ShareEntry.fromMap(Map<String, dynamic> map, {Profile? recipient}) {
+    return ShareEntry(
+      id: map['id'] as String,
+      recordingId: map['recording_id'] as String,
+      ownerId: map['owner_id'] as String,
+      recipientId: map['recipient_id'] as String,
+      status: (map['status'] as String?) ?? 'pending',
+      canListen: (map['can_listen'] as bool?) ?? true,
+      canDownload: (map['can_download'] as bool?) ?? false,
+      canViewTranscript: (map['can_view_transcript'] as bool?) ?? false,
+      canReshare: (map['can_reshare'] as bool?) ?? false,
+      recipient: recipient,
+      createdAt: DateTime.tryParse((map['created_at'] as String?) ?? ''),
+    );
+  }
 }
 
 class TranscriptSegment {
   const TranscriptSegment({
     required this.id,
-    required this.startSeconds,
-    this.endSeconds,
-    required this.content,
+    required this.startMs,
+    this.endMs,
+    required this.text,
+    this.source = 'manual',
   });
 
   final String id;
-  final double startSeconds;
-  final double? endSeconds;
-  final String content;
+  final int startMs;
+  final int? endMs;
+  final String text;
+  final String source;
 
   String get stamp {
-    final total = startSeconds.round();
+    final total = (startMs / 1000).round();
     final m = (total ~/ 60).toString().padLeft(2, '0');
     final s = (total % 60).toString().padLeft(2, '0');
     return '$m:$s';
@@ -164,9 +209,10 @@ class TranscriptSegment {
   factory TranscriptSegment.fromMap(Map<String, dynamic> map) {
     return TranscriptSegment(
       id: map['id'] as String,
-      startSeconds: (map['start_seconds'] as num?)?.toDouble() ?? 0,
-      endSeconds: (map['end_seconds'] as num?)?.toDouble(),
-      content: (map['content'] as String?) ?? '',
+      startMs: (map['start_ms'] as num?)?.toInt() ?? 0,
+      endMs: (map['end_ms'] as num?)?.toInt(),
+      text: (map['text'] as String?) ?? '',
+      source: (map['source'] as String?) ?? 'manual',
     );
   }
 }

@@ -15,6 +15,7 @@ class SharedScreen extends StatefulWidget {
 class _SharedScreenState extends State<SharedScreen> {
   List<Recording> _items = const [];
   bool _loading = true;
+  bool _busy = false;
   String? _error;
 
   @override
@@ -40,8 +41,37 @@ class _SharedScreenState extends State<SharedScreen> {
     }
   }
 
+  Future<void> _respond(Recording recording, bool accept) async {
+    final shareId = recording.shareId;
+    if (shareId == null) return;
+    setState(() => _busy = true);
+    try {
+      final services = SadaScope.of(context);
+      final share = ShareEntry(
+        id: shareId,
+        recordingId: recording.id,
+        ownerId: recording.ownerId,
+        recipientId: '',
+        status: recording.shareStatus ?? 'pending',
+        canListen: recording.canListen,
+        canDownload: recording.canDownload,
+        canViewTranscript: recording.canViewTranscript,
+        canReshare: recording.canReshare,
+      );
+      await services.shares.respond(share, accept);
+      await _load();
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _error = error.toString());
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final pending = _items.where((item) => item.isPendingShare).toList();
+    final active = _items.where((item) => !item.isPendingShare).toList();
     return Scaffold(
       appBar: AppBar(title: const Text('وصلت لك')),
       body: Container(
@@ -65,41 +95,75 @@ class _SharedScreenState extends State<SharedScreen> {
                     child: Text('محدش شارك معاك تسجيل لحد الآن.',
                         style: TextStyle(color: SadaColors.muted)),
                   )
-                else
-                  ..._items.map((recording) => Container(
-                        margin: const EdgeInsets.only(bottom: 8),
-                        decoration: BoxDecoration(
-                          color: SadaColors.surfaceSoft,
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: ListTile(
-                          onTap: () async {
-                            await Navigator.of(context).push(MaterialPageRoute(
-                              builder: (_) => RecordingDetailScreen(recording: recording),
-                            ));
-                            await _load();
-                          },
-                          leading: const CircleAvatar(
-                            backgroundColor: Color(0x33171D37),
-                            child: Icon(Icons.headphones_rounded),
-                          ),
-                          title: Text(recording.title,
-                              maxLines: 1, overflow: TextOverflow.ellipsis),
-                          subtitle: Text(
-                            [
-                              recording.durationText,
-                              if (recording.canDownload) 'تنزيل مسموح',
-                              if (recording.canViewTranscript) 'نص مسموح',
-                            ].join(' • '),
-                            style: const TextStyle(fontSize: 11, color: SadaColors.muted),
-                          ),
-                          trailing: const Icon(Icons.chevron_left_rounded),
-                        ),
-                      )),
+                else ...[
+                  if (pending.isNotEmpty) ...[
+                    const Text('طلبات مشاركة',
+                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 6),
+                    ...pending.map((recording) => _tile(recording, pending: true)),
+                    const SizedBox(height: 14),
+                  ],
+                  if (active.isNotEmpty) ...[
+                    const Text('تسجيلات مسموح لك تسمعها',
+                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 6),
+                    ...active.map((recording) => _tile(recording, pending: false)),
+                  ],
+                ],
               ],
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _tile(Recording recording, {required bool pending}) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      decoration: BoxDecoration(
+        color: SadaColors.surfaceSoft,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: ListTile(
+        onTap: pending
+            ? null
+            : () async {
+                await Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => RecordingDetailScreen(recording: recording),
+                ));
+                await _load();
+              },
+        leading: CircleAvatar(
+          backgroundColor: const Color(0x33171D37),
+          child: Icon(pending ? Icons.mark_email_unread_outlined : Icons.headphones_rounded),
+        ),
+        title: Text(recording.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+        subtitle: Text(
+          [
+            recording.durationText,
+            if (recording.canDownload) 'تنزيل مسموح',
+            if (recording.canViewTranscript) 'نص مسموح',
+          ].join(' • '),
+          style: const TextStyle(fontSize: 11, color: SadaColors.muted),
+        ),
+        trailing: pending
+            ? Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    tooltip: 'قبول',
+                    onPressed: _busy ? null : () => _respond(recording, true),
+                    icon: const Icon(Icons.check_circle_outline_rounded),
+                  ),
+                  IconButton(
+                    tooltip: 'رفض',
+                    onPressed: _busy ? null : () => _respond(recording, false),
+                    icon: const Icon(Icons.cancel_outlined),
+                  ),
+                ],
+              )
+            : const Icon(Icons.chevron_left_rounded),
       ),
     );
   }

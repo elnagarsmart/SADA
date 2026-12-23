@@ -248,8 +248,8 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
     try {
       await SadaScope.of(context).transcripts.addSegment(
             recordingId: widget.recording.id,
-            content: value,
-            startSeconds: _position.inMilliseconds / 1000,
+            text: value,
+            startMs: _position.inMilliseconds,
           );
       await _load();
     } catch (error) {
@@ -368,15 +368,9 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
                         child: ListTile(
                           title: Text(share.recipient?.label ?? 'مستخدم'),
                           subtitle: Text(
-                            [
-                              if (share.canDownload) 'تنزيل',
-                              if (share.canViewTranscript) 'نص',
-                              if (share.canReshare) 'إعادة مشاركة',
-                              if (!share.canDownload &&
-                                  !share.canViewTranscript &&
-                                  !share.canReshare)
-                                'استماع فقط',
-                            ].join(' • '),
+                            share.status == 'pending'
+                                ? 'بانتظار موافقة ${share.recipient?.label ?? 'الصديق'} • ${share.permissionsText}'
+                                : share.permissionsText,
                             style: const TextStyle(fontSize: 11),
                           ),
                           trailing: IconButton(
@@ -420,7 +414,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
                           Text(segment.stamp,
                               style: const TextStyle(color: SadaColors.accent, fontSize: 12)),
                           const SizedBox(width: 12),
-                          Expanded(child: Text(segment.content, style: const TextStyle(height: 1.6))),
+                          Expanded(child: Text(segment.text, style: const TextStyle(height: 1.6))),
                         ],
                       ),
                     )),

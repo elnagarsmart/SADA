@@ -57,14 +57,21 @@ class FriendsService {
     });
   }
 
+  /// Only the addressee may accept or decline.
   Future<void> respond(String friendshipId, bool accept) async {
-    await _client.from('friendships').update({
-      'status': accept ? 'accepted' : 'declined',
-      'responded_at': DateTime.now().toUtc().toIso8601String(),
-    }).eq('id', friendshipId);
+    await _client
+        .from('friendships')
+        .update({'status': accept ? 'accepted' : 'declined'}).eq('id', friendshipId);
   }
 
-  Future<void> remove(String friendshipId) async {
+  /// The requester can withdraw a request before it is answered.
+  Future<void> cancelRequest(String friendshipId) async {
     await _client.from('friendships').delete().eq('id', friendshipId);
+  }
+
+  /// Either participant can end an accepted friendship; the database only allows
+  /// accepted -> blocked, so that is what removing a friend does.
+  Future<void> block(String friendshipId) async {
+    await _client.from('friendships').update({'status': 'blocked'}).eq('id', friendshipId);
   }
 }

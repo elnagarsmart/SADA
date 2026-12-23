@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../config.dart';
 import '../models.dart';
 
 class ProfileService {
@@ -9,42 +10,46 @@ class ProfileService {
 
   final SupabaseClient _client;
 
+  String? get _uid => _client.auth.currentUser?.id;
+
   Future<Profile?> mine() async {
-    final uid = _client.auth.currentUser?.id;
+    final uid = _uid;
     if (uid == null) return null;
     final row = await _client.from('profiles').select().eq('id', uid).maybeSingle();
     if (row == null) return null;
     return Profile.fromMap(Map<String, dynamic>.from(row));
   }
 
+  /// Usernames are stored lower-case; the database enforces it.
   Future<bool> isUsernameAvailable(String username) async {
-    final value = username.trim();
+    final value = username.trim().toLowerCase();
     if (value.length < 3) return false;
-    final rows = await _client.from('profiles').select('id').ilike('username', value).limit(1);
-    return rows.isEmpty;
+    final uid = _uid;
+    final rows = await _client.from('profiles').select('id').eq('username', value).limit(1);
+    return rows.isEmpty || rows.first['id'] == uid;
   }
 
   Future<void> saveProfile({
     required String username,
     required String displayName,
-    String? bio,
   }) async {
-    final uid = _client.auth.currentUser?.id;
+    final uid = _uid;
     if (uid == null) throw StateError('لازم تسجل دخول الأول.');
-    await _client.from('profiles').update({
-      'username': username.trim(),
-      'display_name': displayName.trim(),
-      'bio': (bio ?? '').trim().isEmpty ? null : bio!.trim(),
+    final value = username.trim().toLowerCase();
+    final name = displayName.trim().isEmpty ? value : displayName.trim();
+    await _client.from('profiles').upsert({
+      'id': uid,
+      'username': value,
+      'display_name': name,
       'updated_at': DateTime.now().toUtc().toIso8601String(),
-    }).eq('id', uid);
+    }, onConflict: 'id');
   }
 
-  /// Uploads a new profile picture and stores its path on the profile.
   Future<String> uploadAvatar(Uint8List bytes, String extension) async {
-    final uid = _client.auth.currentUser?.id;
+    final uid = _uid;
     if (uid == null) throw StateError('لازم تسجل دخول الأول.');
-    final path = '$uid/avatar.$extension';
-    await _client.storage.from('avatars').uploadBinary(
+    final path = '$uid/avatar/avatar.$extension';
+    await _client.storage.from(AppConfig.coversBucket).uploadBinary(
           path,
           bytes,
           fileOptions: FileOptions(
@@ -59,16 +64,22 @@ class ProfileService {
     return path;
   }
 
-  String publicAvatarUrl(String path) {
-    return _client.storage.from('avatars').getPublicUrl(path);
+  Future<String> avatarUrl(String path, {int seconds = 3600}) {
+    return _client.storage.from(AppConfig.coversBucket).createSignedUrl(path, seconds);
   }
 
   Future<List<Profile>> search(String query) async {
     final value = query.trim();
+    final uid = _uid;
     if (value.length < 2) return const [];
-    final rows = await _client.rpc('search_profiles', params: {'p_query': value});
-    return (rows as List)
-        .map((row) => Profile.fromMap(Map<String, dynamic>.from(row as Map)))
+    final rows = await _client
+        .from('profiles')
+        .select()
+        .or('username.ilike.%$value%,display_name.ilike.%$value%')
+        .limit(20);
+    return rows
+        .map((row) => Profile.fromMap(Map<String, dynamic>.from(row)))
+        .where((profile) => profile.id != uid)
         .toList();
   }
 

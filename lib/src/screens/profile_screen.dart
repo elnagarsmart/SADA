@@ -16,12 +16,12 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   final TextEditingController _username = TextEditingController();
   final TextEditingController _displayName = TextEditingController();
-  final TextEditingController _bio = TextEditingController();
   bool _loading = true;
   bool _busy = false;
   String? _error;
   String? _notice;
   String? _avatarPath;
+  String? _avatarUrl;
 
   @override
   void initState() {
@@ -33,19 +33,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void dispose() {
     _username.dispose();
     _displayName.dispose();
-    _bio.dispose();
     super.dispose();
   }
 
   Future<void> _load() async {
     try {
-      final profile = await SadaScope.of(context).profiles.mine();
+      final services = SadaScope.of(context);
+      final profile = await services.profiles.mine();
+      String? url;
+      final path = profile?.avatarPath;
+      if (path != null && path.isNotEmpty) {
+        try {
+          url = await services.profiles.avatarUrl(path);
+        } catch (_) {
+          url = null;
+        }
+      }
       if (!mounted) return;
       setState(() {
         _username.text = profile?.username ?? '';
         _displayName.text = profile?.displayName ?? '';
-        _bio.text = profile?.bio ?? '';
-        _avatarPath = profile?.avatarPath;
+        _avatarPath = path;
+        _avatarUrl = url;
       });
     } catch (error) {
       if (!mounted) return;
@@ -68,7 +77,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         withData: kIsWeb,
       );
       if (result == null || result.files.isEmpty) {
-        setState(() => _busy = false);
+        if (mounted) setState(() => _busy = false);
         return;
       }
       final picked = result.files.single;
@@ -77,18 +86,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
         bytes = await readFileBytes(picked.path!);
       }
       if (bytes == null) {
-        setState(() {
-          _busy = false;
-          _error = 'تعذر الوصول إلى الصورة.';
-        });
+        if (mounted) {
+          setState(() {
+            _busy = false;
+            _error = 'تعذر الوصول إلى الصورة.';
+          });
+        }
         return;
       }
       final extension = (picked.extension ?? 'jpg').toLowerCase() == 'png' ? 'png' : 'jpg';
       final services = SadaScope.of(context);
       final path = await services.profiles.uploadAvatar(bytes, extension);
+      String? url;
+      try {
+        url = await services.profiles.avatarUrl(path);
+      } catch (_) {
+        url = null;
+      }
       if (!mounted) return;
       setState(() {
         _avatarPath = path;
+        _avatarUrl = url;
         _notice = 'تم تحديث الصورة.';
       });
     } catch (error) {
@@ -107,27 +125,33 @@ class _ProfileScreenState extends State<ProfileScreen> {
     });
     try {
       final services = SadaScope.of(context);
-      final current = await services.profiles.mine();
-      final username = _username.text.trim();
-      if (current?.username != username) {
-        final available = await services.profiles.isUsernameAvailable(username);
-        if (!available) {
-          if (mounted) {
-            setState(() {
-              _error = 'اسم المستخدم محجوز. جرب اسم تاني.';
-              _busy = false;
-            });
-          }
-          return;
+      final username = _username.text.trim().toLowerCase();
+      if (username.length < 3) {
+        setState(() {
+          _error = 'اسم المستخدم لازم ٣ حروف على الأقل.';
+          _busy = false;
+        });
+        return;
+      }
+      final available = await services.profiles.isUsernameAvailable(username);
+      if (!available) {
+        if (mounted) {
+          setState(() {
+            _error = 'اسم المستخدم محجوز. جرب اسم تاني.';
+            _busy = false;
+          });
         }
+        return;
       }
       await services.profiles.saveProfile(
         username: username,
         displayName: _displayName.text,
-        bio: _bio.text,
       );
       if (!mounted) return;
-      setState(() => _notice = 'تم حفظ التغييرات.');
+      setState(() {
+        _username.text = username;
+        _notice = 'تم حفظ التغييرات.';
+      });
     } catch (error) {
       if (!mounted) return;
       setState(() => _error = error.toString());
@@ -137,9 +161,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _avatar() {
-    final path = _avatarPath;
-    if (path != null && path.isNotEmpty) {
-      final url = SadaScope.of(context).profiles.publicAvatarUrl(path);
+    final url = _avatarUrl;
+    if (url != null && url.isNotEmpty) {
       return CircleAvatar(radius: 34, backgroundImage: NetworkImage(url));
     }
     return const CircleAvatar(
@@ -164,10 +187,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   children: [
                     Row(
                       children: [
-                        GestureDetector(
-                          onTap: _busy ? null : _pickAvatar,
-                          child: _avatar(),
-                        ),
+                        GestureDetector(onTap: _busy ? null : _pickAvatar, child: _avatar()),
                         const SizedBox(width: 14),
                         Expanded(
                           child: Column(
@@ -193,18 +213,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       decoration: const InputDecoration(
                         labelText: 'اسم المستخدم',
                         prefixText: '@',
+                        helperText: 'حروف إنجليزية صغيرة وأرقام، ٣ إلى ٣٠ حرفًا',
                       ),
                     ),
                     const SizedBox(height: 14),
                     TextField(
                       controller: _displayName,
                       decoration: const InputDecoration(labelText: 'الاسم الظاهر'),
-                    ),
-                    const SizedBox(height: 14),
-                    TextField(
-                      controller: _bio,
-                      maxLines: 3,
-                      decoration: const InputDecoration(labelText: 'نبذة قصيرة'),
                     ),
                     const SizedBox(height: 18),
                     FilledButton(

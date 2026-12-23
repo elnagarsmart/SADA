@@ -138,12 +138,14 @@ class _HomeScreenState extends State<HomeScreen> {
         return;
       }
       final mime = kIsWeb ? 'audio/webm' : 'audio/mp4';
+      final extension = kIsWeb ? 'webm' : 'm4a';
       final services = SadaScope.of(context);
       await services.recordings.upload(
         bytes: bytes,
         title: 'تسجيل ${_stamp()}',
+        originalFilename: 'sada_${DateTime.now().millisecondsSinceEpoch}.$extension',
         mimeType: mime,
-        durationSeconds: duration,
+        durationSeconds: duration.round(),
       );
       _showMessage('تم حفظ التسجيل في حسابك.');
       await _refresh();
@@ -177,6 +179,7 @@ class _HomeScreenState extends State<HomeScreen> {
       await services.recordings.upload(
         bytes: bytes,
         title: name.isEmpty ? 'ملف صوتي' : name,
+        originalFilename: picked.name,
         mimeType: picked.extension == null ? 'audio/mpeg' : 'audio/${picked.extension}',
       );
       _showMessage('تم استيراد الملف إلى حسابك.');
@@ -286,8 +289,17 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _avatar() {
     final path = _profile.avatarPath;
     if (path != null && path.isNotEmpty) {
-      final url = SadaScope.of(context).profiles.publicAvatarUrl(path);
-      return CircleAvatar(radius: 22, backgroundImage: NetworkImage(url));
+      final services = SadaScope.of(context);
+      return FutureBuilder<String>(
+        future: services.profiles.avatarUrl(path),
+        builder: (context, snapshot) {
+          final url = snapshot.data;
+          if (url == null) {
+            return const CircleAvatar(radius: 22, backgroundColor: Color(0x33171D37));
+          }
+          return CircleAvatar(radius: 22, backgroundImage: NetworkImage(url));
+        },
+      );
     }
     return CircleAvatar(
       radius: 22,

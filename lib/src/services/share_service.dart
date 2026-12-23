@@ -15,32 +15,27 @@ class ShareService {
     return user.id;
   }
 
+  /// Shares of one recording that are still open (pending or active).
   Future<List<ShareEntry>> sharesFor(Recording recording) async {
     final rows = await _client
         .from('recording_shares')
         .select()
         .eq('recording_id', recording.id)
-        .filter('revoked_at', 'is', null)
+        .inFilter('status', ['pending', 'active'])
         .order('created_at', ascending: false);
     final profiles = await _profiles.byIds(
       rows.map((row) => Map<String, dynamic>.from(row)['recipient_id'] as String),
     );
     return rows.map((row) {
       final map = Map<String, dynamic>.from(row);
-      final recipientId = map['recipient_id'] as String;
-      return ShareEntry(
-        id: map['id'] as String,
-        recordingId: map['recording_id'] as String,
-        recipient: profiles[recipientId],
-        canStream: (map['can_stream'] as bool?) ?? true,
-        canDownload: (map['can_download'] as bool?) ?? false,
-        canViewTranscript: (map['can_view_transcript'] as bool?) ?? false,
-        canReshare: (map['can_reshare'] as bool?) ?? false,
-        createdAt: DateTime.tryParse((map['created_at'] as String?) ?? ''),
+      return ShareEntry.fromMap(
+        map,
+        recipient: profiles[map['recipient_id'] as String],
       );
     }).toList();
   }
 
+  /// The owner shares with a friend. The share starts pending until the friend accepts.
   Future<void> share({
     required Recording recording,
     required String recipientId,
@@ -51,31 +46,63 @@ class ShareService {
     await _client.from('recording_shares').insert({
       'recording_id': recording.id,
       'owner_id': recording.ownerId,
-      'shared_by': _uid,
+      'shared_by_id': _uid,
       'recipient_id': recipientId,
-      'can_stream': true,
+      'status': 'pending',
+      'can_listen': true,
       'can_download': canDownload,
       'can_view_transcript': canViewTranscript,
       'can_reshare': canReshare,
     });
   }
 
+  /// A recipient who was allowed to re-share passes the recording on.
+  Future<void> reshare({
+    required Recording recording,
+    required String parentShareId,
+    required String recipientId,
+    bool canDownload = false,
+    bool canViewTranscript = false,
+    bool canReshare = false,
+  }) async {
+    await _client.from('recording_shares').insert({
+      'recording_id': recording.id,
+      'owner_id': recording.ownerId,
+      'shared_by_id': _uid,
+      'parent_share_id': parentShareId,
+      'recipient_id': recipientId,
+      'status': 'pending',
+      'can_listen': true,
+      'can_download': canDownload,
+      'can_view_transcript': canViewTranscript,
+      'can_reshare': canReshare,
+    });
+  }
+
+  /// The recipient accepts or declines a pending share.
+  Future<void> respond(ShareEntry share, bool accept) async {
+    await _client
+        .from('recording_shares')
+        .update({'status': accept ? 'active' : 'declined'}).eq('id', share.id);
+  }
+
+  /// The owner (or the person who passed it on) closes the share.
+  Future<void> revoke(String shareId) async {
+    await _client.from('recording_shares').update({'status': 'revoked'}).eq('id', shareId);
+  }
+
   Future<void> updatePermissions(
     String shareId, {
+    required bool canListen,
     required bool canDownload,
     required bool canViewTranscript,
     required bool canReshare,
   }) async {
     await _client.from('recording_shares').update({
+      'can_listen': canListen,
       'can_download': canDownload,
       'can_view_transcript': canViewTranscript,
       'can_reshare': canReshare,
-    }).eq('id', shareId);
-  }
-
-  Future<void> revoke(String shareId) async {
-    await _client.from('recording_shares').update({
-      'revoked_at': DateTime.now().toUtc().toIso8601String(),
     }).eq('id', shareId);
   }
 }
