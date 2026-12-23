@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 
 import '../app.dart';
+import '../audio_settings.dart';
 import '../models.dart';
 import '../platform/bytes.dart';
 import '../theme.dart';
@@ -96,10 +97,7 @@ class _HomeScreenState extends State<HomeScreen> {
         final dir = await getApplicationDocumentsDirectory();
         path = '${dir.path}/sada_${DateTime.now().millisecondsSinceEpoch}.m4a';
       }
-      await _recorder.start(
-        const RecordConfig(encoder: AudioEncoder.aacLc, bitRate: 128000, sampleRate: 44100),
-        path: path,
-      );
+      await _recorder.start(AudioSettings.recordConfig, path: path);
       _timer?.cancel();
       setState(() {
         _isRecording = true;
@@ -137,8 +135,8 @@ class _HomeScreenState extends State<HomeScreen> {
         _showMessage('الملف فاضي، جرب تسجل تاني.');
         return;
       }
-      final mime = kIsWeb ? 'audio/webm' : 'audio/mp4';
-      final extension = kIsWeb ? 'webm' : 'm4a';
+      final mime = AudioSettings.mimeType;
+      final extension = AudioSettings.fileExtension;
       final services = SadaScope.of(context);
       await services.recordings.upload(
         bytes: bytes,

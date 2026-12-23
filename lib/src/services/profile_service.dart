@@ -2,8 +2,8 @@ import 'dart:typed_data';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../config.dart';
 import '../models.dart';
+import '../storage/storage.dart';
 
 class ProfileService {
   ProfileService(this._client);
@@ -49,13 +49,11 @@ class ProfileService {
     final uid = _uid;
     if (uid == null) throw StateError('لازم تسجل دخول الأول.');
     final path = '$uid/avatar/avatar.$extension';
-    await _client.storage.from(AppConfig.coversBucket).uploadBinary(
+    await Storage.covers(_client).upload(
           path,
           bytes,
-          fileOptions: FileOptions(
-            contentType: extension == 'png' ? 'image/png' : 'image/jpeg',
-            upsert: true,
-          ),
+          contentType: extension == 'png' ? 'image/png' : 'image/jpeg',
+          upsert: true,
         );
     await _client.from('profiles').update({
       'avatar_path': path,
@@ -65,7 +63,7 @@ class ProfileService {
   }
 
   Future<String> avatarUrl(String path, {int seconds = 3600}) {
-    return _client.storage.from(AppConfig.coversBucket).createSignedUrl(path, seconds);
+    return Storage.covers(_client).signedUrl(path, seconds: seconds);
   }
 
   Future<List<Profile>> search(String query) async {

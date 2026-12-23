@@ -3,8 +3,9 @@ import 'dart:typed_data';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 
-import '../config.dart';
 import '../models.dart';
+import '../storage/storage.dart';
+import '../storage/storage_backend.dart';
 
 class RecordingsService {
   RecordingsService(this._client);
@@ -12,7 +13,7 @@ class RecordingsService {
   final SupabaseClient _client;
   static const Uuid _uuid = Uuid();
 
-  String get _bucket => AppConfig.audioBucket;
+  StorageBackend get _storage => Storage.audio(_client);
 
   String get _uid {
     final user = _client.auth.currentUser;
@@ -69,11 +70,7 @@ class RecordingsService {
     final id = _uuid.v4();
     final safeName = originalFilename.replaceAll(RegExp(r'[^\w.\-]'), '_');
     final storagePath = '$uid/$id/$safeName';
-    await _client.storage.from(_bucket).uploadBinary(
-          storagePath,
-          bytes,
-          fileOptions: FileOptions(contentType: mimeType, upsert: false),
-        );
+    await _storage.upload(storagePath, bytes, contentType: mimeType);
     try {
       final inserted = await _client.from('recordings').insert({
         'id': id,
@@ -87,13 +84,13 @@ class RecordingsService {
       }).select().single();
       return Recording.fromMap(Map<String, dynamic>.from(inserted));
     } catch (error) {
-      await _client.storage.from(_bucket).remove([storagePath]);
+      await _storage.remove([storagePath]);
       rethrow;
     }
   }
 
   Future<String> signedUrl(String storagePath, {int seconds = 3600}) {
-    return _client.storage.from(_bucket).createSignedUrl(storagePath, seconds);
+    return _storage.signedUrl(storagePath, seconds: seconds);
   }
 
   Future<void> rename(Recording recording, String title) async {
@@ -106,7 +103,7 @@ class RecordingsService {
 
   Future<void> delete(Recording recording) async {
     try {
-      await _client.storage.from(_bucket).remove([recording.storagePath]);
+      await _storage.remove([recording.storagePath]);
     } catch (_) {
       // Removing the row still removes access; a leftover object is reported, not fatal.
     }
