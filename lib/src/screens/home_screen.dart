@@ -43,6 +43,7 @@ class _HomeScreenState extends State<HomeScreen> {
   String? _error;
   UpdateInfo? _update;
   Timer? _dailyCheck;
+  Timer? _sharePoll;
   String _query = '';
   _SortMode _sort = _SortMode.newest;
 
@@ -76,12 +77,16 @@ class _HomeScreenState extends State<HomeScreen> {
     _checkUpdate();
     // Once a day, not in a loop: a version check on launch and then daily.
     _dailyCheck = Timer.periodic(const Duration(days: 1), (_) => _checkUpdate());
+    // Shares can land while he is looking at the list; check quietly so a new
+    // one shows up without him refreshing the screen.
+    _sharePoll = Timer.periodic(const Duration(seconds: 40), (_) => _pollShares());
     _refresh();
   }
 
   @override
   void dispose() {
     _dailyCheck?.cancel();
+    _sharePoll?.cancel();
     _timer?.cancel();
     _recorder.dispose();
     super.dispose();
@@ -111,6 +116,33 @@ class _HomeScreenState extends State<HomeScreen> {
       setState(() => _error = sadaErrorText(error, 'تعذر تحميل التسجيلات.'));
     } finally {
       if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _pollShares() async {
+    if (!mounted || _loading || _isRecording) return;
+    try {
+      final services = SadaScope.of(context);
+      final incoming = await services.recordings.listSharedWithMe();
+      if (!mounted) return;
+      final known = _incoming.map((recording) => recording.id).toSet();
+      final fresh = incoming.where((recording) => !known.contains(recording.id)).toList();
+      if (fresh.isEmpty) return;
+      setState(() {
+        _incoming
+          ..clear()
+          ..addAll(incoming);
+      });
+      final first = fresh.first;
+      if (fresh.length > 1) {
+        _showMessage('وصلك ${fresh.length} تسجيلات جديدة');
+      } else if (first.isPendingShare) {
+        _showMessage('وصلك طلب مشاركة جديد');
+      } else {
+        _showMessage('وصلك تسجيل جديد: ${first.title}');
+      }
+    } catch (_) {
+      // A quiet background check: if it fails, the next one tries again.
     }
   }
 
