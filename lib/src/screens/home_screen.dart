@@ -43,6 +43,32 @@ class _HomeScreenState extends State<HomeScreen> {
   String? _error;
   UpdateInfo? _update;
   Timer? _dailyCheck;
+  String _query = '';
+  _SortMode _sort = _SortMode.newest;
+
+  /// What the list shows: his recordings filtered by the search box, in the
+  /// order he picked.
+  List<Recording> get _visibleMine {
+    final term = _query.trim().toLowerCase();
+    final list = _mine.where((recording) {
+      if (term.isEmpty) return true;
+      return recording.title.toLowerCase().contains(term) ||
+          (recording.description ?? '').toLowerCase().contains(term);
+    }).toList();
+    switch (_sort) {
+      case _SortMode.newest:
+        list.sort((a, b) => (b.createdAt ?? DateTime(0)).compareTo(a.createdAt ?? DateTime(0)));
+      case _SortMode.oldest:
+        list.sort((a, b) => (a.createdAt ?? DateTime(0)).compareTo(b.createdAt ?? DateTime(0)));
+      case _SortMode.longest:
+        list.sort((a, b) => (b.durationSeconds ?? 0).compareTo(a.durationSeconds ?? 0));
+      case _SortMode.shortest:
+        list.sort((a, b) => (a.durationSeconds ?? 0).compareTo(b.durationSeconds ?? 0));
+      case _SortMode.title:
+        list.sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
+    }
+    return list;
+  }
 
   @override
   void initState() {
@@ -536,11 +562,47 @@ class _HomeScreenState extends State<HomeScreen> {
               Expanded(
                 child: Text('تسجيلاتي', style: SadaText.display(size: 18)),
               ),
-              Text('${_mine.length} ملف',
+              Text(
+                  _query.trim().isEmpty
+                      ? '${_mine.length} ملف'
+                      : '${_visibleMine.length} من ${_mine.length}',
                   style: SadaText.style(size: 11.5, color: SadaColors.muted)),
+              if (_mine.length > 1)
+                PopupMenuButton<_SortMode>(
+                  tooltip: 'ترتيب',
+                  icon: const Icon(Icons.sort_rounded, size: 20),
+                  initialValue: _sort,
+                  onSelected: (value) => setState(() => _sort = value),
+                  itemBuilder: (context) => const [
+                    PopupMenuItem(value: _SortMode.newest, child: Text('الأحدث الأول')),
+                    PopupMenuItem(value: _SortMode.oldest, child: Text('الأقدم الأول')),
+                    PopupMenuItem(value: _SortMode.longest, child: Text('الأطول الأول')),
+                    PopupMenuItem(value: _SortMode.shortest, child: Text('الأقصر الأول')),
+                    PopupMenuItem(value: _SortMode.title, child: Text('بالاسم')),
+                  ],
+                ),
             ],
           ),
         ),
+        if (_mine.length > 1)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 0, 18, 8),
+            child: TextField(
+              onChanged: (value) => setState(() => _query = value),
+              textInputAction: TextInputAction.search,
+              decoration: InputDecoration(
+                hintText: 'ابحث في تسجيلاتك',
+                prefixIcon: const Icon(Icons.search_rounded, size: 20),
+                isDense: true,
+                filled: true,
+                fillColor: SadaColors.surfaceSoft,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+            ),
+          ),
         if (_loading)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 30),
@@ -577,8 +639,15 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
           )
+        else if (_visibleMine.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+            child: Text('مفيش تسجيل بالاسم ده.',
+                textAlign: TextAlign.center,
+                style: SadaText.style(size: 12.5, color: SadaColors.muted)),
+          )
         else
-          ..._mine.map((recording) => _tile(recording, incoming: false)),
+          ..._visibleMine.map((recording) => _tile(recording, incoming: false)),
       ],
     );
   }
@@ -625,3 +694,6 @@ class _HomeScreenState extends State<HomeScreen> {
     return hours > 0 ? '$hours:$minutes:$seconds' : '$minutes:$seconds';
   }
 }
+
+
+enum _SortMode { newest, oldest, longest, shortest, title }
