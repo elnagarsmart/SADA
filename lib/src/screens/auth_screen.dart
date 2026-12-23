@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../app.dart';
 import '../theme.dart';
+import '../widgets/glass.dart';
 
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key});
@@ -90,26 +91,31 @@ class _AuthScreenState extends State<AuthScreen> {
                   children: [
                     _brand(),
                     const SizedBox(height: 32),
-                    Container(
+                    GlassCard(
                       padding: const EdgeInsets.all(22),
-                      decoration: BoxDecoration(
-                        color: SadaColors.surface,
-                        borderRadius: BorderRadius.circular(26),
-                        border: Border.all(color: SadaColors.border),
-                      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Text(
-                            _codeStage ? 'اكتب كود الدخول' : 'دخول SADA',
-                            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            _codeStage
-                                ? 'اكتب الكود اللي وصلك على ${_email.text.trim()}'
-                                : 'بنبعت كود على بريدك، من غير كلمة سر.',
-                            style: const TextStyle(color: SadaColors.muted, fontSize: 13, height: 1.6),
+                          AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 220),
+                            child: Column(
+                              key: ValueKey(_codeStage),
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Text(
+                                  _codeStage ? 'اكتب كود الدخول' : 'دخول صدى',
+                                  style: SadaText.display(size: 22),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  _codeStage
+                                      ? 'الكود وصل على ${_email.text.trim()}'
+                                      : 'بنبعت كود على بريدك، من غير كلمة سر.',
+                                  style: SadaText.style(
+                                      size: 13, color: SadaColors.muted, height: 1.65),
+                                ),
+                              ],
+                            ),
                           ),
                           const SizedBox(height: 18),
                           if (!_codeStage) ...[
@@ -181,12 +187,14 @@ class _AuthScreenState extends State<AuthScreen> {
                           if (_info != null) ...[
                             const SizedBox(height: 10),
                             Text(_info!,
-                                style: const TextStyle(color: SadaColors.accent, fontSize: 12)),
+                                style: SadaText.style(
+                                    size: 12.5, color: SadaColors.accent, height: 1.6)),
                           ],
                           if (_error != null) ...[
                             const SizedBox(height: 10),
                             Text(_error!,
-                                style: const TextStyle(color: SadaColors.danger, fontSize: 12)),
+                                style: SadaText.style(
+                                    size: 12.5, color: SadaColors.danger, height: 1.6)),
                           ],
                         ],
                       ),
@@ -205,20 +213,29 @@ class _AuthScreenState extends State<AuthScreen> {
     return Column(
       children: [
         Container(
-          width: 68,
-          height: 68,
+          width: 72,
+          height: 72,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(22),
-            gradient: const LinearGradient(colors: [SadaColors.primary, SadaColors.accent]),
-            boxShadow: const [BoxShadow(color: Color(0x554B8DFF), blurRadius: 26)],
+            borderRadius: BorderRadius.circular(24),
+            gradient: const LinearGradient(
+              begin: Alignment.topRight,
+              end: Alignment.bottomLeft,
+              colors: [SadaColors.primary, SadaColors.accent],
+            ),
+            boxShadow: const [BoxShadow(color: Color(0x554B8DFF), blurRadius: 28)],
           ),
-          child: const Icon(Icons.graphic_eq_rounded, color: Colors.white, size: 36),
+          child: const Icon(Icons.graphic_eq_rounded, color: Colors.white, size: 38),
         ),
-        const SizedBox(height: 14),
-        const Text('SADA',
-            style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900, letterSpacing: 3)),
-        const Text('صدى • مساحة تسجيلاتك الصوتية',
-            style: TextStyle(color: SadaColors.muted, fontSize: 12)),
+        const SizedBox(height: 16),
+        Text('صدى', style: SadaText.display(size: 40, height: 1.2)),
+        const SizedBox(height: 2),
+        Text('S A D A',
+            style: SadaText.style(
+                size: 11, weight: 600, color: SadaColors.accent, letterSpacing: 2)),
+        const SizedBox(height: 8),
+        Text('سجّل صوتك، شاركه مع اللي تثق فيهم',
+            textAlign: TextAlign.center,
+            style: SadaText.style(size: 12.5, color: SadaColors.muted, height: 1.6)),
       ],
     );
   }

@@ -12,6 +12,7 @@ import '../models.dart';
 import '../storage/storage_failure.dart';
 import '../platform/bytes.dart';
 import '../theme.dart';
+import '../widgets/glass.dart';
 import 'friends_screen.dart';
 import 'profile_screen.dart';
 import 'recording_detail_screen.dart';
@@ -223,6 +224,7 @@ class _HomeScreenState extends State<HomeScreen> {
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.only(bottom: 32),
               children: [
+                _wordmark(),
                 _header(),
                 _recordPanel(),
                 if (_error != null)
@@ -236,6 +238,20 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _wordmark() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(22, 18, 22, 2),
+      child: Row(
+        children: [
+          Text('صدى', style: SadaText.display(size: 28, height: 1.2)),
+          const SizedBox(width: 10),
+          Text('سجّل، شارك، اسمع',
+              style: SadaText.style(size: 11.5, color: SadaColors.muted, height: 1.4)),
+        ],
       ),
     );
   }
@@ -262,11 +278,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 Text(_profile.label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                    style: SadaText.style(size: 15, weight: 600)),
                 if ((_profile.username ?? '').isNotEmpty)
                   Text('@${_profile.username}',
                       textDirection: TextDirection.ltr,
-                      style: const TextStyle(color: SadaColors.muted, fontSize: 12)),
+                      style: SadaText.style(size: 11.5, color: SadaColors.muted)),
               ],
             ),
           ),
@@ -315,21 +331,20 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _recordPanel() {
-    return Container(
-      margin: const EdgeInsets.fromLTRB(18, 8, 18, 20),
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: SadaColors.surface,
-        borderRadius: BorderRadius.circular(26),
-        border: Border.all(color: SadaColors.border),
-      ),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(18, 8, 18, 20),
+      child: GlassCard(
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
       child: Column(
         children: [
-          Text(_isRecording ? 'جاري التسجيل' : 'جاهز لتسجيل جديد',
-              style: const TextStyle(color: SadaColors.muted, fontSize: 13)),
-          const SizedBox(height: 8),
-          Text(_durationText(_elapsed),
-              style: const TextStyle(fontSize: 38, fontWeight: FontWeight.w300, letterSpacing: 3)),
+          Text(_isRecording ? 'بيتسجل دلوقتي' : 'جاهز لتسجيل جديد',
+              style: SadaText.style(size: 12.5, color: SadaColors.muted, height: 1.4)),
+          const SizedBox(height: 6),
+          AnimatedDefaultTextStyle(
+            duration: const Duration(milliseconds: 260),
+            style: SadaText.display(size: 46, weight: 400, height: 1.25, letterSpacing: 1),
+            child: Text(_durationText(_elapsed)),
+          ),
           const SizedBox(height: 14),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -383,10 +398,14 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
           if (_busy) ...[
-            const SizedBox(height: 12),
-            const LinearProgressIndicator(minHeight: 2),
+            const SizedBox(height: 14),
+            const ClipRRect(
+              borderRadius: BorderRadius.all(Radius.circular(4)),
+              child: LinearProgressIndicator(minHeight: 2),
+            ),
           ],
         ],
+      ),
       ),
     );
   }
@@ -399,9 +418,8 @@ class _HomeScreenState extends State<HomeScreen> {
           padding: const EdgeInsets.fromLTRB(22, 0, 22, 8),
           child: Row(
             children: [
-              const Expanded(
-                child: Text('وصلت لك',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              Expanded(
+                child: Text('وصلت لك', style: SadaText.display(size: 18)),
               ),
               TextButton(
                 onPressed: () => Navigator.of(context).push(
@@ -426,40 +444,48 @@ class _HomeScreenState extends State<HomeScreen> {
           padding: const EdgeInsets.fromLTRB(22, 6, 22, 10),
           child: Row(
             children: [
-              const Expanded(
-                child: Text('تسجيلاتي',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              Expanded(
+                child: Text('تسجيلاتي', style: SadaText.display(size: 18)),
               ),
               Text('${_mine.length} ملف',
-                  style: const TextStyle(color: SadaColors.muted, fontSize: 12)),
+                  style: SadaText.style(size: 11.5, color: SadaColors.muted)),
             ],
           ),
         ),
         if (_loading)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 28),
-            child: Center(child: CircularProgressIndicator()),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 30),
+            child: Column(
+              children: [
+                const SizedBox(
+                  height: 22,
+                  width: 22,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+                const SizedBox(height: 12),
+                Text('بنجهّز تسجيلاتك…',
+                    style: SadaText.style(size: 12, color: SadaColors.muted)),
+              ],
+            ),
           )
         else if (_mine.isEmpty)
-          Container(
-            margin: const EdgeInsets.symmetric(horizontal: 18),
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              color: const Color(0x66151B32),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: const Color(0x223F5D9C)),
-            ),
-            child: const Column(
-              children: [
-                Icon(Icons.library_music_outlined, size: 38, color: Color(0xFF7885B9)),
-                SizedBox(height: 10),
-                Text('لا توجد تسجيلات بعد',
-                    style: TextStyle(fontWeight: FontWeight.w600)),
-                SizedBox(height: 4),
-                Text('ابدأ تسجيلًا جديدًا أو استورد ملفًا صوتيًا من جهازك.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: SadaColors.muted, fontSize: 12)),
-              ],
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            child: GlassCard(
+              padding: const EdgeInsets.fromLTRB(22, 24, 22, 24),
+              child: Column(
+                children: [
+                  const Icon(Icons.library_music_outlined,
+                      size: 36, color: Color(0xFF8E9BD0)),
+                  const SizedBox(height: 12),
+                  Text('لسه مفيش تسجيلات', style: SadaText.display(size: 19)),
+                  const SizedBox(height: 6),
+                  Text('اضغط المايك وسجّل أول حاجة، أو استورد ملف صوتي من جهازك.',
+                      textAlign: TextAlign.center,
+                      style: SadaText.style(
+                          size: 12.5, color: SadaColors.muted, height: 1.7)),
+                ],
+              ),
             ),
           )
         else
@@ -474,20 +500,23 @@ class _HomeScreenState extends State<HomeScreen> {
       decoration: BoxDecoration(
         color: SadaColors.surfaceSoft,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0x223F5D9C)),
+        border: Border.all(color: SadaColors.border),
       ),
       child: ListTile(
         onTap: () => _open(recording),
         leading: CircleAvatar(
-          backgroundColor: const Color(0x33171D37),
-          child: Icon(incoming ? Icons.download_rounded : Icons.play_arrow_rounded),
+          backgroundColor: (incoming ? SadaColors.accent : SadaColors.primary)
+              .withValues(alpha: 0.14),
+          child: Icon(incoming ? Icons.download_rounded : Icons.play_arrow_rounded,
+              color: incoming ? SadaColors.accent : SadaColors.primary, size: 20),
         ),
-        title: Text(recording.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+        title: Text(recording.title,
+            maxLines: 1, overflow: TextOverflow.ellipsis, style: SadaText.style(size: 14)),
         subtitle: Text(
           [recording.durationText, recording.sizeText]
               .where((value) => value.isNotEmpty)
               .join(' • '),
-          style: const TextStyle(fontSize: 11, color: SadaColors.muted),
+          style: SadaText.style(size: 11.5, color: SadaColors.muted),
         ),
         trailing: const Icon(Icons.chevron_left_rounded),
       ),
