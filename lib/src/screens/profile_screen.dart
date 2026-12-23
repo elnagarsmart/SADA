@@ -20,7 +20,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
   bool _busy = false;
   String? _error;
   String? _notice;
-  String? _avatarPath;
   String? _avatarUrl;
 
   @override
@@ -53,7 +52,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
       setState(() {
         _username.text = profile?.username ?? '';
         _displayName.text = profile?.displayName ?? '';
-        _avatarPath = path;
         _avatarUrl = url;
       });
     } catch (error) {
@@ -105,7 +103,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
       }
       if (!mounted) return;
       setState(() {
-        _avatarPath = path;
         _avatarUrl = url;
         _notice = 'تم تحديث الصورة.';
       });
