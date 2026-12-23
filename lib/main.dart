@@ -28,14 +28,29 @@ Future<void> main() async {
   runApp(SadaApp(configured: configured));
 }
 
-class SadaApp extends StatelessWidget {
+class SadaApp extends StatefulWidget {
   const SadaApp({super.key, required this.configured});
 
   final bool configured;
 
   @override
+  State<SadaApp> createState() => _SadaAppState();
+}
+
+class _SadaAppState extends State<SadaApp> {
+  SadaServices? _services;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.configured) {
+      _services = SadaServices(Supabase.instance.client);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    final app = MaterialApp(
       title: 'SADA | صدى',
       debugShowCheckedModeBanner: false,
       theme: SadaTheme.dark(),
@@ -43,7 +58,10 @@ class SadaApp extends StatelessWidget {
         textDirection: TextDirection.rtl,
         child: child ?? const SizedBox.shrink(),
       ),
-      home: configured ? const SadaRoot() : const MissingConfigScreen(),
+      home: widget.configured ? const SadaRoot() : const MissingConfigScreen(),
     );
+    final services = _services;
+    if (services == null) return app;
+    return SadaScope(services: services, child: app);
   }
 }

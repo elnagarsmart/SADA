@@ -63,6 +63,33 @@ jobs:
         with:
           path: build/web
 
+  publish-vercel:
+    name: Refresh the committed web build for Vercel
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/app-foundation'
+    needs: web
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: SADA-web
+          path: web_app
+      - name: Point the build at the domain root
+        run: sed -i 's|<base href="/SADA/">|<base href="/">|' web_app/index.html
+      - name: Commit it so the Vercel project serves the current build
+        run: |
+          git config user.name "sada-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -A web_app
+          if git diff --cached --quiet; then
+            echo "web_app already current"
+            exit 0
+          fi
+          git commit -m "Refresh the committed web build for Vercel [skip ci]"
+          git push
+
   deploy-pages:
     name: Publish web build
     if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/app-foundation'

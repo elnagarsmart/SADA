@@ -51,36 +51,22 @@ class SadaScope extends InheritedWidget {
   bool updateShouldNotify(SadaScope oldWidget) => oldWidget.services != services;
 }
 
-class SadaRoot extends StatefulWidget {
+class SadaRoot extends StatelessWidget {
   const SadaRoot({super.key});
 
   @override
-  State<SadaRoot> createState() => _SadaRootState();
-}
-
-class _SadaRootState extends State<SadaRoot> {
-  late final SadaServices _services;
-
-  @override
-  void initState() {
-    super.initState();
-    _services = SadaServices(Supabase.instance.client);
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return SadaScope(
-      services: _services,
-      child: StreamBuilder<AuthState>(
-        stream: _services.auth.changes,
-        builder: (context, snapshot) {
-          final user = _services.auth.currentUser;
-          if (user == null) {
-            return const AuthScreen();
-          }
-          return _ProfileGate(key: ValueKey(user.id));
-        },
-      ),
+    // The scope lives above MaterialApp, so pushed screens find it too.
+    final services = SadaScope.of(context);
+    return StreamBuilder<AuthState>(
+      stream: services.auth.changes,
+      builder: (context, snapshot) {
+        final user = services.auth.currentUser;
+        if (user == null) {
+          return const AuthScreen();
+        }
+        return _ProfileGate(key: ValueKey(user.id));
+      },
     );
   }
 }
