@@ -29160,7 +29160,7 @@ return A.h(A.arV(),$async$arU)
 case 3:p=b
 if(p==null){q=null
 s=1
-break}q=p.aA7("1.0.0")?p:null
+break}q=p.aA7("1.0.1")?p:null
 s=1
 break
 case 1:return A.p(q,r)}})
@@ -100387,7 +100387,7 @@ s=i==null?j:i.z
 if(s==null)s=""
 i=A.a4Z(j,B.a_u)
 if(k.f)r=B.k_
-else{r=A.aU("\u0627\u0644\u0625\u0635\u062f\u0627\u0631 1.0.0",j,j,j,A.bK(B.V,1.55,j,11.5,400),j,B.M)
+else{r=A.aU("\u0627\u0644\u0625\u0635\u062f\u0627\u0631 1.0.1",j,j,j,A.bK(B.V,1.55,j,11.5,400),j,B.M)
 q=k.r?j:k.gWG()
 q=A.mh(j,k.aoD(),B.as,!1,j,j,j,j,j,j,j,j,j,j,j,j,j,j,q,j,j,j,j,j,j)
 p=A.aU(s,j,j,j,A.bK(B.V,1.55,j,12,400),j,j)
