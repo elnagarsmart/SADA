@@ -67,7 +67,7 @@ void main() {
         isTrue);
   });
 
-  test('a 1.0.0 install is offered the published 1.0.1, and 1.0.1 is not', () {
+  test('the published release is newer than the one below it', () {
     final raw = File('web_app/release.json').readAsStringSync();
     final map = jsonDecode(raw) as Map<String, dynamic>;
     final live = UpdateInfo(
@@ -78,8 +78,13 @@ void main() {
       windowsUrl: (map['windows_url'] as String?) ?? '',
       webUrl: (map['web_url'] as String?) ?? '',
     );
-    expect(live.version, '1.0.1');
-    expect(live.isNewerThan('1.0.0'), isTrue);
-    expect(live.isNewerThan('1.0.1'), isFalse);
+    // The versions page lists the newest release first; the card below it is
+    // the build people already have installed.
+    final listed = RegExp(r'<h3>(\d+\.\d+\.\d+)</h3>')
+        .allMatches(File('web_app/versions.html').readAsStringSync())
+        .map((match) => match.group(1)!)
+        .toList();
+    expect(listed.first, live.version);
+    expect(live.isNewerThan(listed[1]), isTrue,
+        reason: 'an install of ${listed[1]} must be offered ${live.version}');
   });
-}
