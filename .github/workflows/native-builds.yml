@@ -52,6 +52,18 @@ jobs:
         with:
           path: build/web
 
+  deploy-pages:
+    name: Publish web build
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/app-foundation'
+    needs: web
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
   android:
     name: Android APK
     runs-on: ubuntu-latest
