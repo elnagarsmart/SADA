@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sada/src/services/update_service.dart';
@@ -43,5 +46,24 @@ void main() {
     );
     final target = updateTargetFor(bare, platform: TargetPlatform.windows, isWeb: false);
     expect(target.url, bare.webUrl);
+  });
+
+  test('the published release.json hands each platform its own file', () {
+    final raw = File('web_app/release.json').readAsStringSync();
+    final map = jsonDecode(raw) as Map<String, dynamic>;
+    final live = UpdateInfo(
+      version: (map['version'] as String?) ?? '',
+      releasedAt: (map['released_at'] as String?) ?? '',
+      notes: (map['notes'] as String?) ?? '',
+      apkUrl: (map['apk_url'] as String?) ?? '',
+      windowsUrl: (map['windows_url'] as String?) ?? '',
+      webUrl: (map['web_url'] as String?) ?? '',
+    );
+    expect(updateTargetFor(live, platform: TargetPlatform.android, isWeb: false).url,
+        endsWith('sada-android.apk'));
+    expect(updateTargetFor(live, platform: TargetPlatform.windows, isWeb: false).url,
+        endsWith('sada-windows-setup.exe'));
+    expect(updateTargetFor(live, platform: TargetPlatform.windows, isWeb: true).reload,
+        isTrue);
   });
 }
