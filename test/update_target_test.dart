@@ -88,3 +88,4 @@ void main() {
     expect(live.isNewerThan(listed[1]), isTrue,
         reason: 'an install of ${listed[1]} must be offered ${live.version}');
   });
+}
