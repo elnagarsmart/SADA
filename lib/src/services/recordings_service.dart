@@ -167,6 +167,31 @@ class RecordingsService {
   Future<String> downloadUrl(Recording recording) =>
       _audio.downloadUrl(recording.id, path: recording.storagePath);
 
+  /// A cover image for one recording. The path starts with the owner's id so
+  /// the covers bucket policy keeps it readable only by the owner and the
+  /// people the recording is actively shared with.
+  Future<String> uploadCover(
+    Recording recording,
+    Uint8List bytes,
+    String extension,
+  ) async {
+    final path = '$_uid/recordings/${recording.id}/cover.$extension';
+    await Storage.covers(_client).upload(
+          path,
+          bytes,
+          contentType: extension == 'png' ? 'image/png' : 'image/jpeg',
+          upsert: true,
+        );
+    await _client.from('recordings').update({
+      'cover_path': path,
+      'updated_at': DateTime.now().toUtc().toIso8601String(),
+    }).eq('id', recording.id);
+    return path;
+  }
+
+  Future<String> coverUrl(String path, {int seconds = 3600}) =>
+      Storage.covers(_client).signedUrl(path, seconds: seconds);
+
   Future<void> rename(Recording recording, String title) async {
     final value = title.trim();
     await _client.from('recordings').update({

@@ -1,4 +1,8 @@
+import 'dart:typed_data';
+
 import 'package:audioplayers/audioplayers.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../app.dart';
@@ -28,6 +32,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
   Duration _position = Duration.zero;
   Duration _total = Duration.zero;
   double _speed = 1.0;
+  String? _coverUrl;
   int? _storedSeconds;
 
   /// The length stored with the recording is the one we wrote when it was
@@ -77,11 +82,22 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
       final shares = widget.recording.isMine
           ? await services.shares.sharesFor(widget.recording)
           : <ShareEntry>[];
+      String? cover;
+      final coverPath = widget.recording.coverPath;
+      if (coverPath != null && coverPath.isNotEmpty) {
+        try {
+          cover = await services.recordings.coverUrl(coverPath);
+        } catch (_) {
+          // A cover that will not load is not worth an error on the screen.
+          cover = null;
+        }
+      }
       if (!mounted) return;
       setState(() {
         _storedSeconds = stored;
         _segments = segments;
         _shares = shares;
+        _coverUrl = cover;
       });
     } catch (error) {
       if (!mounted) return;
@@ -117,6 +133,49 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
     } catch (error) {
       if (!mounted) return;
       setState(() => _error = _readable(error, 'تعذر تغيير السرعة'));
+    }
+  }
+
+  Future<void> _pickCover() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final result = await FilePicker.platform.pickFiles(
+        type: FileType.image,
+        allowMultiple: false,
+        withData: kIsWeb,
+      );
+      if (result == null || result.files.isEmpty) {
+        if (mounted) setState(() => _busy = false);
+        return;
+      }
+      final picked = result.files.single;
+      Uint8List? bytes = picked.bytes;
+      if (bytes == null && picked.path != null) {
+        bytes = await readFileBytes(picked.path!);
+      }
+      if (bytes == null) {
+        if (mounted) {
+          setState(() {
+            _busy = false;
+            _error = 'تعذر الوصول إلى الصورة.';
+          });
+        }
+        return;
+      }
+      final extension = (picked.extension ?? 'jpg').toLowerCase() == 'png' ? 'png' : 'jpg';
+      final services = SadaScope.of(context);
+      final path = await services.recordings.uploadCover(widget.recording, bytes, extension);
+      final url = await services.recordings.coverUrl(path);
+      if (!mounted) return;
+      setState(() => _coverUrl = url);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _error = _readable(error, 'تعذر حفظ صورة الغلاف'));
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
@@ -336,6 +395,11 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
             ),
           if (recording.isMine) ...[
             IconButton(
+              tooltip: 'صورة الغلاف',
+              onPressed: _busy ? null : _pickCover,
+              icon: const Icon(Icons.image_outlined),
+            ),
+            IconButton(
               tooltip: 'تغيير الاسم',
               onPressed: _busy ? null : _rename,
               icon: const Icon(Icons.edit_outlined),
@@ -368,6 +432,19 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
                 ),
                 child: Column(
                   children: [
+                    if (_coverUrl != null) ...[
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(18),
+                        child: Image.network(
+                          _coverUrl!,
+                          height: 170,
+                          width: double.infinity,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                    ],
                     IconButton.filled(
                       onPressed: _togglePlay,
                       iconSize: 34,
