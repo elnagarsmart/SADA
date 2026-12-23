@@ -1,7 +1,1 @@
-{
-  "version": "1.0.0",
-  "released_at": "2026-12-23",
-  "notes": "أول إصدار موقّع: تسجيل ومشاركة، قبول ورفض، تنزيل، نص، وتحديث تلقائي.",
-  "apk_url": "https://sada-soot-alnagarsmartsystem-8350.vercel.app/downloads/sada-android.apk",
-  "web_url": "https://sada-soot-alnagarsmartsystem-8350.vercel.app/"
-}
+{"app_name":"sada","version":"1.0.0","build_number":"1","package_name":"sada"}
