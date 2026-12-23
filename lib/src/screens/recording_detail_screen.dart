@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../app.dart';
 import '../models.dart';
 import '../platform/bytes.dart';
+import '../services/share_service.dart';
 import '../storage/storage_failure.dart';
 import '../theme.dart';
 
