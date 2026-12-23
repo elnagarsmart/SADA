@@ -147,6 +147,13 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
       await _load();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تمت المشاركة.')));
+    } on AlreadySharedException {
+      if (!mounted) return;
+      await _load();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('متشارك معاه بالفعل — الصلاحيات ظاهرة تحت.')),
+      );
     } catch (error) {
       if (!mounted) return;
       setState(() => _error = 'تعذر المشاركة: $error');

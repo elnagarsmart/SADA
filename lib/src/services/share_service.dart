@@ -3,6 +3,11 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models.dart';
 import 'profile_service.dart';
 
+/// Thrown when the person already has a live share for this recording.
+class AlreadySharedException implements Exception {
+  const AlreadySharedException();
+}
+
 class ShareService {
   ShareService(this._client, this._profiles);
 
@@ -36,6 +41,7 @@ class ShareService {
   }
 
   /// The owner shares with a friend. The share starts pending until the friend accepts.
+  /// A duplicate key means a live share already exists for that person.
   Future<void> share({
     required Recording recording,
     required String recipientId,
@@ -43,7 +49,28 @@ class ShareService {
     bool canViewTranscript = false,
     bool canReshare = false,
   }) async {
-    await _client.from('recording_shares').insert({
+    try {
+      await _insertShare(
+        recording: recording,
+        recipientId: recipientId,
+        canDownload: canDownload,
+        canViewTranscript: canViewTranscript,
+        canReshare: canReshare,
+      );
+    } on PostgrestException catch (error) {
+      if (error.code == '23505') throw const AlreadySharedException();
+      rethrow;
+    }
+  }
+
+  Future<void> _insertShare({
+    required Recording recording,
+    required String recipientId,
+    required bool canDownload,
+    required bool canViewTranscript,
+    required bool canReshare,
+  }) {
+    return _client.from('recording_shares').insert({
       'recording_id': recording.id,
       'owner_id': recording.ownerId,
       'shared_by_id': _uid,
