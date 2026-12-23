@@ -98,14 +98,14 @@ class _SharedScreenState extends State<SharedScreen> {
                   )
                 else ...[
                   if (pending.isNotEmpty) ...[
-                    const Text('طلبات مشاركة',
+                    Text('طلبات مشاركة',
                         style: SadaText.display(size: 18)),
                     const SizedBox(height: 6),
                     ...pending.map((recording) => _tile(recording, pending: true)),
                     const SizedBox(height: 14),
                   ],
                   if (active.isNotEmpty) ...[
-                    const Text('تسجيلات مسموح لك تسمعها',
+                    Text('تسجيلات مسموح لك تسمعها',
                         style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 6),
                     ...active.map((recording) => _tile(recording, pending: false)),

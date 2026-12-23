@@ -90,10 +90,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Text('كمّل ملفك الشخصي',
+                    Text('كمّل ملفك الشخصي',
                         style: SadaText.display(size: 24)),
                     const SizedBox(height: 6),
-                    const Text(
+                    Text(
                       'اسم المستخدم بيظهر لأصدقائك وهو اللي بيخليهم يلاقوك.',
                       style: SadaText.style(size: 13, color: SadaColors.muted, height: 1.7),
                     ),
