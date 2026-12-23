@@ -35,12 +35,22 @@ jobs:
         with:
           channel: stable
       - run: flutter create --platforms=web --org com.elnagarsmart --project-name sada .
+      - name: Keep the app's own web shell (manifest, icons, splash)
+        run: git checkout -- web/
       - run: flutter pub get
       - run: >
           flutter build web --release
           --dart-define=SUPABASE_URL=${{ secrets.SADA_SUPABASE_URL }}
           --dart-define=SUPABASE_ANON_KEY=${{ secrets.SADA_SUPABASE_ANON_KEY }}
           --base-href /SADA/
+      - name: Verify the installable web app is complete
+        run: |
+          test -f build/web/manifest.json
+          test -f build/web/flutter_service_worker.js
+          test -f build/web/icons/Icon-512.png
+          grep -q '"SADA' build/web/manifest.json
+          grep -q 'display' build/web/manifest.json
+          echo "PWA files present"
       - uses: actions/upload-artifact@v4
         with:
           name: SADA-web

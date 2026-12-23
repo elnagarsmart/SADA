@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="X-UA-Compatible" content="IE=Edge">
+  <meta name="description" content="SADA | صدى — سجّل صوتك، احفظ النسخة الأصلية، وشاركها بصلاحيات تحددها أنت.">
+  <meta name="theme-color" content="#171D37">
+  <meta name="color-scheme" content="dark">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="application-name" content="SADA">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SADA">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="apple-touch-icon" sizes="512x512" href="icons/Icon-512.png">
+  <title>SADA | صدى</title>
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; background: #080D1C; }
+    body { overscroll-behavior: none; }
+    #sada-splash {
+      position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(ellipse at 50% -10%, #26366d 0%, #10172d 45%, #080c18 100%);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #f5f7ff;
+      transition: opacity .35s ease; z-index: 10;
+    }
+    #sada-splash.hidden { opacity: 0; pointer-events: none; }
+    .sada-mark {
+      width: 74px; height: 74px; border-radius: 24px; display: grid; place-items: center;
+      background: linear-gradient(135deg, #9E8BFF, #4BBCEB);
+      box-shadow: 0 14px 40px #5f71de66; margin: 0 auto 16px;
+    }
+    .sada-title { font-size: 26px; font-weight: 900; letter-spacing: 3px; text-align: center; margin: 0; }
+    .sada-sub { color: #AEB5D0; font-size: 12px; text-align: center; margin: 6px 0 0; }
+  </style>
+</head>
+<body>
+  <div id="sada-splash">
+    <div>
+      <div class="sada-mark">
+        <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+          <g fill="#ffffff">
+            <rect x="4"  y="15" width="4" height="10" rx="2"/>
+            <rect x="11" y="10" width="4" height="20" rx="2"/>
+            <rect x="18" y="5"  width="4" height="30" rx="2"/>
+            <rect x="25" y="10" width="4" height="20" rx="2"/>
+            <rect x="32" y="15" width="4" height="10" rx="2"/>
+          </g>
+        </svg>
+      </div>
+      <p class="sada-title">SADA</p>
+      <p class="sada-sub">صدى • مساحة تسجيلاتك الصوتية</p>
+    </div>
+  </div>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var splash = document.getElementById('sada-splash');
+      if (splash) splash.classList.add('hidden');
+    });
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
