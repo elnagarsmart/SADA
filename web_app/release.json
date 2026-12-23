@@ -1,7 +1,7 @@
 {
-  "version": "1.0.2",
-  "released_at": "2026-12-24",
-  "notes": "تحديث تجريبي: تنزيل التحديث بقى بيختار الملف حسب الجهاز.",
+  "version": "1.0.0",
+  "released_at": "2026-12-23",
+  "notes": "الإصدار الأول من صدى.",
   "apk_url": "https://sada-soot-alnagarsmartsystem-8350.vercel.app/downloads/sada-android.apk",
   "web_url": "https://sada-soot-alnagarsmartsystem-8350.vercel.app/",
   "windows_url": "https://sada-soot-alnagarsmartsystem-8350.vercel.app/downloads/sada-windows-setup.exe"
