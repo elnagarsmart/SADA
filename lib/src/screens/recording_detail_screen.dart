@@ -356,6 +356,10 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
                     Text(
                       '$_positionText / '
                       '${_totalMs == 0 ? recording.durationText : _format(Duration(milliseconds: _totalMs))}',
+                      // Position first, total second, left to right: in an RTL
+                      // line the two clock values swap places and read backwards.
+                      textDirection: TextDirection.ltr,
+                      textAlign: TextAlign.center,
                       style: const TextStyle(color: SadaColors.muted, fontSize: 12),
                     ),
                     if (!recording.isMine) ...[
