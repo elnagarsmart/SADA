@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../app.dart';
+import '../config.dart';
 import '../platform/bytes.dart';
 import '../theme.dart';
 import '../errors.dart';
@@ -183,6 +184,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
               : ListView(
                   padding: const EdgeInsets.all(20),
                   children: [
+                    Text('الإصدار ${AppConfig.appVersion}',
+                        textDirection: TextDirection.ltr,
+                        style: SadaText.style(size: 11.5, color: SadaColors.muted)),
                     Row(
                       children: [
                         GestureDetector(onTap: _busy ? null : _pickAvatar, child: _avatar()),

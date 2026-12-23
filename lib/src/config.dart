@@ -17,7 +17,15 @@ class AppConfig {
   static const String coversBucket = 'sada-covers';
 
   /// Bumped by hand so a deployed bundle can be identified from the outside.
-  static const String buildTag = 'sada-build-r7';
+  static const String buildTag = 'sada-build-r8';
+
+  /// The version this build reports, and the file the update check reads.
+  /// Both come from --dart-define so the CI passes the pubspec version through.
+  static const String appVersion =
+      String.fromEnvironment('APP_VERSION', defaultValue: '1.0.0');
+  static const String releaseBaseUrl = String.fromEnvironment(
+      'RELEASE_BASE_URL',
+      defaultValue: 'https://sada-soot-alnagarsmartsystem-8350.vercel.app');
 
   static bool get isConfigured => supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
 }

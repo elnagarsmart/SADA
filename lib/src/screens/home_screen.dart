@@ -18,6 +18,8 @@ import 'profile_screen.dart';
 import 'recording_detail_screen.dart';
 import 'shared_screen.dart';
 import '../errors.dart';
+import '../open_link.dart';
+import '../services/update_service.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, required this.profile});
@@ -39,15 +41,21 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _busy = false;
   bool _loading = true;
   String? _error;
+  UpdateInfo? _update;
+  Timer? _dailyCheck;
 
   @override
   void initState() {
     super.initState();
+    _checkUpdate();
+    // Once a day, not in a loop: a version check on launch and then daily.
+    _dailyCheck = Timer.periodic(const Duration(days: 1), (_) => _checkUpdate());
     _refresh();
   }
 
   @override
   void dispose() {
+    _dailyCheck?.cancel();
     _timer?.cancel();
     _recorder.dispose();
     super.dispose();
@@ -212,6 +220,54 @@ class _HomeScreenState extends State<HomeScreen> {
     await _refresh();
   }
 
+  Future<void> _checkUpdate() async {
+    final available = await UpdateService.available();
+    if (!mounted) return;
+    setState(() => _update = available);
+  }
+
+  Widget _updateBanner(UpdateInfo update) {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(18, 6, 18, 0),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: SadaColors.surfaceSoft,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: SadaColors.accent.withValues(alpha: 0.45)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.system_update_alt_rounded, size: 18, color: SadaColors.accent),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text('تحديث متاح — الإصدار ${update.version}',
+                    style: SadaText.style(size: 14, weight: 600)),
+              ),
+            ],
+          ),
+          if (update.notes.trim().isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(update.notes, style: SadaText.style(size: 12, color: SadaColors.muted)),
+          ],
+          const SizedBox(height: 10),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: FilledButton(
+              onPressed: () => openUpdateLink(
+                update.apkUrl.isEmpty ? update.webUrl : update.apkUrl,
+                reloadInstead: update.apkUrl.isEmpty,
+              ),
+              child: Text(kIsWeb ? 'إعادة التحميل' : 'تنزيل التحديث'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= 900;
@@ -239,6 +295,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 children: [
                   _wordmark(),
                   _header(),
+                  if (_update != null) _updateBanner(_update!),
                   if (wide)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(18, 6, 18, 0),

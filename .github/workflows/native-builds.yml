@@ -42,6 +42,7 @@ jobs:
           flutter build web --release
           --dart-define=SUPABASE_URL=${{ secrets.SADA_SUPABASE_URL }}
           --dart-define=SUPABASE_ANON_KEY=${{ secrets.SADA_SUPABASE_ANON_KEY }}
+          --dart-define=APP_VERSION=$(sed -n 's/^version: \([0-9.]*\).*/\1/p' pubspec.yaml)
           --base-href /SADA/
       - name: Verify the installable web app is complete
         run: |
@@ -135,6 +136,24 @@ jobs:
           flutter build apk --release
           --dart-define=SUPABASE_URL=${{ secrets.SADA_SUPABASE_URL }}
           --dart-define=SUPABASE_ANON_KEY=${{ secrets.SADA_SUPABASE_ANON_KEY }}
+          --dart-define=APP_VERSION=$(sed -n 's/^version: \([0-9.]*\).*/\1/p' pubspec.yaml)
+      - name: Sign the APK with the release key
+        env:
+          KEYSTORE_B64: ${{ secrets.SADA_KEYSTORE_B64 }}
+          STORE_PASSWORD: ${{ secrets.SADA_KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.SADA_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.SADA_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          python3 -c "import base64,os,pathlib; pathlib.Path('/tmp/sada-release.jks').write_bytes(base64.b64decode(os.environ['KEYSTORE_B64']))"
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          "$BT/zipalign" -f -p 4 "$APK" /tmp/app-aligned.apk
+          "$BT/apksigner" sign --ks /tmp/sada-release.jks --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass "env:STORE_PASSWORD" --key-pass "env:KEY_PASSWORD" \
+            --out build/app/outputs/flutter-apk/app-signed.apk /tmp/app-aligned.apk
+          "$BT/apksigner" verify --print-certs build/app/outputs/flutter-apk/app-signed.apk
+          mv build/app/outputs/flutter-apk/app-signed.apk "$APK"
       - uses: actions/upload-artifact@v4
         with:
           name: SADA-Android
@@ -158,6 +177,7 @@ jobs:
           flutter build windows --release
           --dart-define=SUPABASE_URL=${{ secrets.SADA_SUPABASE_URL }}
           --dart-define=SUPABASE_ANON_KEY=${{ secrets.SADA_SUPABASE_ANON_KEY }}
+          --dart-define=APP_VERSION=$(sed -n 's/^version: \([0-9.]*\).*/\1/p' pubspec.yaml)
       - name: Build installer
         shell: pwsh
         run: |
