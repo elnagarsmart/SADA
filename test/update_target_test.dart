@@ -66,4 +66,20 @@ void main() {
     expect(updateTargetFor(live, platform: TargetPlatform.windows, isWeb: true).reload,
         isTrue);
   });
+
+  test('a 1.0.0 install is offered the published 1.0.1, and 1.0.1 is not', () {
+    final raw = File('web_app/release.json').readAsStringSync();
+    final map = jsonDecode(raw) as Map<String, dynamic>;
+    final live = UpdateInfo(
+      version: (map['version'] as String?) ?? '',
+      releasedAt: (map['released_at'] as String?) ?? '',
+      notes: (map['notes'] as String?) ?? '',
+      apkUrl: (map['apk_url'] as String?) ?? '',
+      windowsUrl: (map['windows_url'] as String?) ?? '',
+      webUrl: (map['web_url'] as String?) ?? '',
+    );
+    expect(live.version, '1.0.1');
+    expect(live.isNewerThan('1.0.0'), isTrue);
+    expect(live.isNewerThan('1.0.1'), isFalse);
+  });
 }
