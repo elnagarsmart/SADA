@@ -27,6 +27,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
   String? _error;
   Duration _position = Duration.zero;
   Duration _total = Duration.zero;
+  double _speed = 1.0;
   int? _storedSeconds;
 
   /// The length stored with the recording is the one we wrote when it was
@@ -97,10 +98,25 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
       }
       final url = await SadaScope.of(context).recordings.playUrl(widget.recording);
       await _player.play(UrlSource(url));
+      // A new source starts at normal speed, so the chosen speed is applied again.
+      await _player.setPlaybackRate(_speed);
       if (mounted) setState(() => _playing = true);
     } catch (error) {
       if (!mounted) return;
       setState(() => _error = _readable(error, 'تعذر التشغيل'));
+    }
+  }
+
+  String _speedLabel(double value) =>
+      value == value.roundToDouble() ? '${value.toInt()}×' : '$value×';
+
+  Future<void> _setSpeed(double value) async {
+    try {
+      await _player.setPlaybackRate(value);
+      if (mounted) setState(() => _speed = value);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _error = _readable(error, 'تعذر تغيير السرعة'));
     }
   }
 
@@ -374,6 +390,19 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
                       textDirection: TextDirection.ltr,
                       textAlign: TextAlign.center,
                       style: const TextStyle(color: SadaColors.muted, fontSize: 12),
+                    ),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 8,
+                      children: [
+                        for (final option in const [0.5, 1.0, 1.5, 2.0])
+                          ChoiceChip(
+                            label: Text(_speedLabel(option)),
+                            selected: _speed == option,
+                            onSelected: (_) => _setSpeed(option),
+                          ),
+                      ],
                     ),
                     if (!recording.isMine) ...[
                       const SizedBox(height: 10),

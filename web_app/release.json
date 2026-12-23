@@ -1,7 +1,7 @@
 {
-  "version": "1.0.1",
+  "version": "1.0.2",
   "released_at": "2026-12-24",
-  "notes": "التحديث بقى بينزّل الملف المناسب لجهازك: أندرويد بياخد APK وويندوز بياخد ملف التثبيت، والويب بيعمل تحديث لنفسه.",
+  "notes": "سرعة التشغيل بقت في شاشة التسجيل: 0.5× و1× و1.5× و2×، والسرعة بتفضل زي ما اخترتها مع التشغيل.",
   "apk_url": "https://sada-soot-alnagarsmartsystem-8350.vercel.app/downloads/sada-android.apk",
   "web_url": "https://sada-soot-alnagarsmartsystem-8350.vercel.app/",
   "windows_url": "https://sada-soot-alnagarsmartsystem-8350.vercel.app/downloads/sada-windows-setup.exe"
