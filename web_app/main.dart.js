@@ -28768,7 +28768,7 @@ arf(){var s=0,r=A.r(t.Bj),q,p=2,o=[],n,m,l,k,j,i,h,g,f
 var $async$arf=A.n(function(a,b){if(a===1){o.push(b)
 s=p}for(;;)switch(s){case 0:p=4
 s=7
-return A.i(A.aT3(A.cT("https://sada-soot-alnagarsmartsystem-8350.vercel.app/version.json",0,null),null).yW(0,B.He),$async$arf)
+return A.i(A.aT3(A.cT("https://sada-soot-alnagarsmartsystem-8350.vercel.app/release.json",0,null),null).yW(0,B.He),$async$arf)
 case 7:n=b
 if(n.b!==200){q=null
 s=1
