@@ -292,6 +292,19 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
     }
   }
 
+  Future<void> _deleteSegment(String id) async {
+    setState(() => _busy = true);
+    try {
+      await SadaScope.of(context).transcripts.deleteSegment(id);
+      await _load();
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _error = sadaErrorText(error, 'تعذر حذف النص.'));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final recording = widget.recording;
@@ -450,6 +463,16 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
                               style: const TextStyle(color: SadaColors.accent, fontSize: 12)),
                           const SizedBox(width: 12),
                           Expanded(child: Text(segment.text, style: const TextStyle(height: 1.6))),
+                          const SizedBox(width: 8),
+                          IconButton(
+                            tooltip: 'حذف النص',
+                            visualDensity: VisualDensity.compact,
+                            iconSize: 16,
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+                            onPressed: _busy ? null : () => _deleteSegment(segment.id),
+                            icon: const Icon(Icons.close, color: SadaColors.muted),
+                          ),
                         ],
                       ),
                     )),
