@@ -13,6 +13,7 @@ import '../storage/storage_failure.dart';
 import '../platform/bytes.dart';
 import '../theme.dart';
 import '../widgets/glass.dart';
+import '../widgets/page_body.dart';
 import 'friends_screen.dart';
 import 'profile_screen.dart';
 import 'recording_detail_screen.dart';
@@ -218,7 +219,8 @@ class _HomeScreenState extends State<HomeScreen> {
       body: Container(
         decoration: SadaTheme.gradient,
         child: SafeArea(
-          child: RefreshIndicator(
+          child: PageBody(
+            child: RefreshIndicator(
             onRefresh: _refresh,
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
@@ -235,6 +237,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 if (_incoming.isNotEmpty) _incomingSection(),
                 _mineSection(),
               ],
+            ),
             ),
           ),
         ),
@@ -314,15 +317,15 @@ class _HomeScreenState extends State<HomeScreen> {
         builder: (context, snapshot) {
           final url = snapshot.data;
           if (url == null) {
-            return const CircleAvatar(radius: 22, backgroundColor: Color(0x33171D37));
+            return const CircleAvatar(radius: 20, backgroundColor: Color(0x22FFFFFF));
           }
-          return CircleAvatar(radius: 22, backgroundImage: NetworkImage(url));
+          return CircleAvatar(radius: 20, backgroundImage: NetworkImage(url));
         },
       );
     }
     return CircleAvatar(
-      radius: 22,
-      backgroundColor: const Color(0x33171D37),
+      radius: 20,
+      backgroundColor: const Color(0x22FFFFFF),
       child: Text(
         _profile.label.substring(0, 1),
         style: const TextStyle(fontWeight: FontWeight.bold),

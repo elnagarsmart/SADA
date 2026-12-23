@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../app.dart';
 import '../models.dart';
 import '../theme.dart';
+import '../widgets/page_body.dart';
 
 class FriendsScreen extends StatefulWidget {
   const FriendsScreen({super.key});
@@ -116,7 +117,8 @@ class _FriendsScreenState extends State<FriendsScreen> {
       body: Container(
         decoration: SadaTheme.gradient,
         child: SafeArea(
-          child: RefreshIndicator(
+          child: PageBody(
+            child: RefreshIndicator(
             onRefresh: _load,
             child: ListView(
               padding: const EdgeInsets.all(18),
@@ -231,6 +233,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
                       )),
               ],
             ),
+          ),
           ),
         ),
       ),
