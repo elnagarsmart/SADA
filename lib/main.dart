@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'src/app.dart';
 import 'src/config.dart';
+import 'src/platform/session.dart';
 import 'src/theme.dart';
 
 Future<void> main() async {
@@ -14,6 +15,15 @@ Future<void> main() async {
       anonKey: AppConfig.supabaseAnonKey,
     );
     configured = true;
+    // A sign-in link can hand the session back in the URL; take it before the UI loads.
+    final refreshToken = takeUrlRefreshToken();
+    if (refreshToken != null) {
+      try {
+        await Supabase.instance.client.auth.setSession(refreshToken);
+      } catch (_) {
+        // A stale link just falls back to the sign-in screen.
+      }
+    }
   }
   runApp(SadaApp(configured: configured));
 }
