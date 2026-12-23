@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../app.dart';
 import '../models.dart';
 import '../platform/bytes.dart';
+import '../storage/storage_failure.dart';
 import '../theme.dart';
 
 class RecordingDetailScreen extends StatefulWidget {
@@ -74,12 +75,12 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
         if (mounted) setState(() => _playing = false);
         return;
       }
-      final url = await SadaScope.of(context).recordings.signedUrl(widget.recording.storagePath);
+      final url = await SadaScope.of(context).recordings.playUrl(widget.recording);
       await _player.play(UrlSource(url));
       if (mounted) setState(() => _playing = true);
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = 'تعذر التشغيل: $error');
+      setState(() => _error = _readable(error, 'تعذر التشغيل'));
     }
   }
 
@@ -180,6 +181,11 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 
+  /// A storage failure already reads as an Arabic sentence; anything else keeps
+  /// its technical detail behind the action's own wording.
+  String _readable(Object error, String fallback) =>
+      error is StorageFailure ? error.message : '$fallback: $error';
+
   Future<void> _download() async {
     if (!supportsFileDownload) {
       _show('التنزيل المباشر متاح في تطبيقات الجوال والكمبيوتر.');
@@ -187,14 +193,14 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
     }
     setState(() => _busy = true);
     try {
-      final url = await SadaScope.of(context).recordings.signedUrl(widget.recording.storagePath);
+      final url = await SadaScope.of(context).recordings.downloadUrl(widget.recording);
       final bytes = await readFileBytes(url);
       final extension = widget.recording.storagePath.split('.').last;
       final path = await saveDownload(bytes, '$_title.$extension');
       _show('تم حفظ الملف في: $path');
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = 'تعذر التنزيل: $error');
+      setState(() => _error = _readable(error, 'تعذر التنزيل'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

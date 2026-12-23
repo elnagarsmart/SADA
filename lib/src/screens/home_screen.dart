@@ -9,6 +9,7 @@ import 'package:record/record.dart';
 import '../app.dart';
 import '../audio_settings.dart';
 import '../models.dart';
+import '../storage/storage_failure.dart';
 import '../platform/bytes.dart';
 import '../theme.dart';
 import 'friends_screen.dart';
@@ -148,7 +149,7 @@ class _HomeScreenState extends State<HomeScreen> {
       _showMessage('تم حفظ التسجيل في حسابك.');
       await _refresh();
     } catch (error) {
-      _showMessage('تعذر رفع التسجيل: $error');
+      _showMessage(_readable(error, 'تعذر رفع التسجيل'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -183,11 +184,14 @@ class _HomeScreenState extends State<HomeScreen> {
       _showMessage('تم استيراد الملف إلى حسابك.');
       await _refresh();
     } catch (error) {
-      _showMessage('تعذر استيراد الملف: $error');
+      _showMessage(_readable(error, 'تعذر استيراد الملف'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
+
+  String _readable(Object error, String fallback) =>
+      error is StorageFailure ? error.message : '$fallback: $error';
 
   String _stamp() {
     final now = DateTime.now();

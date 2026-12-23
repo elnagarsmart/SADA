@@ -6,6 +6,14 @@ class AppConfig {
   static const String supabaseUrl = String.fromEnvironment('SUPABASE_URL');
   static const String supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
   static const String audioBucket = 'sada-audio';
+
+  /// `AUDIO_STORAGE=supabase` falls back to the old bucket; anything else uses
+  /// the Backblaze B2 function.
+  static const String _audioStorage = String.fromEnvironment('AUDIO_STORAGE', defaultValue: 'b2');
+
+  static bool get audioOnB2 => _audioStorage != 'supabase';
+
+  static String get uploadFunctionUrl => '$supabaseUrl/functions/v1/sada-upload-url';
   static const String coversBucket = 'sada-covers';
 
   static bool get isConfigured => supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;

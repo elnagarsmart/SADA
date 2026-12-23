@@ -4,8 +4,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 
 import '../models.dart';
+import '../storage/audio_files.dart';
 import '../storage/storage.dart';
-import '../storage/storage_backend.dart';
 
 class RecordingsService {
   RecordingsService(this._client);
@@ -13,7 +13,7 @@ class RecordingsService {
   final SupabaseClient _client;
   static const Uuid _uuid = Uuid();
 
-  StorageBackend get _storage => Storage.audio(_client);
+  AudioFiles get _audio => Storage.audio(_client);
 
   String get _uid {
     final user = _client.auth.currentUser;
@@ -58,7 +58,8 @@ class RecordingsService {
   }
 
   /// Uploads the untouched original file and records it.
-  /// Storage path follows the bucket policy: <uid>/<recording id>/<file name>.
+  /// The row is created first so the storage function can check ownership, and
+  /// it is removed again if the upload does not land.
   Future<Recording> upload({
     required Uint8List bytes,
     required String title,
@@ -69,29 +70,56 @@ class RecordingsService {
     final uid = _uid;
     final id = _uuid.v4();
     final safeName = originalFilename.replaceAll(RegExp(r'[^\w.\-]'), '_');
-    final storagePath = '$uid/$id/$safeName';
-    await _storage.upload(storagePath, bytes, contentType: mimeType);
+    var storagePath = '$uid/$id/$safeName';
+
+    final trimmed = title.trim();
+    final row = <String, dynamic>{
+      'id': id,
+      'owner_id': uid,
+      'title': trimmed.isEmpty
+          ? 'تسجيل جديد'
+          : trimmed.substring(0, trimmed.length > 160 ? 160 : trimmed.length),
+      'original_filename': originalFilename,
+      'mime_type': mimeType,
+      'file_size': bytes.length,
+      'storage_path': storagePath,
+      'duration_seconds': durationSeconds,
+    };
+
+    final inserted = await _client.from('recordings').insert(row).select().single();
+    final saved = Map<String, dynamic>.from(inserted);
+
     try {
-      final inserted = await _client.from('recordings').insert({
-        'id': id,
-        'owner_id': uid,
-        'title': title.trim().isEmpty ? 'تسجيل جديد' : title.trim().substring(0, title.trim().length > 160 ? 160 : title.trim().length),
-        'original_filename': originalFilename,
-        'mime_type': mimeType,
-        'file_size': bytes.length,
-        'storage_path': storagePath,
-        'duration_seconds': durationSeconds,
-      }).select().single();
-      return Recording.fromMap(Map<String, dynamic>.from(inserted));
+      final stored = await _audio.upload(
+        recordingId: id,
+        path: storagePath,
+        bytes: bytes,
+        filename: originalFilename,
+        contentType: mimeType,
+      );
+      if (stored.isNotEmpty && stored != storagePath) {
+        storagePath = stored;
+        await _client.from('recordings').update({'storage_path': stored}).eq('id', id);
+        saved['storage_path'] = stored;
+      }
     } catch (error) {
-      await _storage.remove([storagePath]);
+      try {
+        await _client.from('recordings').delete().eq('id', id);
+      } catch (_) {
+        // Nothing else to clean up: the row is unreachable without a file.
+      }
       rethrow;
     }
+    return Recording.fromMap(saved);
   }
 
-  Future<String> signedUrl(String storagePath, {int seconds = 3600}) {
-    return _storage.signedUrl(storagePath, seconds: seconds);
-  }
+  /// Playback link. The server checks the listen permission for the caller.
+  Future<String> playUrl(Recording recording) =>
+      _audio.listenUrl(recording.id, path: recording.storagePath);
+
+  /// Download link. The server checks the download permission for the caller.
+  Future<String> downloadUrl(Recording recording) =>
+      _audio.downloadUrl(recording.id, path: recording.storagePath);
 
   Future<void> rename(Recording recording, String title) async {
     final value = title.trim();
@@ -103,7 +131,7 @@ class RecordingsService {
 
   Future<void> delete(Recording recording) async {
     try {
-      await _storage.remove([recording.storagePath]);
+      await _audio.remove(recording.id, path: recording.storagePath);
     } catch (_) {
       // Removing the row still removes access; a leftover object is reported, not fatal.
     }
