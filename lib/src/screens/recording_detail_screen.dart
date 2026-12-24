@@ -7,6 +7,7 @@ import '../app.dart';
 import '../models.dart';
 import '../platform/bytes.dart';
 import '../services/share_service.dart';
+import '../services/transcript_service.dart';
 import '../theme.dart';
 import '../errors.dart';
 
@@ -452,6 +453,40 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
     }
   }
 
+  void _showMessage(String value) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(value),
+      behavior: SnackBarBehavior.floating,
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+    ));
+  }
+
+  /// Machine transcription of the whole recording. It never overwrites text
+  /// the person typed themselves; the server only replaces its own segments.
+  Future<void> _transcribe() async {
+    setState(() => _busy = true);
+    try {
+      final count = await SadaScope.of(context).transcripts.transcribe(widget.recording.id);
+      await _load();
+      if (!mounted) return;
+      _showMessage(count == 0
+          ? 'مفيش كلام اتفرّغ من التسجيل ده.'
+          : 'اتفرّغ التسجيل: $count مقطع.');
+    } on TranscribeNotConfigured {
+      if (!mounted) return;
+      _showMessage('التفريغ الآلي لسه مش متظبط على السيرفر.');
+    } on TranscribeTooLarge {
+      if (!mounted) return;
+      _showMessage('التسجيل طويل على التفريغ في مرة واحدة.');
+    } catch (error) {
+      if (!mounted) return;
+      _showMessage(sadaErrorText(error, 'تعذر تفريغ التسجيل.'));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _deleteSegment(String id) async {
     setState(() => _busy = true);
     try {
@@ -671,6 +706,12 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
                   ),
                   if (recording.isMine)
                     TextButton.icon(
+                      onPressed: _busy ? null : _transcribe,
+                      icon: const Icon(Icons.graphic_eq_rounded, size: 18),
+                      label: const Text('فرّغ التسجيل'),
+                    ),
+                  if (recording.isMine)
+                    TextButton.icon(
                       onPressed: _busy ? null : _addSegment,
                       icon: const Icon(Icons.add_rounded, size: 18),
                       label: const Text('إضافة'),
@@ -695,7 +736,21 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
                           Text(segment.stamp,
                               style: const TextStyle(color: SadaColors.accent, fontSize: 12)),
                           const SizedBox(width: 12),
-                          Expanded(child: Text(segment.text, style: const TextStyle(height: 1.6))),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(segment.text, style: const TextStyle(height: 1.6)),
+                                if (segment.source == 'auto')
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 4),
+                                    child: Text('تفريغ آلي',
+                                        style: SadaText.style(
+                                            size: 10.5, color: SadaColors.muted)),
+                                  ),
+                              ],
+                            ),
+                          ),
                           const SizedBox(width: 8),
                           IconButton(
                             tooltip: 'حذف النص',
