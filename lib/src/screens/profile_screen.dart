@@ -64,6 +64,67 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  /// Deleting the account is irreversible, so it says exactly what goes, asks
+  /// for the username to be typed, and lets the server refuse while anything is
+  /// still shared.
+  Future<void> _deleteAccount() async {
+    final typed = TextEditingController();
+    final username = _username.text.trim();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('حذف الحساب نهائيًا؟'),
+        content: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('هيتحذف من حسابك:'),
+              const SizedBox(height: 8),
+              const Text('• كل تسجيلاتك وملفاتها الصوتية'),
+              const Text('• صور الغلاف والنصوص'),
+              const Text('• المشاركات اللي عملتها، والصداقات'),
+              const Text('• بيانات حسابك نفسها (اسم المستخدم والصورة)'),
+              const SizedBox(height: 10),
+              const Text('مش هيتحذف أي حاجة تخص حد تاني.'),
+              const SizedBox(height: 14),
+              Text('اكتب اسم المستخدم بتاعك ($username) للتأكيد:'),
+              const SizedBox(height: 8),
+              TextField(
+                controller: typed,
+                autofocus: true,
+                decoration: const InputDecoration(hintText: 'اسم المستخدم'),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('إلغاء')),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, typed.text.trim().toLowerCase() == username.toLowerCase()),
+            child: const Text('احذف الحساب'),
+          ),
+        ],
+      ),
+    );
+    typed.dispose();
+    if (confirmed != true) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+      _notice = null;
+    });
+    try {
+      await SadaScope.of(context).auth.deleteAccount(username);
+      if (mounted) Navigator.of(context).pop();
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _error = sadaErrorText(error, 'تعذر حذف الحساب.'));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _pickAvatar() async {
     setState(() {
       _busy = true;
@@ -251,6 +312,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             },
                       icon: const Icon(Icons.logout_rounded),
                       label: const Text('خروج'),
+                    ),
+                    const SizedBox(height: 10),
+                    TextButton.icon(
+                      onPressed: _busy ? null : _deleteAccount,
+                      style: TextButton.styleFrom(foregroundColor: SadaColors.danger),
+                      icon: const Icon(Icons.delete_forever_rounded),
+                      label: const Text('حذف حسابي'),
                     ),
                   ],
                 ),
