@@ -138,10 +138,10 @@ class _HomeScreenState extends State<HomeScreen> {
         setState(() {
           _mine
             ..clear()
-            ..addAll(cached!.mine);
+            ..addAll(cached.mine);
           _incoming
             ..clear()
-            ..addAll(cached!.incoming);
+            ..addAll(cached.incoming);
           _offline = true;
           _error = null;
         });
