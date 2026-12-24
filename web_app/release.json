@@ -1,7 +1,7 @@
 {
-  "version": "1.0.7",
+  "version": "1.0.8",
   "released_at": "2026-12-24",
-  "notes": "إشعارات المشاركة: لما حد يشاركك تسجيل، بيوصلك إشعار في التطبيق، وإشعار من النظام على أندرويد وويندوز.",
+  "notes": "التفريغ النصي: زر «فرّغ التسجيل» في شاشة التسجيل، ووسم «تفريغ آلي» على المقاطع، ورسالة واضحة لو الملف الأصلي للتسجيل مش موجود على السيرفر بدل زرار تشغيل بيضرب خطأ.",
   "apk_url": "https://sada-soot-alnagarsmartsystem-8350.vercel.app/downloads/sada-android.apk",
   "web_url": "https://sada-soot-alnagarsmartsystem-8350.vercel.app/",
   "windows_url": "https://sada-soot-alnagarsmartsystem-8350.vercel.app/downloads/sada-windows-setup.exe"
