@@ -4,7 +4,7 @@
 // the repo or any message. Nothing belonging to anyone else is touched, and a
 // recording that is still actively shared blocks the deletion until the owner
 // revokes it, so nobody loses access to a recording without being told first.
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { createClient } from 'jsr:@supabase/supabase-js@2';
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
