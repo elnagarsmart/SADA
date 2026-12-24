@@ -7,6 +7,7 @@ import 'screens/home_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'services/auth_service.dart';
 import 'services/friends_service.dart';
+import 'services/notifications.dart';
 import 'services/offline_cache.dart';
 import 'errors.dart';
 import 'services/profile_service.dart';
@@ -21,6 +22,7 @@ class SadaServices {
         profiles = ProfileService(_client),
         recordings = RecordingsService(_client),
         transcripts = TranscriptService(_client),
+        notifications = NotificationCenter(_client),
         offline = OfflineCache() {
     friends = FriendsService(_client, profiles);
     shares = ShareService(_client, profiles);
@@ -31,6 +33,7 @@ class SadaServices {
   final RecordingsService recordings;
   final TranscriptService transcripts;
   final OfflineCache offline;
+  final NotificationCenter notifications;
 
   /// The signed-in user's id, for anything kept on the device per account.
   String? get uid => _client.auth.currentUser?.id;

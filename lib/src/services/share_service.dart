@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models.dart';
@@ -57,6 +59,7 @@ class ShareService {
         canViewTranscript: canViewTranscript,
         canReshare: canReshare,
       );
+      unawaited(_notify(recipientId, recording.id));
     } on PostgrestException catch (error) {
       if (error.code == '23505') throw const AlreadySharedException();
       rethrow;
@@ -104,6 +107,21 @@ class ShareService {
       'can_view_transcript': canViewTranscript,
       'can_reshare': canReshare,
     });
+    unawaited(_notify(recipientId, recording.id));
+  }
+
+  /// Tells the recipient's devices through the one function that sends
+  /// notifications. A share must not fail because push is off or the function
+  /// is not deployed yet, so this never throws.
+  Future<void> _notify(String recipientId, String recordingId) async {
+    try {
+      await _client.functions.invoke('notify-user', body: {
+        'recipient_id': recipientId,
+        'recording_id': recordingId,
+      });
+    } catch (_) {
+      // In-app Realtime/poll still tells them the share exists.
+    }
   }
 
   /// The recipient accepts or declines a pending share.

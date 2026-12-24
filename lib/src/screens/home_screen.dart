@@ -19,6 +19,7 @@ import 'recording_detail_screen.dart';
 import 'shared_screen.dart';
 import '../errors.dart';
 import '../open_link.dart';
+import '../services/notifications.dart';
 import '../services/offline_cache.dart';
 import '../services/update_service.dart';
 
@@ -45,6 +46,8 @@ class _HomeScreenState extends State<HomeScreen> {
   UpdateInfo? _update;
   Timer? _dailyCheck;
   Timer? _sharePoll;
+  StreamSubscription<AppNotification>? _notifications;
+  SadaServices? _services;
   String _query = '';
   _SortMode _sort = _SortMode.newest;
   bool _offline = false;
@@ -82,11 +85,22 @@ class _HomeScreenState extends State<HomeScreen> {
     // Shares can land while he is looking at the list; check quietly so a new
     // one shows up without him refreshing the screen.
     _sharePoll = Timer.periodic(const Duration(seconds: 40), (_) => _pollShares());
+    // Shares that land while the app is open arrive as notifications: Realtime
+    // when it is on, the poll below as the safety net.
+    final services = SadaScope.of(context);
+    _services = services;
+    _notifications = services.notifications.stream.listen(_onNotification);
+    final uid = services.uid;
+    if (uid != null) {
+      unawaited(services.notifications.start(uid));
+    }
     _refresh();
   }
 
   @override
   void dispose() {
+    _notifications?.cancel();
+    _services?.notifications.stop();
     _dailyCheck?.cancel();
     _sharePoll?.cancel();
     _timer?.cancel();
@@ -155,6 +169,13 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  /// Everything that should reach him as a notification lands here.
+  void _onNotification(AppNotification notification) {
+    if (!mounted) return;
+    _showMessage('${notification.title}: ${notification.body}');
+    unawaited(_pollShares());
+  }
+
   Future<void> _pollShares() async {
     if (!mounted || _loading || _isRecording) return;
     try {
@@ -169,14 +190,6 @@ class _HomeScreenState extends State<HomeScreen> {
           ..clear()
           ..addAll(incoming);
       });
-      final first = fresh.first;
-      if (fresh.length > 1) {
-        _showMessage('وصلك ${fresh.length} تسجيلات جديدة');
-      } else if (first.isPendingShare) {
-        _showMessage('وصلك طلب مشاركة جديد');
-      } else {
-        _showMessage('وصلك تسجيل جديد: ${first.title}');
-      }
     } catch (_) {
       // A quiet background check: if it fails, the next one tries again.
     }
