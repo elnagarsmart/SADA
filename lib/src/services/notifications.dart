@@ -50,7 +50,6 @@ class NotificationCenter {
   final _seen = <String>{};
   RealtimeChannel? _channel;
   String? _uid;
-  bool _busy = false;
 
   Stream<AppNotification> get stream => _controller.stream;
 
@@ -120,6 +119,13 @@ class NotificationCenter {
     } catch (_) {
       // Realtime off or blocked: the screen's own refresh still announces it.
     }
+  }
+
+  /// Hands an already-built notification to the person. Anything that already
+  /// sees a new share calls this, and the same key never shows twice.
+  void announce(AppNotification notification) {
+    if (!_seen.add(notification.key)) return;
+    if (!_controller.isClosed) _controller.add(notification);
   }
 
   void _announce(Map<String, dynamic> share) {
