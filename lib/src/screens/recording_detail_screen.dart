@@ -8,6 +8,7 @@ import '../models.dart';
 import '../platform/bytes.dart';
 import '../services/share_service.dart';
 import '../services/transcript_service.dart';
+import '../storage/storage_failure.dart';
 import '../theme.dart';
 import '../errors.dart';
 
@@ -23,6 +24,9 @@ class RecordingDetailScreen extends StatefulWidget {
 class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
   final AudioPlayer _player = AudioPlayer();
   List<TranscriptSegment> _segments = const [];
+  /// The row exists but its audio is gone from storage: say so instead of
+  /// offering a play button that fails with a 404.
+  bool _audioMissing = false;
   List<ShareEntry> _shares = const [];
   bool _playing = false;
   bool _busy = false;
@@ -138,8 +142,24 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
       if (mounted) setState(() => _playing = true);
     } catch (error) {
       if (!mounted) return;
+      if (_isMissingFile(error)) {
+        setState(() {
+          _audioMissing = true;
+          _error = 'الملف الأصلي للتسجيل ده مش موجود على السيرفر.';
+        });
+        return;
+      }
       setState(() => _error = _readable(error, 'تعذر التشغيل'));
     }
+  }
+
+  /// A recording row can outlive its file (an upload that never finished, a
+  /// bucket cleanup). That is not a network problem and not the person's fault.
+  bool _isMissingFile(Object error) {
+    if (error is StorageFailure) {
+      return error.status == 404 || error.code == 'no_file' || error.code == 'not_found';
+    }
+    return false;
   }
 
   String _speedLabel(double value) =>
@@ -565,12 +585,26 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
                       ),
                       const SizedBox(height: 16),
                     ],
-                    IconButton.filled(
-                      onPressed: _togglePlay,
-                      iconSize: 34,
-                      padding: const EdgeInsets.all(18),
-                      icon: Icon(_playing ? Icons.pause_rounded : Icons.play_arrow_rounded),
-                    ),
+                    if (_audioMissing)
+                      Column(
+                        children: [
+                          const Icon(Icons.cloud_off_rounded,
+                              size: 34, color: SadaColors.muted),
+                          const SizedBox(height: 8),
+                          Text(
+                            'الملف الأصلي للتسجيل ده مش موجود على السيرفر.',
+                            textAlign: TextAlign.center,
+                            style: SadaText.style(size: 12.5, color: SadaColors.muted),
+                          ),
+                        ],
+                      )
+                    else
+                      IconButton.filled(
+                        onPressed: _togglePlay,
+                        iconSize: 34,
+                        padding: const EdgeInsets.all(18),
+                        icon: Icon(_playing ? Icons.pause_rounded : Icons.play_arrow_rounded),
+                      ),
                     const SizedBox(height: 12),
                     LinearProgressIndicator(
                       value: _totalMs == 0
