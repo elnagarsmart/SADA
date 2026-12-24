@@ -68,7 +68,12 @@ extension TranscriptTranscribe on TranscriptService {
     } on FunctionException catch (error) {
       final details = error.details;
       final code = details is Map ? details['error'] as String? : null;
-      if (code == 'not_configured') throw const TranscribeNotConfigured();
+      // A missing function answers 404; that is the same news as a missing key:
+      // the feature is not switched on yet, and saying "no connection" would
+      // blame the person's network for our own gap.
+      if (code == 'not_configured' || error.status == 404) {
+        throw const TranscribeNotConfigured();
+      }
       if (code == 'too_large') throw const TranscribeTooLarge();
       rethrow;
     }
