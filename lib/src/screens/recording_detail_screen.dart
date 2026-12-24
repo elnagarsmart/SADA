@@ -373,7 +373,10 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
       final bytes = await readFileBytes(url);
       final extension = widget.recording.storagePath.split('.').last;
       final path = await saveDownload(bytes, '$_title.$extension');
-      _show('تم حفظ الملف في: $path');
+      final trimmed = _trimStartMs > 0 || _trimEndMs != null;
+      _show(trimmed
+          ? 'تم حفظ الملف في: $path — الملف الأصلي كامل، مش المقطع.'
+          : 'تم حفظ الملف في: $path');
     } catch (error) {
       if (!mounted) return;
       setState(() => _error = _readable(error, 'تعذر التنزيل'));
@@ -587,15 +590,23 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
                             ),
                         ],
                       ),
-                      if (_trimStartMs > 0 || _trimEndMs != null)
+                      if (_trimStartMs > 0 || _trimEndMs != null) ...[
                         Padding(
-                          padding: const EdgeInsets.only(bottom: 6),
+                          padding: const EdgeInsets.only(bottom: 2),
                           child: Text(
                             'المقطع: ${_clock(_trimStartMs)} → ${_clock(_trimEndOrDefault)}',
                             textDirection: TextDirection.ltr,
                             style: const TextStyle(color: SadaColors.muted, fontSize: 11.5),
                           ),
                         ),
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 6),
+                          child: Text(
+                            'التنزيل بيجيب الملف الأصلي كامل.',
+                            style: SadaText.style(size: 11, color: SadaColors.muted),
+                          ),
+                        ),
+                      ],
                     ],
                     if (!recording.isMine) ...[
                       const SizedBox(height: 10),
