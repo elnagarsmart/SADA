@@ -134,14 +134,16 @@ class _HomeScreenState extends State<HomeScreen> {
         }
       }
       if (!mounted) return;
-      if (cached != null && !cached.isEmpty) {
+      final cachedMine = cached?.mine;
+      final cachedIncoming = cached?.incoming;
+      if (cachedMine != null && cachedIncoming != null) {
         setState(() {
           _mine
             ..clear()
-            ..addAll(cached.mine);
+            ..addAll(cachedMine);
           _incoming
             ..clear()
-            ..addAll(cached.incoming);
+            ..addAll(cachedIncoming);
           _offline = true;
           _error = null;
         });
