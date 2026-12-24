@@ -30371,7 +30371,7 @@ return A.f(A.auM(),$async$auL)
 case 3:p=b
 if(p==null){q=null
 s=1
-break}q=p.aDc("1.0.7")?p:null
+break}q=p.aDc("1.0.8")?p:null
 s=1
 break
 case 1:return A.o(q,r)}})
@@ -104872,7 +104872,7 @@ s=i==null?j:i.z
 if(s==null)s=""
 i=A.a6n(j,B.a1g)
 if(k.f)r=B.ki
-else{r=A.aM("\u0627\u0644\u0625\u0635\u062f\u0627\u0631 1.0.7",j,j,j,A.bC(B.R,1.55,j,11.5,400),j,B.O)
+else{r=A.aM("\u0627\u0644\u0625\u0635\u062f\u0627\u0631 1.0.8",j,j,j,A.bC(B.R,1.55,j,11.5,400),j,B.O)
 q=k.r?j:k.gYf()
 q=A.mA(j,k.arl(),B.ax,!1,j,j,j,j,j,j,j,j,j,j,j,j,j,j,q,j,j,j,j,j,j)
 p=A.aM(s,j,j,j,A.bC(B.R,1.55,j,12,400),j,j)
