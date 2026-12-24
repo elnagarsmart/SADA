@@ -594,7 +594,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
                         Padding(
                           padding: const EdgeInsets.only(bottom: 2),
                           child: Text(
-                            'المقطع: ${_clock(_trimStartMs)} → ${_clock(_trimEndOrDefault)}',
+                            'المقطع من ${_clock(_trimStartMs)} إلى ${_clock(_trimEndOrDefault)}',
                             textDirection: TextDirection.ltr,
                             style: const TextStyle(color: SadaColors.muted, fontSize: 11.5),
                           ),
