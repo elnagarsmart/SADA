@@ -104157,7 +104157,7 @@ p=A.b([p,A.G1(B.JU,B.a0G,q?k:l.ganM(),k)],h)
 if(l.ax>0||l.ay!=null)p.push(A.G1(B.Kc,B.a0t,l.w?k:l.gar6(),k))
 q=A.b([B.cT,A.aNp(B.nm,p,6)],h)
 p=l.ax
-if(p>0||l.ay!=null)B.c.J(q,A.b([new A.bv(B.I6,A.aN("\u0627\u0644\u0645\u0642\u0637\u0639: "+l.BA(A.cl(0,p,0))+" \u2192 "+l.BA(A.cl(0,l.gatL(),0)),k,k,k,B.XN,k,B.O),k),new A.bv(B.fi,A.aN("\u0627\u0644\u062a\u0646\u0632\u064a\u0644 \u0628\u064a\u062c\u064a\u0628 \u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0623\u0635\u0644\u064a \u0643\u0627\u0645\u0644.",k,k,k,A.bF(B.W,1.55,k,11,400),k,k),k)],h))
+if(p>0||l.ay!=null)B.c.J(q,A.b([new A.bv(B.I6,A.aN("\u0627\u0644\u0645\u0642\u0637\u0639 \u0645\u0646 "+l.BA(A.cl(0,p,0))+" \u0625\u0644\u0649 "+l.BA(A.cl(0,l.gatL(),0)),k,k,k,B.XN,k,B.O),k),new A.bv(B.fi,A.aN("\u0627\u0644\u062a\u0646\u0632\u064a\u0644 \u0628\u064a\u062c\u064a\u0628 \u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0623\u0635\u0644\u064a \u0643\u0627\u0645\u0644.",k,k,k,A.bF(B.W,1.55,k,11,400),k,k),k)],h))
 B.c.J(r,q)}if(e)B.c.J(r,A.b([B.bW,A.aN(j.ch?"\u0645\u0634\u0627\u0631\u0643\u0629 \u0645\u0646 \u0635\u0627\u062d\u0628 \u0627\u0644\u062a\u0633\u062c\u064a\u0644 \u2014 \u0627\u0644\u0627\u0633\u062a\u0645\u0627\u0639 \u0648\u0627\u0644\u062a\u0646\u0632\u064a\u0644 \u0645\u0633\u0645\u0648\u062d":"\u0645\u0634\u0627\u0631\u0643\u0629 \u0645\u0646 \u0635\u0627\u062d\u0628 \u0627\u0644\u062a\u0633\u062c\u064a\u0644 \u2014 \u0627\u0644\u0627\u0633\u062a\u0645\u0627\u0639 \u0641\u0642\u0637",k,k,k,B.Zs,k,k)],h))
 g=A.b([A.ed(k,A.er(r,B.a0,k,B.I,B.Y),B.v,k,new A.dc(B.p0,k,s,g,k,k,B.az),k,k,k,B.hV,k,k,k)],h)
 e=l.y
