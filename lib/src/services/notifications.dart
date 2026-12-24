@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../platform/toast.dart';
+
 /// One thing worth a person's attention, in words ready to show.
 class AppNotification {
   const AppNotification({
@@ -126,6 +128,7 @@ class NotificationCenter {
   void announce(AppNotification notification) {
     if (!_seen.add(notification.key)) return;
     if (!_controller.isClosed) _controller.add(notification);
+    unawaited(showToast(title: notification.title, body: notification.body));
   }
 
   void _announce(Map<String, dynamic> share) {
@@ -133,6 +136,7 @@ class NotificationCenter {
     if (id == null || !_seen.add(id)) return;
     unawaited(_describe(share).then((notification) {
       if (!_controller.isClosed) _controller.add(notification);
+      unawaited(showToast(title: notification.title, body: notification.body));
     }));
   }
 

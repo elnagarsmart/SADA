@@ -1,7 +1,7 @@
 {
-  "version": "1.0.6",
+  "version": "1.0.7",
   "released_at": "2026-12-24",
-  "notes": "حذف الحساب من شاشة حسابك بكتابة اسم المستخدم للتأكيد، والمقطع: تحدد بداية ونهاية المقطع والتشغيل بيقف عند النهاية والتنزيل بيجيب الأصل كامل.",
+  "notes": "إشعارات المشاركة: لما حد يشاركك تسجيل، بيوصلك إشعار في التطبيق، وإشعار من النظام على أندرويد وويندوز.",
   "apk_url": "https://sada-soot-alnagarsmartsystem-8350.vercel.app/downloads/sada-android.apk",
   "web_url": "https://sada-soot-alnagarsmartsystem-8350.vercel.app/",
   "windows_url": "https://sada-soot-alnagarsmartsystem-8350.vercel.app/downloads/sada-windows-setup.exe"
