@@ -192,6 +192,20 @@ class RecordingsService {
   Future<String> coverUrl(String path, {int seconds = 3600}) =>
       Storage.covers(_client).signedUrl(path, seconds: seconds);
 
+  /// Saves the part of the file that counts as the recording. Null end means
+  /// the whole rest of the file; 0 / null is the full length again.
+  Future<void> setTrim(
+    Recording recording, {
+    required int startMs,
+    required int? endMs,
+  }) async {
+    await _client.from('recordings').update({
+      'trim_start_ms': startMs,
+      'trim_end_ms': endMs,
+      'updated_at': DateTime.now().toUtc().toIso8601String(),
+    }).eq('id', recording.id);
+  }
+
   Future<void> rename(Recording recording, String title) async {
     final value = title.trim();
     await _client.from('recordings').update({

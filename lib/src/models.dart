@@ -55,6 +55,8 @@ class Recording {
     this.fileSize,
     this.durationSeconds,
     this.coverPath,
+    this.trimStartMs = 0,
+    this.trimEndMs,
     this.createdAt,
     this.shareId,
     this.shareStatus,
@@ -74,6 +76,11 @@ class Recording {
   final int? fileSize;
   final int? durationSeconds;
   final String? coverPath;
+
+  /// Which part of the stored file counts as the recording. The file itself is
+  /// never cut, so the original stays exactly as it was uploaded.
+  final int trimStartMs;
+  final int? trimEndMs;
   final DateTime? createdAt;
   final String? shareId;
   final String? shareStatus;
@@ -117,6 +124,8 @@ class Recording {
         'duration_seconds': durationSeconds,
         'storage_path': storagePath,
         'cover_path': coverPath,
+        'trim_start_ms': trimStartMs,
+        'trim_end_ms': trimEndMs,
         'created_at': createdAt?.toUtc().toIso8601String(),
         if (shareId != null)
           'share': {
@@ -146,6 +155,8 @@ class Recording {
       durationSeconds: (map['duration_seconds'] as num?)?.toInt(),
       storagePath: map['storage_path'] as String,
       coverPath: map['cover_path'] as String?,
+      trimStartMs: (map['trim_start_ms'] as num?)?.toInt() ?? 0,
+      trimEndMs: (map['trim_end_ms'] as num?)?.toInt(),
       createdAt: DateTime.tryParse((map['created_at'] as String?) ?? ''),
       shareId: share?['id'] as String?,
       shareStatus: share?['status'] as String?,

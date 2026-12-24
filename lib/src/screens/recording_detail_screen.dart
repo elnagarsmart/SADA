@@ -31,6 +31,8 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
   Duration _total = Duration.zero;
   double _speed = 1.0;
   String? _coverUrl;
+  int _trimStartMs = 0;
+  int? _trimEndMs;
   int? _storedSeconds;
 
   /// The length stored with the recording is the one we wrote when it was
@@ -51,11 +53,25 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
   @override
   void initState() {
     super.initState();
+    _trimStartMs = widget.recording.trimStartMs;
+    _trimEndMs = widget.recording.trimEndMs;
     _player.onPlayerComplete.listen((_) {
       if (mounted) setState(() => _playing = false);
     });
     _player.onPositionChanged.listen((value) {
-      if (mounted) setState(() => _position = value);
+      if (!mounted) return;
+      final end = _trimEndMs;
+      if (end != null && value.inMilliseconds >= end) {
+        // The marked end is where this recording stops; the file keeps going.
+        _player.pause();
+        _player.seek(Duration(milliseconds: _trimStartMs));
+        setState(() {
+          _position = Duration(milliseconds: _trimStartMs);
+          _playing = false;
+        });
+        return;
+      }
+      setState(() => _position = value);
     });
     _player.onDurationChanged.listen((value) {
       if (mounted) setState(() => _total = value);
@@ -112,8 +128,12 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
       }
       final url = await SadaScope.of(context).recordings.playUrl(widget.recording);
       await _player.play(UrlSource(url));
-      // A new source starts at normal speed, so the chosen speed is applied again.
+      // A new source starts at normal speed and at the beginning of the file,
+      // so the chosen speed and the start marker are applied again.
       await _player.setPlaybackRate(_speed);
+      if (_trimStartMs > 0) {
+        await _player.seek(Duration(milliseconds: _trimStartMs));
+      }
       if (mounted) setState(() => _playing = true);
     } catch (error) {
       if (!mounted) return;
@@ -176,6 +196,70 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
       if (mounted) setState(() => _busy = false);
     }
   }
+
+  int get _trimEndOrDefault {
+    final end = _trimEndMs;
+    if (end != null && end > 0) return end;
+    return _totalMs;
+  }
+
+  String _clock(int ms) => _format(Duration(milliseconds: ms));
+
+  Future<void> _saveTrim(int startMs, int? endMs) async {
+    final previousStart = _trimStartMs;
+    final previousEnd = _trimEndMs;
+    setState(() {
+      _trimStartMs = startMs;
+      _trimEndMs = endMs;
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await SadaScope.of(context)
+          .recordings
+          .setTrim(widget.recording, startMs: startMs, endMs: endMs);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _trimStartMs = previousStart;
+        _trimEndMs = previousEnd;
+        _error = _readable(error, 'تعذر حفظ المقطع');
+      });
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  /// Where playback starts: the current position, kept inside the window.
+  Future<void> _markStart() async {
+    final total = _totalMs;
+    var start = _position.inMilliseconds;
+    if (start < 0) start = 0;
+    if (total > 0 && start > total) start = total;
+    final end = _trimEndMs;
+    if (end != null && start >= end) {
+      // Moving the start past the end clears the end marker instead of saving
+      // a window that would be empty.
+      await _saveTrim(start, null);
+      return;
+    }
+    await _saveTrim(start, end);
+  }
+
+  /// Where playback stops: the current position.
+  Future<void> _markEnd() async {
+    final end = _position.inMilliseconds;
+    if (end <= _trimStartMs) {
+      if (mounted) {
+        setState(() => _error = 'حدد النهاية بعد البداية.');
+      }
+      return;
+    }
+    await _saveTrim(_trimStartMs, end);
+  }
+
+  /// Back to the whole file.
+  Future<void> _resetTrim() => _saveTrim(0, null);
 
   Future<void> _delete() async {
     final confirmed = await showDialog<bool>(
@@ -479,6 +563,40 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
                           ),
                       ],
                     ),
+                    if (recording.isMine) ...[
+                      const SizedBox(height: 6),
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        spacing: 6,
+                        children: [
+                          TextButton.icon(
+                            onPressed: _busy ? null : _markStart,
+                            icon: const Icon(Icons.first_page_rounded, size: 18),
+                            label: const Text('البداية هنا'),
+                          ),
+                          TextButton.icon(
+                            onPressed: _busy ? null : _markEnd,
+                            icon: const Icon(Icons.last_page_rounded, size: 18),
+                            label: const Text('النهاية هنا'),
+                          ),
+                          if (_trimStartMs > 0 || _trimEndMs != null)
+                            TextButton.icon(
+                              onPressed: _busy ? null : _resetTrim,
+                              icon: const Icon(Icons.restart_alt_rounded, size: 18),
+                              label: const Text('الطول الكامل'),
+                            ),
+                        ],
+                      ),
+                      if (_trimStartMs > 0 || _trimEndMs != null)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 6),
+                          child: Text(
+                            'المقطع: ${_clock(_trimStartMs)} → ${_clock(_trimEndOrDefault)}',
+                            textDirection: TextDirection.ltr,
+                            style: const TextStyle(color: SadaColors.muted, fontSize: 11.5),
+                          ),
+                        ),
+                    ],
                     if (!recording.isMine) ...[
                       const SizedBox(height: 10),
                       Text(
