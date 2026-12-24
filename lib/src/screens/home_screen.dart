@@ -19,6 +19,7 @@ import 'recording_detail_screen.dart';
 import 'shared_screen.dart';
 import '../errors.dart';
 import '../open_link.dart';
+import '../services/offline_cache.dart';
 import '../services/update_service.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -46,6 +47,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Timer? _sharePoll;
   String _query = '';
   _SortMode _sort = _SortMode.newest;
+  bool _offline = false;
 
   /// What the list shows: his recordings filtered by the search box, in the
   /// order he picked.
@@ -95,11 +97,18 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _refresh() async {
     if (!mounted) return;
     setState(() => _loading = true);
+    final services = SadaScope.of(context);
     try {
-      final services = SadaScope.of(context);
       final mine = await services.recordings.listMine();
       final incoming = await services.recordings.listSharedWithMe();
       final profile = await services.profiles.mine();
+      final uid = services.uid;
+      if (uid != null) {
+        // Best effort: a device that cannot write the cache still shows the list.
+        try {
+          await services.offline.save(uid, mine, incoming);
+        } catch (_) {}
+      }
       if (!mounted) return;
       setState(() {
         if (profile != null) _profile = profile;
@@ -110,10 +119,35 @@ class _HomeScreenState extends State<HomeScreen> {
           ..clear()
           ..addAll(incoming);
         _error = null;
+        _offline = false;
       });
     } catch (error) {
+      // No connection: show the last list this device loaded instead of an
+      // error screen, and say plainly that it is a saved copy.
+      CachedList? cached;
+      final uid = services.uid;
+      if (uid != null) {
+        try {
+          cached = await services.offline.load(uid);
+        } catch (_) {
+          cached = null;
+        }
+      }
       if (!mounted) return;
-      setState(() => _error = sadaErrorText(error, 'تعذر تحميل التسجيلات.'));
+      if (cached != null && !cached.isEmpty) {
+        setState(() {
+          _mine
+            ..clear()
+            ..addAll(cached!.mine);
+          _incoming
+            ..clear()
+            ..addAll(cached!.incoming);
+          _offline = true;
+          _error = null;
+        });
+      } else {
+        setState(() => _error = sadaErrorText(error, 'تعذر تحميل التسجيلات.'));
+      }
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -618,6 +652,35 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
         ),
+        if (_offline)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 0, 18, 10),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+              decoration: BoxDecoration(
+                color: const Color(0xFF3A2E12),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: const Color(0xFF6B5320)),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.cloud_off_rounded, size: 18, color: Color(0xFFE0BE6A)),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'مفيش اتصال — دي آخر نسخة محفوظة على الجهاز. '
+                      'التشغيل والتنزيل محتاجين نت.',
+                      style: SadaText.style(size: 11.5, color: const Color(0xFFE0BE6A)),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: _loading ? null : _refresh,
+                    child: const Text('إعادة المحاولة'),
+                  ),
+                ],
+              ),
+            ),
+          ),
         if (_mine.length > 1)
           Padding(
             padding: const EdgeInsets.fromLTRB(18, 0, 18, 8),

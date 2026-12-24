@@ -1,7 +1,7 @@
 {
-  "version": "1.0.3",
+  "version": "1.0.4",
   "released_at": "2026-12-24",
-  "notes": "صورة غلاف للتسجيل: اختار صورة من جهازك وهتظهر في شاشة التسجيل.",
+  "notes": "من غير نت: التطبيق بيفتح ويوريك آخر نسخة من تسجيلاتك من الجهاز، مع تنبيه إن مفيش اتصال.",
   "apk_url": "https://sada-soot-alnagarsmartsystem-8350.vercel.app/downloads/sada-android.apk",
   "web_url": "https://sada-soot-alnagarsmartsystem-8350.vercel.app/",
   "windows_url": "https://sada-soot-alnagarsmartsystem-8350.vercel.app/downloads/sada-windows-setup.exe"

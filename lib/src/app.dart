@@ -7,6 +7,7 @@ import 'screens/home_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'services/auth_service.dart';
 import 'services/friends_service.dart';
+import 'services/offline_cache.dart';
 import 'errors.dart';
 import 'services/profile_service.dart';
 import 'services/recordings_service.dart';
@@ -15,21 +16,27 @@ import 'services/transcript_service.dart';
 import 'theme.dart';
 
 class SadaServices {
-  SadaServices(SupabaseClient client)
-      : auth = AuthService(client),
-        profiles = ProfileService(client),
-        recordings = RecordingsService(client),
-        transcripts = TranscriptService(client) {
-    friends = FriendsService(client, profiles);
-    shares = ShareService(client, profiles);
+  SadaServices(this._client)
+      : auth = AuthService(_client),
+        profiles = ProfileService(_client),
+        recordings = RecordingsService(_client),
+        transcripts = TranscriptService(_client),
+        offline = OfflineCache() {
+    friends = FriendsService(_client, profiles);
+    shares = ShareService(_client, profiles);
   }
 
   final AuthService auth;
   final ProfileService profiles;
   final RecordingsService recordings;
   final TranscriptService transcripts;
+  final OfflineCache offline;
+
+  /// The signed-in user's id, for anything kept on the device per account.
+  String? get uid => _client.auth.currentUser?.id;
   late final FriendsService friends;
   late final ShareService shares;
+  final SupabaseClient _client;
 }
 
 class SadaScope extends InheritedWidget {

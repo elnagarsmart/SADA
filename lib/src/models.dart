@@ -104,6 +104,36 @@ class Recording {
     return '${_arabicDigits(megabytes)} م.ب';
   }
 
+  /// The row shape [Recording.fromMap] reads, so a cached list restores
+  /// exactly what the screen showed, share permissions included.
+  Map<String, dynamic> toMap() => {
+        'id': id,
+        'owner_id': ownerId,
+        'title': title,
+        'description': description,
+        'original_filename': originalFilename,
+        'mime_type': mimeType,
+        'file_size': fileSize,
+        'duration_seconds': durationSeconds,
+        'storage_path': storagePath,
+        'cover_path': coverPath,
+        'created_at': createdAt?.toUtc().toIso8601String(),
+        if (shareId != null)
+          'share': {
+            'id': shareId,
+            'status': shareStatus,
+            'can_listen': canListen,
+            'can_download': canDownload,
+            'can_reshare': canReshare,
+            'can_view_transcript': canViewTranscript,
+          },
+      };
+
+  factory Recording.fromCache(Map<String, dynamic> map) => Recording.fromMap(
+        map,
+        share: (map['share'] as Map?)?.cast<String, dynamic>(),
+      );
+
   factory Recording.fromMap(Map<String, dynamic> map, {Map<String, dynamic>? share}) {
     return Recording(
       id: map['id'] as String,
