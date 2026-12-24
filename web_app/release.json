@@ -1,7 +1,7 @@
 {
-  "version": "1.0.4",
+  "version": "1.0.5",
   "released_at": "2026-12-24",
-  "notes": "من غير نت: التطبيق بيفتح ويوريك آخر نسخة من تسجيلاتك من الجهاز، مع تنبيه إن مفيش اتصال.",
+  "notes": "المقطع: من شاشة التسجيل تحدد بداية ونهاية المقطع، والتشغيل بيبدأ من البداية ويقف عند النهاية. الملف الأصلي بيفضل زي ما هو، والتنزيل بيجيب الأصل كامل.",
   "apk_url": "https://sada-soot-alnagarsmartsystem-8350.vercel.app/downloads/sada-android.apk",
   "web_url": "https://sada-soot-alnagarsmartsystem-8350.vercel.app/",
   "windows_url": "https://sada-soot-alnagarsmartsystem-8350.vercel.app/downloads/sada-windows-setup.exe"
