@@ -30300,7 +30300,7 @@ h=A.R(e)
 if(h instanceof A.wd){k=h
 j=k.b
 i=t.f.b(j)?A.aA(J.ab(j,"error")):null
-if(J.d(i,"not_configured"))throw A.e(B.FT)
+if(J.d(i,"not_configured")||k.a===404)throw A.e(B.FT)
 if(J.d(i,"too_large"))throw A.e(B.FU)
 throw e}else throw e
 s=6
