@@ -331,7 +331,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _showMessage(String value) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(value)));
+    // Floating and lifted off the edge: a bar pinned to the very bottom gets
+    // clipped by the window and reads as cut off.
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(value),
+      behavior: SnackBarBehavior.floating,
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      duration: const Duration(seconds: 6),
+    ));
   }
 
   Future<void> _open(Recording recording) async {
