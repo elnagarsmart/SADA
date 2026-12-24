@@ -132,6 +132,19 @@ jobs:
                   s = s[:pos] + "\n    " + line + s[pos:]
           p.write_text(s)
           PY
+      - name: Enable core library desugaring for the notifications plugin
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/build.gradle.kts")
+          s = p.read_text()
+          if "isCoreLibraryDesugaringEnabled" not in s:
+              s = s.replace("compileOptions {", "compileOptions {\n        isCoreLibraryDesugaringEnabled = true", 1)
+          if "coreLibraryDesugaring" not in s:
+              s = s.rstrip() + "\n\ndependencies {\n    coreLibraryDesugaring(\"com.android.tools:desugar_jdk_libs:2.1.4\")\n}\n"
+          p.write_text(s)
+          print(s)
+          PY
       - run: flutter pub get
       - run: >
           flutter build apk --release
@@ -173,6 +186,16 @@ jobs:
           channel: stable
       - name: Generate native platform folders
         run: flutter create --platforms=android,ios,windows,macos --org com.elnagarsmart --project-name sada .
+      - name: Let the notifications plugin build on current MSVC
+        shell: pwsh
+        run: |
+          $p = "windows/CMakeLists.txt"
+          $s = Get-Content $p -Raw
+          if ($s -notmatch "_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS") {
+            $s = $s -replace "(?m)^(cmake_minimum_required.*)$", "`$1`nadd_compile_definitions(_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS)"
+            Set-Content $p $s
+          }
+          Get-Content $p -TotalCount 6
       - run: flutter pub get
       - run: >
           flutter build windows --release

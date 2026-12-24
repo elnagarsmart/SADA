@@ -47,6 +47,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Timer? _dailyCheck;
   Timer? _sharePoll;
   StreamSubscription<AppNotification>? _notifications;
+  Timer? _noticeTimer;
   SadaServices? _services;
   String _query = '';
   _SortMode _sort = _SortMode.newest;
@@ -100,6 +101,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void dispose() {
     _notifications?.cancel();
+    _noticeTimer?.cancel();
     _services?.notifications.stop();
     _dailyCheck?.cancel();
     _sharePoll?.cancel();
@@ -172,7 +174,26 @@ class _HomeScreenState extends State<HomeScreen> {
   /// Everything that should reach him as a notification lands here.
   void _onNotification(AppNotification notification) {
     if (!mounted) return;
-    _showMessage('${notification.title}: ${notification.body}');
+    // A banner at the top of the body: a bar pinned to the window's bottom edge
+    // gets clipped, and a share is worth more than a cropped sentence.
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.clearMaterialBanners();
+    messenger.showMaterialBanner(MaterialBanner(
+      backgroundColor: SadaColors.surface,
+      leading: const Icon(Icons.notifications_active_outlined, color: SadaColors.accent),
+      content: Text(
+        '${notification.title}: ${notification.body}',
+        style: const TextStyle(color: SadaColors.text),
+      ),
+      actions: [
+        TextButton(
+          onPressed: messenger.clearMaterialBanners,
+          child: const Text('تمام'),
+        ),
+      ],
+    ));
+    _noticeTimer?.cancel();
+    _noticeTimer = Timer(const Duration(seconds: 8), messenger.clearMaterialBanners);
     unawaited(_pollShares());
   }
 
