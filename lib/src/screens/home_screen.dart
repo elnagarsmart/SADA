@@ -190,6 +190,20 @@ class _HomeScreenState extends State<HomeScreen> {
           ..clear()
           ..addAll(incoming);
       });
+      final first = fresh.first;
+      services.notifications.announce(
+        fresh.length > 1
+            ? AppNotification(
+                title: 'مشاركة جديدة',
+                body: 'وصلك ${fresh.length} تسجيلات جديدة',
+                key: 'batch:${first.shareId ?? first.id}',
+              )
+            : AppNotification(
+                title: 'مشاركة جديدة',
+                body: 'وصلك ${first.title}',
+                key: first.shareId ?? first.id,
+              ),
+      );
     } catch (_) {
       // A quiet background check: if it fails, the next one tries again.
     }

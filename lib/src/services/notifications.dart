@@ -34,8 +34,9 @@ AppNotification shareNotification({
 }
 
 /// Watches for shares that arrive for the signed-in person and turns them into
-/// notifications. Realtime gives the instant path; a slow poll is the safety
-/// net, because Realtime only fires when the table is published to it.
+/// notifications. Realtime gives the instant path; anything that already sees a
+/// new share calls [announce], because Realtime only fires once the table is
+/// published to it.
 ///
 /// This is the single place an in-app event becomes a notification. Adding
 /// OS-level delivery (FCM, Windows toast) means handing the same
@@ -48,7 +49,6 @@ class NotificationCenter {
   final _controller = StreamController<AppNotification>.broadcast();
   final _seen = <String>{};
   RealtimeChannel? _channel;
-  Timer? _poll;
   String? _uid;
   bool _busy = false;
 
@@ -62,12 +62,9 @@ class NotificationCenter {
     _seen.clear();
     await _seedSeen(uid);
     _subscribe(uid);
-    _poll = Timer.periodic(const Duration(seconds: 45), (_) => _check(uid));
   }
 
   Future<void> stop() async {
-    _poll?.cancel();
-    _poll = null;
     final channel = _channel;
     _channel = null;
     _uid = null;
@@ -97,7 +94,7 @@ class NotificationCenter {
         _seen.add(Map<String, dynamic>.from(row)['id'] as String);
       }
     } catch (_) {
-      // Offline: the next poll seeds what it finds.
+      // Offline: whatever lands later is announced when it is first seen.
     }
   }
 
@@ -121,34 +118,7 @@ class NotificationCenter {
       channel.subscribe();
       _channel = channel;
     } catch (_) {
-      // Realtime off or blocked: the poll still covers it.
-    }
-  }
-
-  /// The safety net. Runs on a timer and after the app comes back to the front.
-  Future<void> checkNow() async {
-    final uid = _uid;
-    if (uid != null) await _check(uid);
-  }
-
-  Future<void> _check(String uid) async {
-    if (_busy) return;
-    _busy = true;
-    try {
-      final rows = await _client
-          .from('recording_shares')
-          .select('id, recording_id, owner_id, shared_by_id, status')
-          .eq('recipient_id', uid)
-          .inFilter('status', ['pending', 'active'])
-          .order('created_at', ascending: false)
-          .limit(20);
-      for (final row in rows) {
-        _announce(Map<String, dynamic>.from(row));
-      }
-    } catch (_) {
-      // Offline or blocked: try again on the next tick.
-    } finally {
-      _busy = false;
+      // Realtime off or blocked: the screen's own refresh still announces it.
     }
   }
 
