@@ -2,6 +2,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 
 import '../app.dart';
 import '../models.dart';
@@ -132,6 +133,17 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
         return;
       }
       final url = await SadaScope.of(context).recordings.playUrl(widget.recording);
+      // The storage service signs a URL even when the object is gone, so the
+      // file is probed before it is handed to the player: a row whose audio
+      // disappeared should say so, not fail with a vague playback error.
+      if (await _fileIsGone(url)) {
+        if (!mounted) return;
+        setState(() {
+          _audioMissing = true;
+          _error = 'الملف الأصلي للتسجيل ده مش موجود على السيرفر.';
+        });
+        return;
+      }
       await _player.play(UrlSource(url));
       // A new source starts at normal speed and at the beginning of the file,
       // so the chosen speed and the start marker are applied again.
@@ -150,6 +162,20 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
         return;
       }
       setState(() => _error = _readable(error, 'تعذر التشغيل'));
+    }
+  }
+
+  /// True when the storage service answers 404 for this object. A network or
+  /// permission problem is not the same thing, so only a clear 404 counts.
+  Future<bool> _fileIsGone(String url) async {
+    try {
+      final response = await http.get(
+        Uri.parse(url),
+        headers: const {'Range': 'bytes=0-0'},
+      );
+      return response.statusCode == 404;
+    } catch (_) {
+      return false;
     }
   }
 
