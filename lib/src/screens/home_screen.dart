@@ -494,7 +494,7 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  Future<void> _open(Widget screen) async {
+  Future<void> _openScreen(Widget screen) async {
     await Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
     if (!mounted) return;
     await _refresh();
@@ -512,7 +512,7 @@ class _HomeScreenState extends State<HomeScreen> {
               icon: Icons.people_alt_rounded,
               label: 'الأصدقاء',
               badge: _friendRequests,
-              onTap: () => _open(const FriendsScreen()),
+              onTap: () => _openScreen(const FriendsScreen()),
             ),
           ),
           const SizedBox(width: 10),
@@ -521,7 +521,7 @@ class _HomeScreenState extends State<HomeScreen> {
               icon: Icons.inbox_rounded,
               label: 'وارد المشاركات',
               badge: _incoming.length,
-              onTap: () => _open(const SharedScreen()),
+              onTap: () => _openScreen(const SharedScreen()),
             ),
           ),
           const SizedBox(width: 10),
@@ -530,7 +530,7 @@ class _HomeScreenState extends State<HomeScreen> {
               icon: Icons.person_rounded,
               label: 'ملفي',
               badge: 0,
-              onTap: () => _open(const ProfileScreen()),
+              onTap: () => _openScreen(const ProfileScreen()),
             ),
           ),
         ],
