@@ -52,6 +52,7 @@ class _HomeScreenState extends State<HomeScreen> {
   String _query = '';
   _SortMode _sort = _SortMode.newest;
   bool _offline = false;
+  int _friendRequests = 0;
 
   /// What the list shows: his recordings filtered by the search box, in the
   /// order he picked.
@@ -117,6 +118,7 @@ class _HomeScreenState extends State<HomeScreen> {
     try {
       final mine = await services.recordings.listMine();
       final incoming = await services.recordings.listSharedWithMe();
+      unawaited(_loadFriendRequests());
       final profile = await services.profiles.mine();
       final uid = services.uid;
       if (uid != null) {
@@ -446,6 +448,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 children: [
                   _wordmark(),
                   _header(),
+                  _quickNav(),
                   if (_update != null) _updateBanner(_update!),
                   if (wide)
                     Padding(
@@ -473,6 +476,111 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  /// Friend requests waiting for an answer, so the friends button says so
+  /// without him opening the screen to look.
+  Future<void> _loadFriendRequests() async {
+    try {
+      final services = SadaScope.of(context);
+      final entries = await services.friends.load();
+      if (!mounted) return;
+      final waiting = entries.where((e) => e.incoming && e.isPending).length;
+      if (waiting != _friendRequests) setState(() => _friendRequests = waiting);
+    } catch (_) {
+      // A quiet count: the friends screen reports its own errors.
+    }
+  }
+
+  Future<void> _open(Widget screen) async {
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
+    if (!mounted) return;
+    await _refresh();
+  }
+
+  /// The three places a person needs that are not on this list. Named in words,
+  /// not left behind a bare icon in the corner.
+  Widget _quickNav() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(18, 4, 18, 2),
+      child: Row(
+        children: [
+          Expanded(
+            child: _navTile(
+              icon: Icons.people_alt_rounded,
+              label: 'الأصدقاء',
+              badge: _friendRequests,
+              onTap: () => _open(const FriendsScreen()),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: _navTile(
+              icon: Icons.inbox_rounded,
+              label: 'وارد المشاركات',
+              badge: _incoming.length,
+              onTap: () => _open(const SharedScreen()),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: _navTile(
+              icon: Icons.person_rounded,
+              label: 'ملفي',
+              badge: 0,
+              onTap: () => _open(const ProfileScreen()),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _navTile({
+    required IconData icon,
+    required String label,
+    required int badge,
+    required VoidCallback onTap,
+  }) {
+    return GlassCard(
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
+      radius: 20,
+      onTap: onTap,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Icon(icon, size: 22, color: SadaColors.accent),
+              if (badge > 0)
+                Positioned(
+                  right: -12,
+                  top: -6,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                    decoration: BoxDecoration(
+                      color: SadaColors.danger,
+                      borderRadius: BorderRadius.circular(9),
+                    ),
+                    child: Text(
+                      '$badge',
+                      style: SadaText.style(size: 10, weight: 700, color: Colors.white),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: SadaText.style(size: 12, weight: 600),
+          ),
+        ],
       ),
     );
   }

@@ -1,7 +1,7 @@
 {
-  "version": "1.0.8",
-  "released_at": "2026-12-24",
-  "notes": "زر «فرّغ التسجيل» في شاشة التسجيل (لسه محتاج تفعيل خدمة التفريغ عشان يشتغل)، ووسم «تفريغ آلي» على المقاطع، ورسالة واضحة لو الملف الأصلي للتسجيل مش موجود على السيرفر بدل زرار تشغيل بيضرب خطأ.",
+  "version": "1.0.9",
+  "released_at": "2026-12-25",
+  "notes": "الأصدقاء بقوا ظاهرين في الرئيسية: أزرار مسمّاة «الأصدقاء» و«وارد المشاركات» و«ملفي» بدل أيقونات صغيرة في الكورنر، وعدّاد على زرار الأصدقاء بيوري عدد طلبات الصداقة المستنية للرد.",
   "apk_url": "https://sada-soot-alnagarsmartsystem-8350.vercel.app/downloads/sada-android.apk",
   "web_url": "https://sada-soot-alnagarsmartsystem-8350.vercel.app/",
   "windows_url": "https://sada-soot-alnagarsmartsystem-8350.vercel.app/downloads/sada-windows-setup.exe"
