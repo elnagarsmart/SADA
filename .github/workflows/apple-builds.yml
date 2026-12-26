@@ -33,6 +33,7 @@ jobs:
                   continue
               data = plistlib.loads(p.read_bytes())
               data["NSMicrophoneUsageDescription"] = "SADA needs microphone access to record audio you choose to save."
+              data["NSFaceIDUsageDescription"] = "SADA uses Face ID to unlock the app when you turn that on."
               p.write_bytes(plistlib.dumps(data, fmt=plistlib.FMT_XML))
           PY
       - run: flutter pub get

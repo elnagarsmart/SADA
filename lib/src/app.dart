@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'models.dart';
+import 'platform/biometrics.dart';
+import 'services/app_lock.dart';
 import 'screens/auth_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/onboarding_screen.dart';
@@ -149,7 +151,10 @@ class _ProfileGateState extends State<_ProfileGate> {
         if (profile == null || !profile.isComplete) {
           return OnboardingScreen(profile: profile, onSaved: _reload);
         }
-        return HomeScreen(profile: profile);
+        return _AppLockGate(
+          uid: SadaScope.of(context).uid ?? '',
+          child: HomeScreen(profile: profile),
+        );
       },
     );
   }
@@ -178,6 +183,123 @@ class MissingConfigScreen extends StatelessWidget {
                   style: TextStyle(height: 1.7),
                 ),
               ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Asks for the device fingerprint before the home screen shows, when the
+/// account turned that on in the profile. A device without biometrics, or a
+/// cancelled prompt, never traps anyone: signing in again always works.
+class _AppLockGate extends StatefulWidget {
+  const _AppLockGate({super.key, required this.uid, required this.child});
+
+  final String uid;
+  final Widget child;
+
+  @override
+  State<_AppLockGate> createState() => _AppLockGateState();
+}
+
+class _AppLockGateState extends State<_AppLockGate> {
+  bool _checking = true;
+  bool _locked = false;
+  bool _asking = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _decide();
+  }
+
+  Future<void> _decide() async {
+    if (widget.uid.isEmpty) {
+      if (mounted) setState(() => _checking = false);
+      return;
+    }
+    final wanted = await AppLock.enabled(widget.uid);
+    if (!wanted) {
+      if (mounted) setState(() => _checking = false);
+      return;
+    }
+    final supported = await biometricsSupported();
+    if (!mounted) return;
+    if (!supported) {
+      setState(() => _checking = false);
+      return;
+    }
+    setState(() {
+      _checking = false;
+      _locked = true;
+    });
+    await _ask();
+  }
+
+  Future<void> _ask() async {
+    if (_asking) return;
+    setState(() => _asking = true);
+    final ok = await biometricsPrompt('افتح صدى ببصمتك أو بوجهك');
+    if (!mounted) return;
+    setState(() {
+      _asking = false;
+      if (ok) _locked = false;
+    });
+  }
+
+  Future<void> _usePassword() async {
+    await SadaScope.of(context).auth.signOut();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_checking) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    if (!_locked) return widget.child;
+    return Scaffold(
+      body: Container(
+        decoration: SadaTheme.gradient,
+        child: SafeArea(
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(28),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    width: 92,
+                    height: 92,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: SadaColors.primary.withValues(alpha: 0.16),
+                    ),
+                    child: const Icon(Icons.fingerprint_rounded,
+                        size: 46, color: SadaColors.accent),
+                  ),
+                  const SizedBox(height: 20),
+                  Text('صدى مقفول', style: SadaText.display(size: 24)),
+                  const SizedBox(height: 8),
+                  Text(
+                    'افتح ببصمتك أو بوجهك عشان تكمل.',
+                    textAlign: TextAlign.center,
+                    style: SadaText.style(size: 13, color: SadaColors.muted, height: 1.7),
+                  ),
+                  const SizedBox(height: 24),
+                  FilledButton.icon(
+                    onPressed: _asking ? null : _ask,
+                    icon: const Icon(Icons.fingerprint_rounded),
+                    label: Text(_asking ? 'بنفتح...' : 'افتح بالبصمة'),
+                  ),
+                  const SizedBox(height: 6),
+                  TextButton(
+                    onPressed: _asking ? null : _usePassword,
+                    child: const Text('الدخول بكلمة السر بدل كده'),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

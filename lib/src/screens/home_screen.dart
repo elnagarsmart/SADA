@@ -39,6 +39,10 @@ class _HomeScreenState extends State<HomeScreen> {
   final List<Recording> _incoming = [];
   Timer? _timer;
   Duration _elapsed = Duration.zero;
+
+  /// Live microphone levels, one per bar, newest last. Silence sits near zero.
+  StreamSubscription<Amplitude>? _ampSub;
+  List<double> _levels = List<double>.filled(44, 0.05);
   bool _isRecording = false;
   bool _busy = false;
   bool _loading = true;
@@ -106,6 +110,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _services?.notifications.stop();
     _dailyCheck?.cancel();
     _sharePoll?.cancel();
+    _ampSub?.cancel();
     _timer?.cancel();
     _recorder.dispose();
     super.dispose();
@@ -262,14 +267,40 @@ class _HomeScreenState extends State<HomeScreen> {
       _timer = Timer.periodic(const Duration(seconds: 1), (_) {
         if (mounted) setState(() => _elapsed += const Duration(seconds: 1));
       });
+      _listenToLevels();
     } catch (error) {
       _showMessage(sadaErrorText(error, 'تعذر بدء التسجيل.'));
     }
   }
 
+  /// Amplitude is in dBFS, roughly -50 (silence) to 0 (loud). Browsers and
+  /// some devices refuse the stream, so a failure just leaves the bars flat.
+  void _listenToLevels() {
+    _ampSub?.cancel();
+    setState(() => _levels = List<double>.filled(44, 0.05));
+    try {
+      _ampSub = _recorder
+          .onAmplitudeChanged(const Duration(milliseconds: 90))
+          .listen((amp) {
+        if (!mounted) return;
+        final level = ((amp.current + 48) / 48).clamp(0.0, 1.0);
+        setState(() {
+          _levels = [..._levels.skip(1), level];
+        });
+      });
+    } catch (_) {
+      _ampSub = null;
+    }
+  }
+
   Future<void> _stopRecording() async {
+    _ampSub?.cancel();
+    _ampSub = null;
     _timer?.cancel();
-    setState(() => _isRecording = false);
+    setState(() {
+      _isRecording = false;
+      _levels = List<double>.filled(44, 0.05);
+    });
     try {
       final path = await _recorder.stop();
       if (path == null || path.isEmpty) {
@@ -661,80 +692,155 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _recordPanel() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(18, 8, 18, 20),
+      padding: const EdgeInsets.fromLTRB(18, 4, 18, 16),
       child: GlassCard(
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
-      child: Column(
-        children: [
-          Text(_isRecording ? 'بيتسجل دلوقتي' : 'جاهز لتسجيل جديد',
-              style: SadaText.style(size: 12.5, color: SadaColors.muted, height: 1.4)),
-          const SizedBox(height: 6),
-          AnimatedDefaultTextStyle(
-            duration: const Duration(milliseconds: 260),
-            style: SadaText.display(size: 46, weight: 400, height: 1.25, letterSpacing: 1),
-            child: Text(_durationText(_elapsed)),
-          ),
-          const SizedBox(height: 14),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: List.generate(21, (index) {
-              final height = _isRecording
-                  ? 8.0 + ((index * 17 + _elapsed.inSeconds * 11) % 26).toDouble()
-                  : 6.0 + ((index * 13) % 12).toDouble();
-              return Container(
-                width: 4,
-                height: height,
-                margin: const EdgeInsets.symmetric(horizontal: 2),
-                decoration: BoxDecoration(
-                  color: _isRecording ? SadaColors.accent : const Color(0xFF7F80C9),
-                  borderRadius: BorderRadius.circular(9),
+        padding: const EdgeInsets.fromLTRB(22, 20, 22, 18),
+        child: Column(
+          children: [
+            _recordStatus(),
+            const SizedBox(height: 8),
+            Text(
+              _durationText(_elapsed),
+              textDirection: TextDirection.ltr,
+              style: SadaText.display(size: 68, weight: 400, height: 1.08, letterSpacing: 2),
+            ),
+            const SizedBox(height: 14),
+            _waveform(),
+            const SizedBox(height: 18),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _roundAction(
+                  icon: Icons.drive_folder_upload_outlined,
+                  tooltip: 'استيراد ملف صوتي',
+                  onTap: _busy || _isRecording ? null : _import,
                 ),
-              );
-            }),
-          ),
-          const SizedBox(height: 18),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              IconButton.filledTonal(
-                tooltip: 'استيراد ملف صوتي',
-                onPressed: _busy || _isRecording ? null : _import,
-                icon: const Icon(Icons.drive_folder_upload_outlined),
-              ),
-              const SizedBox(width: 18),
-              GestureDetector(
-                onTap: _busy ? null : _toggleRecording,
-                child: Container(
-                  width: 74,
-                  height: 74,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: LinearGradient(colors: _isRecording
-                        ? [SadaColors.danger, const Color(0xFFD93E66)]
-                        : [SadaColors.primary, SadaColors.accent]),
-                    boxShadow: const [BoxShadow(color: Color(0x664A9BEF), blurRadius: 22)],
+                const SizedBox(width: 26),
+                GestureDetector(
+                  onTap: _busy ? null : _toggleRecording,
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 220),
+                    width: 82,
+                    height: 82,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: LinearGradient(
+                        begin: Alignment.topRight,
+                        end: Alignment.bottomLeft,
+                        colors: _isRecording
+                            ? [SadaColors.danger, const Color(0xFFD93E66)]
+                            : [SadaColors.primary, SadaColors.accent],
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: (_isRecording ? SadaColors.danger : SadaColors.accent)
+                              .withValues(alpha: _isRecording ? 0.45 : 0.28),
+                          blurRadius: _isRecording ? 30 : 18,
+                          spreadRadius: _isRecording ? 4 : 0,
+                        ),
+                      ],
+                    ),
+                    child: Icon(_isRecording ? Icons.stop_rounded : Icons.mic_rounded,
+                        color: Colors.white, size: 36),
                   ),
-                  child: Icon(_isRecording ? Icons.stop_rounded : Icons.mic_rounded,
-                      color: Colors.white, size: 34),
                 ),
-              ),
-              const SizedBox(width: 18),
-              IconButton.filledTonal(
-                tooltip: 'تحديث',
-                onPressed: _busy ? null : _refresh,
-                icon: const Icon(Icons.refresh_rounded),
+                const SizedBox(width: 26),
+                _roundAction(
+                  icon: Icons.refresh_rounded,
+                  tooltip: 'تحديث',
+                  onTap: _busy ? null : _refresh,
+                ),
+              ],
+            ),
+            if (_busy) ...[
+              const SizedBox(height: 14),
+              const ClipRRect(
+                borderRadius: BorderRadius.all(Radius.circular(4)),
+                child: LinearProgressIndicator(minHeight: 2),
               ),
             ],
-          ),
-          if (_busy) ...[
-            const SizedBox(height: 14),
-            const ClipRRect(
-              borderRadius: BorderRadius.all(Radius.circular(4)),
-              child: LinearProgressIndicator(minHeight: 2),
-            ),
           ],
+        ),
+      ),
+    );
+  }
+
+  /// The line above the clock: a quiet dot when idle, a live one while the mic
+  /// is open, so the state is readable without reading a sentence.
+  Widget _recordStatus() {
+    final color = _isRecording ? SadaColors.danger : SadaColors.muted;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          width: 7,
+          height: 7,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: color,
+            boxShadow: _isRecording
+                ? [BoxShadow(color: color.withValues(alpha: 0.55), blurRadius: 8, spreadRadius: 2)]
+                : null,
+          ),
+        ),
+        const SizedBox(width: 8),
+        Text(
+          _isRecording ? 'بيتسجل دلوقتي' : 'جاهز لتسجيل جديد',
+          style: SadaText.style(
+              size: 12, weight: 500, color: _isRecording ? SadaColors.danger : SadaColors.muted),
+        ),
+      ],
+    );
+  }
+
+  /// Real levels from the microphone, newest on the left, so the bars move with
+  /// his voice instead of a made-up pattern.
+  Widget _waveform() {
+    return SizedBox(
+      height: 54,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          for (final level in _levels)
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 130),
+              curve: Curves.easeOut,
+              width: 3.4,
+              height: 4 + level * 46,
+              margin: const EdgeInsets.symmetric(horizontal: 1.7),
+              decoration: BoxDecoration(
+                color: (_isRecording ? SadaColors.accent : const Color(0xFF8E8FD8))
+                    .withValues(alpha: _isRecording ? 0.5 + level * 0.5 : 0.4),
+                borderRadius: BorderRadius.circular(9),
+              ),
+            ),
         ],
       ),
+    );
+  }
+
+  Widget _roundAction({
+    required IconData icon,
+    required String tooltip,
+    required VoidCallback? onTap,
+  }) {
+    return Tooltip(
+      message: tooltip,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: 46,
+          height: 46,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: const Color(0x14FFFFFF),
+            border: Border.all(color: SadaColors.border),
+          ),
+          child: Icon(icon,
+              size: 21, color: onTap == null ? SadaColors.muted : Colors.white70),
+        ),
       ),
     );
   }

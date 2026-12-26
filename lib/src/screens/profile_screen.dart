@@ -5,8 +5,10 @@ import 'package:flutter/material.dart';
 import '../app.dart';
 import '../config.dart';
 import '../platform/bytes.dart';
+import '../platform/biometrics.dart';
 import '../theme.dart';
 import '../errors.dart';
+import '../services/app_lock.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -23,6 +25,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   String? _error;
   String? _notice;
   String? _avatarUrl;
+  bool _bioSupported = false;
+  bool _bioOn = false;
 
   @override
   void initState() {
@@ -50,11 +54,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
           url = null;
         }
       }
+      final supported = await biometricsSupported();
+      final uid = services.uid;
+      final bioOn = uid == null ? false : await AppLock.enabled(uid);
       if (!mounted) return;
       setState(() {
         _username.text = profile?.username ?? '';
         _displayName.text = profile?.displayName ?? '';
         _avatarUrl = url;
+        _bioSupported = supported;
+        _bioOn = bioOn;
       });
     } catch (error) {
       if (!mounted) return;
@@ -289,6 +298,29 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  Future<void> _toggleBiometrics(bool value) async {
+    final uid = SadaScope.of(context).uid;
+    if (uid == null) return;
+    if (value) {
+      final ok = await biometricsPrompt('سجّل بصمتك عشان تفتح صدى بيها');
+      if (!ok) {
+        if (mounted) {
+          setState(() => _error = 'مفتحتش البصمة. جرب تاني.');
+        }
+        return;
+      }
+    }
+    await AppLock.setEnabled(uid, value);
+    if (!mounted) return;
+    setState(() {
+      _bioOn = value;
+      _error = null;
+      _notice = value
+          ? 'البصمة اتفعّلت. هتتطلب أول ما تفتح التطبيق.'
+          : 'البصمة اتقفلت. الدخول بكلمة السر زي الأول.';
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final email = SadaScope.of(context).auth.currentUser?.email ?? '';
@@ -365,6 +397,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       icon: const Icon(Icons.lock_reset_rounded),
                       label: const Text('تغيير كلمة السر'),
                     ),
+                    if (_bioSupported) ...[
+                      const SizedBox(height: 6),
+                      SwitchListTile(
+                        value: _bioOn,
+                        onChanged: _busy ? null : _toggleBiometrics,
+                        contentPadding: EdgeInsets.zero,
+                        secondary: const Icon(Icons.fingerprint_rounded),
+                        title: const Text('الدخول بالبصمة'),
+                        subtitle: Text('تفتح صدى ببصمتك أو بوجهك بدل كلمة السر.',
+                            style: SadaText.style(size: 11.5, color: SadaColors.muted)),
+                      ),
+                    ],
                     const SizedBox(height: 26),
                     OutlinedButton.icon(
                       onPressed: _busy
