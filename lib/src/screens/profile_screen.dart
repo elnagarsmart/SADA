@@ -232,6 +232,63 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
+  /// Sets a password, or replaces the one he has. Recovery lives on the sign-in
+  /// screen; this is for the signed-in account.
+  Future<void> _changePassword() async {
+    final first = TextEditingController();
+    final second = TextEditingController();
+    final value = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('كلمة السر'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('٨ حروف على الأقل. لو مالكش كلمة سر، دي هتكون الأولى.',
+                style: SadaText.style(size: 12, color: SadaColors.muted, height: 1.6)),
+            const SizedBox(height: 12),
+            TextField(
+              controller: first,
+              obscureText: true,
+              textDirection: TextDirection.ltr,
+              decoration: const InputDecoration(labelText: 'كلمة السر الجديدة'),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: second,
+              obscureText: true,
+              textDirection: TextDirection.ltr,
+              decoration: const InputDecoration(labelText: 'مرة تانية'),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('إلغاء')),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('احفظ')),
+        ],
+      ),
+    );
+    if (value != true) return;
+    if (first.text != second.text) {
+      if (mounted) setState(() => _error = 'كلمتا السر مش متطابقتين.');
+      return;
+    }
+    setState(() => _busy = true);
+    try {
+      await SadaScope.of(context).auth.changePassword(first.text);
+      if (!mounted) return;
+      setState(() {
+        _error = null;
+        _notice = 'اتحفظت كلمة السر. تقدر تدخل بيها من دلوقتي.';
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _error = sadaErrorText(error, 'تعذر حفظ كلمة السر.'));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final email = SadaScope.of(context).auth.currentUser?.email ?? '';
@@ -302,6 +359,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       const SizedBox(height: 10),
                       Text(_error!, style: SadaText.style(size: 12.5, color: SadaColors.danger)),
                     ],
+                    const SizedBox(height: 20),
+                    OutlinedButton.icon(
+                      onPressed: _busy ? null : _changePassword,
+                      icon: const Icon(Icons.lock_reset_rounded),
+                      label: const Text('تغيير كلمة السر'),
+                    ),
                     const SizedBox(height: 26),
                     OutlinedButton.icon(
                       onPressed: _busy

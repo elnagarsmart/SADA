@@ -28,6 +28,52 @@ class AuthService {
     }
   }
 
+  /// The other way in: email and password, for people who would rather not
+  /// wait for a code every time.
+  Future<void> signInWithPassword(String email, String password) async {
+    final value = email.trim();
+    if (value.isEmpty || !value.contains('@')) {
+      throw AuthException('اكتب بريد إلكتروني صحيح.');
+    }
+    if (password.isEmpty) throw AuthException('اكتب كلمة السر.');
+    await _client.auth.signInWithPassword(email: value, password: password);
+  }
+
+  /// Sends the recovery code through SADA's own SMTP. The mail template
+  /// carries {{ .Token }}, so what arrives is a code, not a link.
+  Future<void> requestPasswordReset(String email) async {
+    final value = email.trim();
+    if (value.isEmpty || !value.contains('@')) {
+      throw AuthException('اكتب بريد إلكتروني صحيح.');
+    }
+    await _client.auth.resetPasswordForEmail(value);
+  }
+
+  /// Checks the recovery code and sets the new password in one step: the code
+  /// creates a session, then the session is what changes the password.
+  Future<void> resetWithCode(String email, String code, String password) async {
+    if (password.length < 8) {
+      throw AuthException('كلمة السر لازم ٨ حروف على الأقل.');
+    }
+    final response = await _client.auth.verifyOTP(
+      type: OtpType.recovery,
+      email: email.trim(),
+      token: code.trim(),
+    );
+    if (response.session == null) {
+      throw AuthException('الكود مش مقبول. جرب تاني أو اطلب كود جديد.');
+    }
+    await _client.auth.updateUser(UserAttributes(password: password));
+  }
+
+  /// Sets or changes the password for the signed-in account.
+  Future<void> changePassword(String password) async {
+    if (password.length < 8) {
+      throw AuthException('كلمة السر لازم ٨ حروف على الأقل.');
+    }
+    await _client.auth.updateUser(UserAttributes(password: password));
+  }
+
   Future<void> signOut() async {
     await _client.auth.signOut();
   }

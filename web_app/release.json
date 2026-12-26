@@ -1,7 +1,7 @@
 {
-  "version": "1.0.11",
+  "version": "1.0.12",
   "released_at": "2026-12-26",
-  "notes": "التطبيق بقى بيتكلم عربي في نصوص النظام كمان: زرار الرجوع وقوايم النسخ واللصق وتواريخ النظام بقت عربي بدل الإنجليزي.",
+  "notes": "دخول بكلمة السر جنب الكود، و«نسيت كلمة السر» بكود على الجيميل وإعادة تعيين، وزرار «تغيير كلمة السر» في ملفك، والتنزيل بقى شغال على الويب كمان.",
   "apk_url": "https://sada-soot-alnagarsmartsystem-8350.vercel.app/downloads/sada-android.apk",
   "web_url": "https://sada-soot-alnagarsmartsystem-8350.vercel.app/",
   "windows_url": "https://sada-soot-alnagarsmartsystem-8350.vercel.app/downloads/sada-windows-setup.exe"

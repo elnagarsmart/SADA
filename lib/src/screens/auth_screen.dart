@@ -6,6 +6,10 @@ import '../theme.dart';
 import '../widgets/glass.dart';
 import '../errors.dart';
 
+/// How he gets in. Code on the email is the default, a password is the other
+/// half of the pair, and recovery always comes back through the email.
+enum _Mode { code, password, reset }
+
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key});
 
@@ -16,7 +20,11 @@ class AuthScreen extends StatefulWidget {
 class _AuthScreenState extends State<AuthScreen> {
   final TextEditingController _email = TextEditingController();
   final TextEditingController _code = TextEditingController();
+  final TextEditingController _password = TextEditingController();
+  final TextEditingController _passwordAgain = TextEditingController();
+  _Mode _mode = _Mode.code;
   bool _codeStage = false;
+  bool _obscure = true;
   bool _busy = false;
   String? _error;
   String? _info;
@@ -25,21 +33,32 @@ class _AuthScreenState extends State<AuthScreen> {
   void dispose() {
     _email.dispose();
     _code.dispose();
+    _password.dispose();
+    _passwordAgain.dispose();
     super.dispose();
   }
 
-  Future<void> _sendCode() async {
+  void _switch(_Mode mode) {
+    setState(() {
+      _mode = mode;
+      _codeStage = false;
+      _error = null;
+      _info = null;
+      _code.clear();
+      _password.clear();
+      _passwordAgain.clear();
+    });
+  }
+
+  Future<void> _run(Future<void> Function() action, {String? done}) async {
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
-      await SadaScope.of(context).auth.sendEmailCode(_email.text);
+      await action();
       if (!mounted) return;
-      setState(() {
-        _codeStage = true;
-        _info = 'بعتنا كود الدخول على بريدك. اكتب الكود اللي وصلك.';
-      });
+      if (done != null) setState(() => _info = done);
     } catch (error) {
       if (!mounted) return;
       setState(() => _error = _readable(error));
@@ -48,19 +67,40 @@ class _AuthScreenState extends State<AuthScreen> {
     }
   }
 
-  Future<void> _verify() async {
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      await SadaScope.of(context).auth.verifyEmailCode(_email.text, _code.text);
-    } catch (error) {
-      if (!mounted) return;
-      setState(() => _error = _readable(error));
-    } finally {
-      if (mounted) setState(() => _busy = false);
+  Future<void> _sendCode() => _run(() async {
+        await SadaScope.of(context).auth.sendEmailCode(_email.text);
+        if (!mounted) return;
+        setState(() {
+          _codeStage = true;
+          _info = 'بعتنا كود الدخول على بريدك. اكتب الكود اللي وصلك.';
+        });
+      });
+
+  Future<void> _verify() => _run(
+      () => SadaScope.of(context).auth.verifyEmailCode(_email.text, _code.text));
+
+  Future<void> _signInWithPassword() => _run(
+      () => SadaScope.of(context).auth.signInWithPassword(_email.text, _password.text));
+
+  Future<void> _requestReset() => _run(() async {
+        await SadaScope.of(context).auth.requestPasswordReset(_email.text);
+        if (!mounted) return;
+        setState(() {
+          _codeStage = true;
+          _info = 'بعتنا كود إعادة التعيين على بريدك. اكتب الكود وكلمة السر الجديدة.';
+        });
+      });
+
+  Future<void> _resetWithCode() async {
+    if (_password.text != _passwordAgain.text) {
+      setState(() => _error = 'كلمتا السر مش متطابقتين.');
+      return;
     }
+    await _run(
+        () => SadaScope.of(context)
+            .auth
+            .resetWithCode(_email.text, _code.text, _password.text),
+        done: 'اتغيرت كلمة السر. تقدر تدخل بيها من دلوقتي.');
   }
 
   String _readable(Object error) =>
@@ -81,100 +121,17 @@ class _AuthScreenState extends State<AuthScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     _brand(),
-                    const SizedBox(height: 32),
+                    const SizedBox(height: 26),
                     GlassCard(
                       padding: const EdgeInsets.all(22),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 220),
-                            child: Column(
-                              key: ValueKey(_codeStage),
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Text(
-                                  _codeStage ? 'اكتب كود الدخول' : 'دخول صدى',
-                                  style: SadaText.display(size: 22),
-                                ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  _codeStage
-                                      ? 'الكود وصل على ${_email.text.trim()}'
-                                      : 'بنبعت كود على بريدك، من غير كلمة سر.',
-                                  style: SadaText.style(
-                                      size: 13, color: SadaColors.muted, height: 1.65),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 18),
-                          if (!_codeStage) ...[
-                            TextField(
-                              controller: _email,
-                              keyboardType: TextInputType.emailAddress,
-                              textDirection: TextDirection.ltr,
-                              decoration: const InputDecoration(
-                                labelText: 'البريد الإلكتروني',
-                                prefixIcon: Icon(Icons.alternate_email_rounded),
-                              ),
-                            ),
-                            const SizedBox(height: 14),
-                            FilledButton(
-                              onPressed: _busy ? null : _sendCode,
-                              style: FilledButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(vertical: 16),
-                              ),
-                              child: _busy
-                                  ? const SizedBox(
-                                      height: 18,
-                                      width: 18,
-                                      child: CircularProgressIndicator(strokeWidth: 2),
-                                    )
-                                  : const Text('أرسل الكود'),
-                            ),
-                          ] else ...[
-                            TextField(
-                              controller: _code,
-                              keyboardType: TextInputType.number,
-                              textAlign: TextAlign.center,
-                              maxLength: 10,
-                              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                              style: const TextStyle(fontSize: 24, letterSpacing: 8),
-                              decoration: const InputDecoration(
-                                labelText: 'كود الدخول',
-                                counterText: '',
-                                helperText: 'الكود بيوصلك في البريد، اكتب كل أرقامه',
-                              ),
-                            ),
-                            const SizedBox(height: 14),
-                            FilledButton(
-                              onPressed: _busy ? null : _verify,
-                              style: FilledButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(vertical: 16),
-                              ),
-                              child: _busy
-                                  ? const SizedBox(
-                                      height: 18,
-                                      width: 18,
-                                      child: CircularProgressIndicator(strokeWidth: 2),
-                                    )
-                                  : const Text('دخول'),
-                            ),
-                            const SizedBox(height: 8),
-                            TextButton(
-                              onPressed: _busy
-                                  ? null
-                                  : () {
-                                      setState(() {
-                                        _codeStage = false;
-                                        _code.clear();
-                                        _info = null;
-                                      });
-                                    },
-                              child: const Text('تغيير البريد أو طلب كود جديد'),
-                            ),
-                          ],
+                          if (_mode != _Mode.reset) _modeSwitch(),
+                          if (_mode != _Mode.reset) const SizedBox(height: 18),
+                          _heading(),
+                          const SizedBox(height: 16),
+                          ..._fields(),
                           if (_info != null) ...[
                             const SizedBox(height: 10),
                             Text(_info!,
@@ -198,6 +155,188 @@ class _AuthScreenState extends State<AuthScreen> {
         ),
       ),
     );
+  }
+
+  Widget _modeSwitch() {
+    Widget tab(_Mode mode, String label, IconData icon) {
+      final active = _mode == mode;
+      return Expanded(
+        child: GestureDetector(
+          onTap: _busy ? null : () => _switch(mode),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            padding: const EdgeInsets.symmetric(vertical: 11),
+            decoration: BoxDecoration(
+              color: active ? SadaColors.primary.withValues(alpha: 0.9) : Colors.transparent,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon,
+                    size: 17,
+                    color: active ? Colors.white : SadaColors.muted),
+                const SizedBox(width: 7),
+                Text(label,
+                    style: SadaText.style(
+                        size: 13,
+                        weight: 600,
+                        color: active ? Colors.white : SadaColors.muted)),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: SadaColors.surfaceSoft,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: SadaColors.border),
+      ),
+      child: Row(
+        children: [
+          tab(_Mode.code, 'كود على الإيميل', Icons.mark_email_unread_outlined),
+          tab(_Mode.password, 'كلمة السر', Icons.lock_outline_rounded),
+        ],
+      ),
+    );
+  }
+
+  Widget _heading() {
+    final (title, subtitle) = switch (_mode) {
+      _Mode.code => _codeStage
+          ? ('اكتب كود الدخول', 'الكود وصل على ${_email.text.trim()}')
+          : ('دخول صدى', 'بنبعت كود على بريدك، من غير كلمة سر.'),
+      _Mode.password => ('دخول بكلمة السر', 'اكتب بريدك وكلمة السر بتاعتك.'),
+      _Mode.reset => _codeStage
+          ? ('كلمة سر جديدة', 'اكتب الكود اللي وصلك وكلمة السر الجديدة.')
+          : ('نسيت كلمة السر', 'نبعت كود على بريدك، وتحدد كلمة سر جديدة.'),
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(title, style: SadaText.display(size: 22)),
+        const SizedBox(height: 6),
+        Text(subtitle,
+            style: SadaText.style(size: 13, color: SadaColors.muted, height: 1.65)),
+      ],
+    );
+  }
+
+  List<Widget> _fields() {
+    final emailField = TextField(
+      controller: _email,
+      keyboardType: TextInputType.emailAddress,
+      textDirection: TextDirection.ltr,
+      decoration: const InputDecoration(
+        labelText: 'البريد الإلكتروني',
+        prefixIcon: Icon(Icons.alternate_email_rounded),
+      ),
+    );
+    final codeField = TextField(
+      controller: _code,
+      keyboardType: TextInputType.number,
+      textAlign: TextAlign.center,
+      maxLength: 10,
+      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+      style: const TextStyle(fontSize: 24, letterSpacing: 8),
+      decoration: const InputDecoration(
+        labelText: 'الكود',
+        counterText: '',
+        helperText: 'الكود بيوصلك في البريد، اكتب كل أرقامه',
+      ),
+    );
+
+    Widget passwordField(TextEditingController controller, String label) {
+      return TextField(
+        controller: controller,
+        obscureText: _obscure,
+        textDirection: TextDirection.ltr,
+        decoration: InputDecoration(
+          labelText: label,
+          prefixIcon: const Icon(Icons.lock_outline_rounded),
+          suffixIcon: IconButton(
+            onPressed: () => setState(() => _obscure = !_obscure),
+            icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+          ),
+        ),
+      );
+    }
+
+    Widget primary(String label, VoidCallback? onTap) => FilledButton(
+          onPressed: _busy ? null : onTap,
+          style: FilledButton.styleFrom(
+            padding: const EdgeInsets.symmetric(vertical: 16),
+          ),
+          child: _busy
+              ? const SizedBox(
+                  height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2))
+              : Text(label),
+        );
+
+    if (_mode == _Mode.code) {
+      if (!_codeStage) {
+        return [emailField, const SizedBox(height: 14), primary('أرسل الكود', _sendCode)];
+      }
+      return [
+        codeField,
+        const SizedBox(height: 14),
+        primary('دخول', _verify),
+        const SizedBox(height: 8),
+        TextButton(
+          onPressed: _busy
+              ? null
+              : () => setState(() {
+                    _codeStage = false;
+                    _code.clear();
+                    _info = null;
+                  }),
+          child: const Text('تغيير البريد أو طلب كود جديد'),
+        ),
+      ];
+    }
+
+    if (_mode == _Mode.password) {
+      return [
+        emailField,
+        const SizedBox(height: 12),
+        passwordField(_password, 'كلمة السر'),
+        const SizedBox(height: 16),
+        primary('دخول', _signInWithPassword),
+        const SizedBox(height: 6),
+        TextButton(
+          onPressed: _busy ? null : () => _switch(_Mode.reset),
+          child: const Text('نسيت كلمة السر؟'),
+        ),
+        Text(
+          'لسه مالكش كلمة سر؟ ادخل بالكود، وبعدين حدّدها من «ملفي».',
+          textAlign: TextAlign.center,
+          style: SadaText.style(size: 11.5, color: SadaColors.muted, height: 1.6),
+        ),
+      ];
+    }
+
+    // Reset: email, then code + new password.
+    if (!_codeStage) {
+      return [emailField, const SizedBox(height: 14), primary('ابعت كود الاستعادة', _requestReset)];
+    }
+    return [
+      codeField,
+      const SizedBox(height: 12),
+      passwordField(_password, 'كلمة السر الجديدة'),
+      const SizedBox(height: 12),
+      passwordField(_passwordAgain, 'كلمة السر الجديدة مرة تانية'),
+      const SizedBox(height: 16),
+      primary('احفظ كلمة السر', _resetWithCode),
+      const SizedBox(height: 6),
+      TextButton(
+        onPressed: _busy ? null : () => _switch(_Mode.code),
+        child: const Text('رجوع للدخول'),
+      ),
+    ];
   }
 
   Widget _brand() {
