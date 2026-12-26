@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
@@ -803,16 +804,20 @@ class _HomeScreenState extends State<HomeScreen> {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          for (final level in _levels)
+          for (var i = 0; i < _levels.length; i++)
             AnimatedContainer(
               duration: const Duration(milliseconds: 130),
               curve: Curves.easeOut,
               width: 3.4,
-              height: 4 + level * 46,
+              // At rest the bars sit in a soft wave, so the row reads as a
+              // waveform waiting for a voice instead of a flat dotted line.
+              height: _isRecording
+                  ? 4 + _levels[i] * 46
+                  : 5 + 9 * (0.5 + 0.5 * math.sin(i * 0.55)),
               margin: const EdgeInsets.symmetric(horizontal: 1.7),
               decoration: BoxDecoration(
                 color: (_isRecording ? SadaColors.accent : const Color(0xFF8E8FD8))
-                    .withValues(alpha: _isRecording ? 0.5 + level * 0.5 : 0.4),
+                    .withValues(alpha: _isRecording ? 0.5 + _levels[i] * 0.5 : 0.55),
                 borderRadius: BorderRadius.circular(9),
               ),
             ),
