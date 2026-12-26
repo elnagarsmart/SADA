@@ -86,8 +86,8 @@ jobs:
           git fetch origin "${GITHUB_REF_NAME}"
           git reset --hard "origin/${GITHUB_REF_NAME}"
           mkdir -p web_app
-          # Keep web_app/downloads: the published APK and installer live there.
-          find web_app -mindepth 1 -maxdepth 1 ! -name downloads -exec rm -rf {} +
+          # Copy over the build and leave the hand-written pages and the
+          # downloads folder (versions, download, release.json) in place.
           cp -r /tmp/webdist/. web_app/
           git add -A web_app
           if git diff --cached --quiet; then
