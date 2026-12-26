@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'src/app.dart';
@@ -54,6 +55,15 @@ class _SadaAppState extends State<SadaApp> {
       title: 'SADA | صدى',
       debugShowCheckedModeBanner: false,
       theme: SadaTheme.dark(),
+      // The app speaks Arabic: system strings too (back button, copy/paste
+      // menu, date pickers), not just what we wrote ourselves.
+      locale: const Locale('ar'),
+      supportedLocales: const [Locale('ar'), Locale('en')],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       builder: (context, child) => Directionality(
         textDirection: TextDirection.rtl,
         child: child ?? const SizedBox.shrink(),
