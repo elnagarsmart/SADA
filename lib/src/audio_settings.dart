@@ -19,20 +19,26 @@ class AudioSettings {
   /// Opus is the best size/quality here and works on the web and desktop;
   /// Android and iOS record AAC-LC, which every one of them plays natively.
   static AudioEncoder get encoder {
-    if (kIsWeb || defaultTargetPlatform == TargetPlatform.linux || defaultTargetPlatform == TargetPlatform.windows || defaultTargetPlatform == TargetPlatform.macOS) {
+    if (!kIsWeb && (defaultTargetPlatform == TargetPlatform.windows ||
+        defaultTargetPlatform == TargetPlatform.macOS || defaultTargetPlatform == TargetPlatform.linux)) {
+      return AudioEncoder.wav;
+    }
+    if (kIsWeb) {
       return AudioEncoder.opus;
     }
     return AudioEncoder.aacLc;
   }
 
-  static String get fileExtension => encoder == AudioEncoder.opus ? 'opus' : 'm4a';
+  static String get fileExtension => encoder == AudioEncoder.wav
+      ? 'wav' : encoder == AudioEncoder.opus ? 'opus' : 'm4a';
 
-  static String get mimeType => encoder == AudioEncoder.opus ? 'audio/ogg' : 'audio/mp4';
+  static String get mimeType => encoder == AudioEncoder.wav
+      ? 'audio/wav' : encoder == AudioEncoder.opus ? 'audio/ogg' : 'audio/mp4';
 
   static RecordConfig get recordConfig => RecordConfig(
         encoder: encoder,
         bitRate: recordingBitRate,
         numChannels: recordingChannels,
-        sampleRate: recordingSampleRate,
+        sampleRate: encoder == AudioEncoder.wav ? 16000 : recordingSampleRate,
       );
 }

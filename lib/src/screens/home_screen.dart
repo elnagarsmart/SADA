@@ -21,6 +21,7 @@ import '../errors.dart';
 import '../open_link.dart';
 import '../services/notifications.dart';
 import '../services/offline_cache.dart';
+import '../services/pending_uploads.dart';
 import '../services/update_service.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -53,6 +54,9 @@ class _HomeScreenState extends State<HomeScreen> {
   _SortMode _sort = _SortMode.newest;
   bool _offline = false;
   int _friendRequests = 0;
+  final PendingUploads _uploads = PendingUploads();
+  int _pendingCount = 0;
+  bool _flushing = false;
 
   /// What the list shows: his recordings filtered by the search box, in the
   /// order he picked.
@@ -111,11 +115,39 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
-  Future<void> _refresh() async {
+  Future<void> _flushPending(SadaServices services) async {
+    final uid = services.uid;
+    if (uid == null || _flushing) return;
+    _flushing = true;
+    try {
+      final items = await _uploads.list(uid);
+      for (final item in items) {
+        try {
+          final id = item['id'] as String;
+          final bytes = await _uploads.bytes(uid, id);
+          await services.recordings.upload(
+            recordingId: id, bytes: bytes, title: item['title'] as String,
+            originalFilename: item['filename'] as String, mimeType: item['mimeType'] as String,
+            durationSeconds: item['duration'] as int?,
+          );
+          await _uploads.complete(uid, id);
+        } catch (_) {
+          // Keep the original and retry entry until a later synchronization.
+        }
+      }
+      final remaining = await _uploads.list(uid);
+      if (mounted) setState(() => _pendingCount = remaining.length);
+    } finally {
+      _flushing = false;
+    }
+  }
+
+  Future<void> _refresh({bool retryPending = true}) async {
     if (!mounted) return;
     setState(() => _loading = true);
     final services = SadaScope.of(context);
     try {
+      if (retryPending) await _flushPending(services);
       final mine = await services.recordings.listMine();
       final incoming = await services.recordings.listSharedWithMe();
       unawaited(_loadFriendRequests());
@@ -250,7 +282,7 @@ class _HomeScreenState extends State<HomeScreen> {
       var path = '';
       if (!kIsWeb) {
         final dir = await getApplicationDocumentsDirectory();
-        path = '${dir.path}/sada_${DateTime.now().millisecondsSinceEpoch}.m4a';
+        path = '${dir.path}/sada_${DateTime.now().millisecondsSinceEpoch}.${AudioSettings.fileExtension}';
       }
       await _recorder.start(AudioSettings.recordConfig, path: path);
       _timer?.cancel();
@@ -293,15 +325,14 @@ class _HomeScreenState extends State<HomeScreen> {
       final mime = AudioSettings.mimeType;
       final extension = AudioSettings.fileExtension;
       final services = SadaScope.of(context);
-      await services.recordings.upload(
-        bytes: bytes,
-        title: 'تسجيل ${_stamp()}',
-        originalFilename: 'sada_${DateTime.now().millisecondsSinceEpoch}.$extension',
-        mimeType: mime,
-        durationSeconds: duration.round(),
-      );
-      _showMessage('تم حفظ التسجيل في حسابك.');
-      await _refresh();
+      final uid = services.uid;
+      if (uid == null) throw StateError('يلزم تسجيل الدخول.');
+      await _uploads.enqueue(uid, bytes, title: 'تسجيل ${_stamp()}',
+        filename: 'sada_${DateTime.now().millisecondsSinceEpoch}.$extension',
+        mimeType: mime, duration: duration.round());
+      await _flushPending(services);
+      _showMessage(_pendingCount == 0 ? 'تم حفظ التسجيل في حسابك.' : 'حُفظ الأصل على الجهاز وبقي بانتظار المزامنة.');
+      await _refresh(retryPending: false);
     } catch (error) {
       _showMessage(_readable(error, 'تعذر رفع التسجيل'));
     } finally {
@@ -329,14 +360,13 @@ class _HomeScreenState extends State<HomeScreen> {
       final name = picked.name.replaceFirst(RegExp(r'\.[^.]+$'), '');
       setState(() => _busy = true);
       final services = SadaScope.of(context);
-      await services.recordings.upload(
-        bytes: bytes,
-        title: name.isEmpty ? 'ملف صوتي' : name,
-        originalFilename: picked.name,
-        mimeType: picked.extension == null ? 'audio/mpeg' : 'audio/${picked.extension}',
-      );
-      _showMessage('تم استيراد الملف إلى حسابك.');
-      await _refresh();
+      final uid = services.uid;
+      if (uid == null) throw StateError('يلزم تسجيل الدخول.');
+      await _uploads.enqueue(uid, bytes, title: name.isEmpty ? 'ملف صوتي' : name,
+        filename: picked.name, mimeType: picked.extension == null ? 'audio/mpeg' : 'audio/${picked.extension}');
+      await _flushPending(services);
+      _showMessage(_pendingCount == 0 ? 'تم استيراد الملف إلى حسابك.' : 'حُفظ الأصل على الجهاز وبقي بانتظار المزامنة.');
+      await _refresh(retryPending: false);
     } catch (error) {
       _showMessage(_readable(error, 'تعذر استيراد الملف'));
     } finally {
@@ -817,6 +847,12 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
         ),
+        if (_pendingCount > 0)
+          ListTile(
+            leading: const Icon(Icons.cloud_upload_outlined),
+            title: Text('بانتظار المزامنة: $_pendingCount'),
+            trailing: TextButton(onPressed: _loading ? null : _refresh, child: const Text('إعادة المحاولة')),
+          ),
         if (_offline)
           Padding(
             padding: const EdgeInsets.fromLTRB(18, 0, 18, 10),

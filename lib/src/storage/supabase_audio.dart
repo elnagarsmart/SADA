@@ -35,18 +35,20 @@ class SupabaseAudioFiles implements AudioFiles {
   }
 
   @override
-  Future<String> listenUrl(String recordingId, {String? path}) => _url(path);
+  Future<String> listenUrl(String recordingId, {String? path}) => _url(recordingId, 'listen');
 
   @override
-  Future<String> downloadUrl(String recordingId, {String? path}) => _url(path);
+  Future<String> downloadUrl(String recordingId, {String? path}) => _url(recordingId, 'download');
 
-  Future<String> _url(String? path) async {
-    if (path == null || path.isEmpty) throw StorageFailure('no_file', status: 404);
+  Future<String> _url(String recordingId, String action) async {
     try {
-      return await _client.storage.from(_bucket).createSignedUrl(path, 3600);
-    } on StorageException catch (error) {
-      throw StorageFailure(error.error ?? 'storage_error',
-          status: int.tryParse(error.statusCode ?? ''));
+      final response = await _client.functions.invoke('sada-audio-access',
+        body: {'recordingId': recordingId, 'action': action});
+      final data = response.data;
+      if (data is! Map || data['signedUrl'] is! String) throw StorageFailure('url_missing');
+      return data['signedUrl'] as String;
+    } on FunctionException catch (error) {
+      throw StorageFailure('permission_denied', status: error.status);
     }
   }
 

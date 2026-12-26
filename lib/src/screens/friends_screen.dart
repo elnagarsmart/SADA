@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 
 import '../app.dart';
+import '../../friend_invite.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../widgets/page_body.dart';
@@ -51,7 +56,9 @@ class _FriendsScreenState extends State<FriendsScreen> {
   }
 
   Future<void> _search() async {
-    final text = _query.text.trim();
+    final raw = _query.text.trim();
+    final text = raw.startsWith('sada://') || raw.startsWith('@')
+        ? friendQuery(raw) ?? '' : raw;
     if (text.length < 2) return;
     setState(() {
       _searching = true;
@@ -67,6 +74,40 @@ class _FriendsScreenState extends State<FriendsScreen> {
     } finally {
       if (mounted) setState(() => _searching = false);
     }
+  }
+
+  Future<void> _invite() async {
+    final profile = await SadaScope.of(context).profiles.mine();
+    if (!mounted || profile?.username == null) return;
+    final invite = friendInvite(profile!.username!);
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('دعوتك للأصدقاء'),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          QrImageView(data: invite, size: 210, backgroundColor: Colors.white),
+          SelectableText(invite, textDirection: TextDirection.ltr),
+        ]),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('إغلاق')),
+          FilledButton(onPressed: () async {
+            await Clipboard.setData(ClipboardData(text: invite));
+            if (context.mounted) Navigator.pop(context);
+          }, child: const Text('نسخ الرابط')),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _scan() async {
+    final value = await Navigator.of(context).push<String>(
+      MaterialPageRoute(builder: (_) => const _InviteScanner()),
+    );
+    if (!mounted || value == null) return;
+    final query = friendQuery(value);
+    if (query == null) return;
+    _query.text = query;
+    await _search();
   }
 
   Future<void> _add(Profile profile) async {
@@ -124,6 +165,13 @@ class _FriendsScreenState extends State<FriendsScreen> {
             child: ListView(
               padding: const EdgeInsets.all(18),
               children: [
+                Wrap(spacing: 8, children: [
+                  OutlinedButton.icon(onPressed: _invite, icon: const Icon(Icons.qr_code), label: const Text('دعوتي')),
+                  if (!kIsWeb && (defaultTargetPlatform == TargetPlatform.android ||
+                      defaultTargetPlatform == TargetPlatform.iOS || defaultTargetPlatform == TargetPlatform.macOS))
+                    OutlinedButton.icon(onPressed: _scan, icon: const Icon(Icons.qr_code_scanner), label: const Text('مسح رمز')),
+                ]),
+                const SizedBox(height: 8),
                 Row(
                   children: [
                     Expanded(
@@ -132,7 +180,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
                         textInputAction: TextInputAction.search,
                         onSubmitted: (_) => _search(),
                         decoration: const InputDecoration(
-                          labelText: 'ابحث باسم المستخدم أو الاسم',
+                          labelText: 'الاسم أو رابط الدعوة',
                           prefixIcon: Icon(Icons.search_rounded),
                         ),
                       ),
@@ -270,4 +318,29 @@ class _FriendsScreenState extends State<FriendsScreen> {
       ),
     );
   }
+}
+
+class _InviteScanner extends StatefulWidget {
+  const _InviteScanner();
+  @override
+  State<_InviteScanner> createState() => _InviteScannerState();
+}
+
+class _InviteScannerState extends State<_InviteScanner> {
+  bool found = false;
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('مسح دعوة صديق')),
+    body: MobileScanner(onDetect: (capture) {
+      if (found) return;
+      for (final barcode in capture.barcodes) {
+        final value = barcode.rawValue;
+        if (value != null && value.startsWith('sada://friend/')) {
+          found = true;
+          Navigator.pop(context, value);
+          break;
+        }
+      }
+    }),
+  );
 }

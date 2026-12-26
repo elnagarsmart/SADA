@@ -1,0 +1,112 @@
+name: SADA verification and native builds
+
+on:
+  push:
+    branches: [main, "codex/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter test
+      - run: python3 -m unittest discover -s tool -p "test_*.py"
+      - uses: denoland/setup-deno@v2
+      - run: deno check supabase/functions/sada-audio-access/index.ts
+
+  android:
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter create --platforms=android,ios,windows,macos --org com.elnagarsmart --project-name sada .
+      - run: python3 tool/configure_native.py
+      - run: flutter pub get
+      - run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SADA-Android-test
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
+
+  windows:
+    needs: verify
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter create --platforms=android,ios,windows,macos --org com.elnagarsmart --project-name sada .
+      - run: python tool/configure_native.py
+      - run: flutter pub get
+      - run: flutter build windows --release
+      - name: Package Windows installer
+        shell: pwsh
+        run: |
+          $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          if (!(Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          & $iscc 'SADA.iss'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SADA-Windows-test
+          path: dist/SADA-Windows-Setup.exe
+          if-no-files-found: error
+          retention-days: 14
+
+  macos:
+    needs: verify
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter create --platforms=android,ios,windows,macos --org com.elnagarsmart --project-name sada .
+      - run: python3 tool/configure_native.py
+      - run: flutter pub get
+      - run: flutter build macos --release
+      - name: Package macOS disk image
+        run: |
+          mkdir -p dist
+          hdiutil create -volname SADA -srcfolder build/macos/Build/Products/Release/sada.app -ov -format UDZO dist/SADA-macOS.dmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SADA-macOS-test
+          path: dist/SADA-macOS.dmg
+          if-no-files-found: error
+          retention-days: 14
+
+  ios:
+    needs: verify
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter create --platforms=android,ios,windows,macos --org com.elnagarsmart --project-name sada .
+      - run: python3 tool/configure_native.py
+      - run: flutter pub get
+      - run: flutter build ios --release --no-codesign
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SADA-iOS-unsigned-test
+          path: build/ios/iphoneos/Runner.app
+          if-no-files-found: error
+          retention-days: 14
+

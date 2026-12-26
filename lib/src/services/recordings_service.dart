@@ -112,9 +112,10 @@ class RecordingsService {
     required String originalFilename,
     required String mimeType,
     int? durationSeconds,
+    String? recordingId,
   }) async {
     final uid = _uid;
-    final id = _uuid.v4();
+    final id = recordingId ?? _uuid.v4();
     final safeName = originalFilename.replaceAll(RegExp(r'[^\w.\-]'), '_');
     var storagePath = '$uid/$id/$safeName';
 
@@ -132,8 +133,11 @@ class RecordingsService {
       'duration_seconds': durationSeconds,
     };
 
-    final inserted = await _client.from('recordings').insert(row).select().single();
+    final existing = await _client.from('recordings').select()
+        .eq('id', id).eq('owner_id', uid).maybeSingle();
+    final inserted = existing ?? await _client.from('recordings').insert(row).select().single();
     final saved = Map<String, dynamic>.from(inserted);
+    storagePath = saved['storage_path'] as String;
 
     try {
       final stored = await _audio.upload(
@@ -148,12 +152,8 @@ class RecordingsService {
         await _client.from('recordings').update({'storage_path': stored}).eq('id', id);
         saved['storage_path'] = stored;
       }
-    } catch (error) {
-      try {
-        await _client.from('recordings').delete().eq('id', id);
-      } catch (_) {
-        // Nothing else to clean up: the row is unreachable without a file.
-      }
+    } catch (_) {
+      // Keep the row and original so an interrupted upload can be retried.
       rethrow;
     }
     return Recording.fromMap(saved);

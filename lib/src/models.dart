@@ -197,6 +197,7 @@ class ShareEntry {
     required this.canViewTranscript,
     required this.canReshare,
     this.recipient,
+    this.parentShareId,
     this.createdAt,
   });
 
@@ -210,6 +211,7 @@ class ShareEntry {
   final bool canViewTranscript;
   final bool canReshare;
   final Profile? recipient;
+  final String? parentShareId;
   final DateTime? createdAt;
 
   String get permissionsText {
@@ -234,6 +236,7 @@ class ShareEntry {
       canViewTranscript: (map['can_view_transcript'] as bool?) ?? false,
       canReshare: (map['can_reshare'] as bool?) ?? false,
       recipient: recipient,
+      parentShareId: map['parent_share_id'] as String?,
       createdAt: DateTime.tryParse((map['created_at'] as String?) ?? ''),
     );
   }

@@ -357,18 +357,25 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (context) => _ShareSheet(friends: friends),
+      builder: (context) => _ShareSheet(friends: friends, recording: widget.recording),
     );
     if (result == null) return;
     setState(() => _busy = true);
     try {
-      await services.shares.share(
-        recording: widget.recording,
-        recipientId: result.friendId,
-        canDownload: result.canDownload,
-        canViewTranscript: result.canViewTranscript,
-        canReshare: result.canReshare,
-      );
+      final recording = widget.recording;
+      if (recording.isMine) {
+        await services.shares.share(
+          recording: recording, recipientId: result.friendId, canListen: result.canListen,
+          canDownload: result.canDownload, canViewTranscript: result.canViewTranscript,
+          canReshare: result.canReshare,
+        );
+      } else {
+        await services.shares.reshare(
+          recording: recording, parentShareId: recording.shareId!, recipientId: result.friendId,
+          canListen: result.canListen, canDownload: result.canDownload,
+          canViewTranscript: result.canViewTranscript, canReshare: result.canReshare,
+        );
+      }
       await _load();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تمت المشاركة.')));
@@ -395,6 +402,41 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
     } catch (error) {
       if (!mounted) return;
       setState(() => _error = sadaErrorText(error, 'تعذر تحميل المشاركات.'));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _editPermissions(ShareEntry share) async {
+    var listen = share.canListen;
+    var download = share.canDownload;
+    var transcript = share.canViewTranscript;
+    var reshare = share.canReshare;
+    final save = await showDialog<bool>(
+      context: context,
+      builder: (context) => StatefulBuilder(builder: (context, refresh) => AlertDialog(
+        title: const Text('صلاحيات المشاركة'),
+        content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+          SwitchListTile(title: const Text('الاستماع'), value: listen, onChanged: (v) => refresh(() => listen = v)),
+          SwitchListTile(title: const Text('التنزيل'), value: download, onChanged: (v) => refresh(() => download = v)),
+          SwitchListTile(title: const Text('عرض النص'), value: transcript, onChanged: (v) => refresh(() => transcript = v)),
+          SwitchListTile(title: const Text('إعادة المشاركة'), value: reshare, onChanged: (v) => refresh(() => reshare = v)),
+        ])),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('إلغاء')),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('حفظ')),
+        ],
+      )),
+    );
+    if (save != true || !mounted) return;
+    setState(() => _busy = true);
+    try {
+      await SadaScope.of(context).shares.updatePermissions(share.id,
+        canListen: listen, canDownload: download,
+        canViewTranscript: transcript, canReshare: reshare);
+      await _load();
+    } catch (error) {
+      _showMessage(sadaErrorText(error, 'تعذر حفظ الصلاحيات.'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -508,23 +550,38 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
     ));
   }
 
-  /// Machine transcription of the whole recording. It never overwrites text
-  /// the person typed themselves; the server only replaces its own segments.
+  /// Transcribe on this device without sending audio to a transcription provider.
   Future<void> _transcribe() async {
+    if (kIsWeb) {
+      _showMessage('التفريغ المحلي متاح في تطبيقات الأجهزة.');
+      return;
+    }
+    final consent = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('التفريغ على الجهاز'),
+        content: const Text('قد يُنزّل التطبيق نموذج التعرف عند أول استخدام. يبقى الصوت على الجهاز أثناء التفريغ، ويُحفظ النص في حسابك.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('إلغاء')),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('ابدأ')),
+        ],
+      ),
+    );
+    if (consent != true || !mounted) return;
     setState(() => _busy = true);
     try {
-      final count = await SadaScope.of(context).transcripts.transcribe(widget.recording.id);
+      final services = SadaScope.of(context);
+      final url = await services.recordings.downloadUrl(widget.recording);
+      final response = await http.get(Uri.parse(url));
+      if (response.statusCode != 200) throw StateError('تعذر جلب الصوت من حسابك.');
+      final count = await services.transcripts.transcribe(
+        widget.recording.id, response.bodyBytes, widget.recording.originalFilename ?? 'audio.wav',
+      );
       await _load();
       if (!mounted) return;
       _showMessage(count == 0
           ? 'مفيش كلام اتفرّغ من التسجيل ده.'
           : 'اتفرّغ التسجيل: $count مقطع.');
-    } on TranscribeNotConfigured {
-      if (!mounted) return;
-      _showMessage('التفريغ الآلي لسه مش متظبط على السيرفر.');
-    } on TranscribeTooLarge {
-      if (!mounted) return;
-      _showMessage('التسجيل طويل على التفريغ في مرة واحدة.');
     } catch (error) {
       if (!mounted) return;
       _showMessage(sadaErrorText(error, 'تعذر تفريغ التسجيل.'));
@@ -558,6 +615,11 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
               tooltip: 'تنزيل',
               onPressed: _busy ? null : _download,
               icon: const Icon(Icons.download_rounded),
+            ),
+          if (!recording.isMine && recording.canReshare)
+            IconButton(
+              tooltip: 'إعادة المشاركة', onPressed: _busy ? null : _shareSheet,
+              icon: const Icon(Icons.ios_share_rounded),
             ),
           if (recording.isMine) ...[
             IconButton(
@@ -626,7 +688,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
                       )
                     else
                       IconButton.filled(
-                        onPressed: _togglePlay,
+                        onPressed: recording.isMine || recording.canListen ? _togglePlay : null,
                         iconSize: 34,
                         padding: const EdgeInsets.all(18),
                         icon: Icon(_playing ? Icons.pause_rounded : Icons.play_arrow_rounded),
@@ -750,10 +812,16 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
                                 : share.permissionsText,
                             style: const TextStyle(fontSize: 11),
                           ),
-                          trailing: IconButton(
-                            tooltip: 'إلغاء المشاركة',
-                            onPressed: _busy ? null : () => _revoke(share),
-                            icon: const Icon(Icons.link_off_rounded),
+                          trailing: PopupMenuButton<String>(
+                            onSelected: (value) {
+                              if (value == 'edit') _editPermissions(share);
+                              if (value == 'revoke') _revoke(share);
+                            },
+                            itemBuilder: (_) => [
+                              if (share.parentShareId == null)
+                                const PopupMenuItem(value: 'edit', child: Text('تعديل الصلاحيات')),
+                              const PopupMenuItem(value: 'revoke', child: Text('إلغاء المشاركة')),
+                            ],
                           ),
                         ),
                       )),
@@ -764,7 +832,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
                   Expanded(
                     child: Text('النص والتفريغ', style: SadaText.display(size: 18)),
                   ),
-                  if (recording.isMine)
+                  if (recording.isMine && !kIsWeb)
                     TextButton.icon(
                       onPressed: _busy ? null : _transcribe,
                       icon: const Icon(Icons.graphic_eq_rounded, size: 18),
@@ -841,21 +909,24 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
 class _ShareChoice {
   const _ShareChoice({
     required this.friendId,
+    required this.canListen,
     required this.canDownload,
     required this.canViewTranscript,
     required this.canReshare,
   });
 
   final String friendId;
+  final bool canListen;
   final bool canDownload;
   final bool canViewTranscript;
   final bool canReshare;
 }
 
 class _ShareSheet extends StatefulWidget {
-  const _ShareSheet({required this.friends});
+  const _ShareSheet({required this.friends, required this.recording});
 
   final List<FriendEntry> friends;
+  final Recording recording;
 
   @override
   State<_ShareSheet> createState() => _ShareSheetState();
@@ -866,6 +937,7 @@ class _ShareSheetState extends State<_ShareSheet> {
   bool _download = false;
   bool _transcript = false;
   bool _reshare = false;
+  late bool _listen = widget.recording.isMine || widget.recording.canListen;
 
   @override
   Widget build(BuildContext context) {
@@ -907,18 +979,27 @@ class _ShareSheetState extends State<_ShareSheet> {
             ),
           ),
           SwitchListTile(
+            value: _listen,
+            onChanged: widget.recording.isMine || widget.recording.canListen
+                ? (value) => setState(() => _listen = value) : null,
+            title: const Text('السماح بالاستماع'),
+          ),
+          SwitchListTile(
             value: _download,
-            onChanged: (value) => setState(() => _download = value),
+            onChanged: widget.recording.isMine || widget.recording.canDownload
+                ? (value) => setState(() => _download = value) : null,
             title: const Text('السماح بالتنزيل'),
           ),
           SwitchListTile(
             value: _transcript,
-            onChanged: (value) => setState(() => _transcript = value),
+            onChanged: widget.recording.isMine || widget.recording.canViewTranscript
+                ? (value) => setState(() => _transcript = value) : null,
             title: const Text('السماح برؤية النص'),
           ),
           SwitchListTile(
             value: _reshare,
-            onChanged: (value) => setState(() => _reshare = value),
+            onChanged: widget.recording.isMine || widget.recording.canReshare
+                ? (value) => setState(() => _reshare = value) : null,
             title: const Text('السماح بإعادة المشاركة'),
           ),
           const SizedBox(height: 8),
@@ -929,6 +1010,7 @@ class _ShareSheetState extends State<_ShareSheet> {
                       context,
                       _ShareChoice(
                         friendId: _selected!,
+                        canListen: _listen,
                         canDownload: _download,
                         canViewTranscript: _transcript,
                         canReshare: _reshare,

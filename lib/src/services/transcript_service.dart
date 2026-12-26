@@ -1,6 +1,8 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'dart:typed_data';
 
 import '../models.dart';
+import 'local_transcription.dart';
 
 class TranscriptService {
   TranscriptService(this._client);
@@ -43,39 +45,12 @@ class TranscriptService {
   }
 }
 
-/// The machine transcription is not switched on yet: the server has no key.
-class TranscribeNotConfigured implements Exception {
-  const TranscribeNotConfigured();
-}
-
-/// The recording is too long for the provider in one go.
-class TranscribeTooLarge implements Exception {
-  const TranscribeTooLarge();
-}
-
 extension TranscriptTranscribe on TranscriptService {
-  /// Asks the server to transcribe this recording and returns how many
-  /// segments it wrote. Only the owner of a recording can do this.
-  Future<int> transcribe(String recordingId) async {
-    try {
-      final response = await client.functions.invoke(
-        'transcribe',
-        body: {'recording_id': recordingId},
-      );
-      final data = response.data;
-      final map = data is Map ? data : const {};
-      return (map['segments'] as num?)?.toInt() ?? 0;
-    } on FunctionException catch (error) {
-      final details = error.details;
-      final code = details is Map ? details['error'] as String? : null;
-      // A missing function answers 404; that is the same news as a missing key:
-      // the feature is not switched on yet, and saying "no connection" would
-      // blame the person's network for our own gap.
-      if (code == 'not_configured' || error.status == 404) {
-        throw const TranscribeNotConfigured();
-      }
-      if (code == 'too_large') throw const TranscribeTooLarge();
-      rethrow;
-    }
+  /// Audio is processed on the device. Only the resulting text is synchronized.
+  Future<int> transcribe(String recordingId, Uint8List bytes, String filename) async {
+    final text = await transcribeLocally(bytes, filename);
+    if (text.isEmpty) return 0;
+    await addSegment(recordingId: recordingId, text: text, startMs: 0, source: 'auto');
+    return 1;
   }
 }

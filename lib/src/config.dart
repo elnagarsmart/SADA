@@ -3,8 +3,11 @@
 class AppConfig {
   const AppConfig._();
 
-  static const String supabaseUrl = String.fromEnvironment('SUPABASE_URL');
-  static const String supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
+  static const String supabaseUrl = String.fromEnvironment('SUPABASE_URL',
+      defaultValue: 'https://egdzitjhjtbloovqhxta.supabase.co');
+  // A publishable client key, never a service-role key.
+  static const String supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY',
+      defaultValue: 'sb_publishable__Q7UbyM9lTWJAy6bI3b46Q_N004JP-C');
   static const String audioBucket = 'sada-audio';
 
   /// `AUDIO_STORAGE=supabase` falls back to the old bucket; anything else uses
