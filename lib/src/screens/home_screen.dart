@@ -16,6 +16,7 @@ import '../theme.dart';
 import '../widgets/background.dart';
 import '../widgets/glass.dart';
 import '../widgets/ios_hint.dart';
+import '../widgets/motion.dart';
 import '../widgets/page_body.dart';
 import 'friends_screen.dart';
 import 'profile_screen.dart';
@@ -36,8 +37,14 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
   final AudioRecorder _recorder = AudioRecorder();
+
+  /// A slow ring behind the mic button while it is recording.
+  late final AnimationController _pulse = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1600),
+  );
   late Profile _profile = widget.profile;
   final List<Recording> _mine = [];
   final List<Recording> _incoming = [];
@@ -109,6 +116,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void dispose() {
+    _pulse.dispose();
     _notifications?.cancel();
     _noticeTimer?.cancel();
     _services?.notifications.stop();
@@ -271,6 +279,7 @@ class _HomeScreenState extends State<HomeScreen> {
       _timer = Timer.periodic(const Duration(seconds: 1), (_) {
         if (mounted) setState(() => _elapsed += const Duration(seconds: 1));
       });
+      _pulse.repeat();
       _listenToLevels();
     } catch (error) {
       _showMessage(sadaErrorText(error, 'تعذر بدء التسجيل.'));
@@ -300,6 +309,8 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _stopRecording() async {
     _ampSub?.cancel();
     _ampSub = null;
+    _pulse.stop();
+    _pulse.value = 0;
     _timer?.cancel();
     setState(() {
       _isRecording = false;
@@ -482,7 +493,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= 900;
     final record = _recordPanel();
-    final sections = <Widget>[
+    final rawSections = <Widget>[
       const IosInstallHint(),
       if (_error != null)
         Padding(
@@ -491,6 +502,10 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       if (_incoming.isNotEmpty) _incomingSection(),
       _mineSection(),
+    ];
+    final sections = <Widget>[
+      for (var i = 0; i < rawSections.length; i++)
+        Reveal(index: i, child: rawSections[i]),
     ];
     return Scaffold(
       body: SadaBackground(
@@ -675,6 +690,8 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Text(_greeting(),
+                    style: SadaText.style(size: 11.5, color: SadaColors.muted)),
                 Text(_profile.label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -689,6 +706,15 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
     );
+  }
+
+  /// The one line above his name, tied to the hour he actually opened the app.
+  String _greeting() {
+    final hour = DateTime.now().hour;
+    if (hour < 5) return 'سهران معاك';
+    if (hour < 12) return 'صباح الخير';
+    if (hour < 17) return 'نهارك سعيد';
+    return 'مساء الخير';
   }
 
   Widget _avatar() {
@@ -744,7 +770,27 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(width: 26),
                 GestureDetector(
                   onTap: _busy ? null : _toggleRecording,
-                  child: AnimatedContainer(
+                  child: AnimatedBuilder(
+                    animation: _pulse,
+                    builder: (context, child) {
+                      final t = _pulse.value;
+                      return Container(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          boxShadow: _isRecording
+                              ? [
+                                  BoxShadow(
+                                    color: SadaColors.danger.withValues(alpha: 0.30 * (1 - t)),
+                                    blurRadius: 18 + 26 * t,
+                                    spreadRadius: 4 + 14 * t,
+                                  ),
+                                ]
+                              : null,
+                        ),
+                        child: child,
+                      );
+                    },
+                    child: AnimatedContainer(
                     duration: const Duration(milliseconds: 220),
                     width: 82,
                     height: 82,
@@ -768,6 +814,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     child: Icon(_isRecording ? Icons.stop_rounded : Icons.mic_rounded,
                         color: Colors.white, size: 36),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 26),
@@ -1037,7 +1084,8 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _tile(Recording recording, {required bool incoming}) {
-    return Container(
+    return HoverLift(
+      child: Container(
       margin: const EdgeInsets.fromLTRB(18, 4, 18, 6),
       decoration: BoxDecoration(
         color: SadaColors.surfaceSoft,
@@ -1067,6 +1115,7 @@ class _HomeScreenState extends State<HomeScreen> {
           style: SadaText.style(size: 11.5, color: SadaColors.muted),
         ),
         trailing: const Icon(Icons.chevron_left_rounded),
+      ),
       ),
     );
   }
