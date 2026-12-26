@@ -2043,6 +2043,8 @@ limitations under the License.
 cross_file
 flutter_plugin_android_lifecycle
 listen
+local_auth_android
+local_auth_platform_interface
 path_provider
 path_provider_android
 path_provider_foundation
@@ -5688,6 +5690,9 @@ ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 --------------------------------------------------------------------------------
 flutter_lints
+local_auth
+local_auth_darwin
+local_auth_windows
 plugin_platform_interface
 shared_preferences_linux
 shared_preferences_web
