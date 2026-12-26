@@ -546,42 +546,50 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
     }
   }
 
+  /// What he can do with this recording, in words. The bar used to hold five
+  /// bare icons; on a phone that is five guesses.
+  Widget _actionRow(Recording recording) {
+    Widget button(String label, IconData icon, VoidCallback onTap,
+        {bool danger = false}) {
+      final color = danger ? SadaColors.danger : SadaColors.text;
+      return OutlinedButton.icon(
+        onPressed: _busy ? null : onTap,
+        icon: Icon(icon, size: 18, color: color),
+        label: Text(label, style: SadaText.style(size: 13, weight: 600, color: color)),
+        style: OutlinedButton.styleFrom(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          side: BorderSide(
+              color: danger
+                  ? SadaColors.danger.withValues(alpha: 0.5)
+                  : SadaColors.border),
+        ),
+      );
+    }
+
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        if (recording.isMine) ...[
+          button('مشاركة', Icons.ios_share_rounded, _shareSheet),
+          button('تغيير الاسم', Icons.edit_outlined, _rename),
+          button('صورة الغلاف', Icons.image_outlined, _pickCover),
+        ],
+        if (recording.isMine || recording.canDownload)
+          button('تنزيل', Icons.download_rounded, _download),
+        if (recording.isMine)
+          button('حذف', Icons.delete_outline_rounded, _delete, danger: true),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final recording = widget.recording;
     return Scaffold(
       appBar: AppBar(
-        title: Text(_title, maxLines: 1, overflow: TextOverflow.ellipsis),
-        actions: [
-          if (recording.isMine || recording.canDownload)
-            IconButton(
-              tooltip: 'تنزيل',
-              onPressed: _busy ? null : _download,
-              icon: const Icon(Icons.download_rounded),
-            ),
-          if (recording.isMine) ...[
-            IconButton(
-              tooltip: 'صورة الغلاف',
-              onPressed: _busy ? null : _pickCover,
-              icon: const Icon(Icons.image_outlined),
-            ),
-            IconButton(
-              tooltip: 'تغيير الاسم',
-              onPressed: _busy ? null : _rename,
-              icon: const Icon(Icons.edit_outlined),
-            ),
-            IconButton(
-              tooltip: 'مشاركة',
-              onPressed: _busy ? null : _shareSheet,
-              icon: const Icon(Icons.ios_share_rounded),
-            ),
-            IconButton(
-              tooltip: 'حذف',
-              onPressed: _busy ? null : _delete,
-              icon: const Icon(Icons.delete_outline_rounded),
-            ),
-          ],
-        ],
+        title: Text(_title, maxLines: 2, overflow: TextOverflow.ellipsis),
+        actions: const [],
       ),
       body: Container(
         decoration: SadaTheme.gradient,
@@ -720,6 +728,8 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
                 Text(_error!,
                     style: SadaText.style(size: 12.5, color: SadaColors.danger)),
               ],
+              const SizedBox(height: 14),
+              _actionRow(recording),
               if (recording.isMine) ...[
                 const SizedBox(height: 18),
                 Row(

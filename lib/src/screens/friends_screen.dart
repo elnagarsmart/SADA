@@ -188,15 +188,14 @@ class _FriendsScreenState extends State<FriendsScreen> {
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            IconButton(
-                              tooltip: 'قبول',
+                            FilledButton(
                               onPressed: () => _respond(entry, true),
-                              icon: const Icon(Icons.check_circle_outline_rounded),
+                              child: const Text('قبول'),
                             ),
-                            IconButton(
-                              tooltip: 'رفض',
+                            const SizedBox(width: 6),
+                            TextButton(
                               onPressed: () => _respond(entry, false),
-                              icon: const Icon(Icons.cancel_outlined),
+                              child: const Text('رفض'),
                             ),
                           ],
                         ),
@@ -207,10 +206,9 @@ class _FriendsScreenState extends State<FriendsScreen> {
                   _section('طلبات بعتها'),
                   ...outgoing.map((entry) => _profileTile(
                         entry.profile,
-                        trailing: IconButton(
-                          tooltip: 'إلغاء الطلب',
+                        trailing: TextButton(
                           onPressed: () => _remove(entry),
-                          icon: const Icon(Icons.close_rounded),
+                          child: const Text('إلغاء الطلب'),
                         ),
                       )),
                 ],
@@ -226,10 +224,9 @@ class _FriendsScreenState extends State<FriendsScreen> {
                 else
                   ...friends.map((entry) => _profileTile(
                         entry.profile,
-                        trailing: IconButton(
-                          tooltip: 'إزالة',
+                        trailing: TextButton(
                           onPressed: () => _remove(entry),
-                          icon: const Icon(Icons.person_remove_outlined),
+                          child: const Text('إزالة'),
                         ),
                       )),
               ],

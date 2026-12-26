@@ -629,20 +629,6 @@ class _HomeScreenState extends State<HomeScreen> {
               ],
             ),
           ),
-          IconButton(
-            tooltip: 'الأصدقاء',
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const FriendsScreen()),
-            ),
-            icon: const Icon(Icons.people_alt_outlined),
-          ),
-          IconButton(
-            tooltip: 'ملفي',
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const ProfileScreen()),
-            ),
-            icon: const Icon(Icons.person_outline_rounded),
-          ),
         ],
       ),
     );

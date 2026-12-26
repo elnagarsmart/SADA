@@ -1,7 +1,7 @@
 {
-  "version": "1.0.9",
-  "released_at": "2026-12-25",
-  "notes": "الأصدقاء بقوا ظاهرين في الرئيسية: أزرار مسمّاة «الأصدقاء» و«وارد المشاركات» و«ملفي» بدل أيقونات صغيرة في الكورنر، وعدّاد على زرار الأصدقاء بيوري عدد طلبات الصداقة المستنية للرد.",
+  "version": "1.0.10",
+  "released_at": "2026-12-26",
+  "notes": "شاشة التسجيل بقى فيها أزرار بالكلام: مشاركة، تغيير الاسم، صورة الغلاف، تنزيل، حذف — بدل خمس أيقونات من غير كلام. وأزرار قبول ورفض الأصدقاء وإزالتهم بقت بالكلام، والأيقونات المكررة اتشالت من رأس الرئيسية.",
   "apk_url": "https://sada-soot-alnagarsmartsystem-8350.vercel.app/downloads/sada-android.apk",
   "web_url": "https://sada-soot-alnagarsmartsystem-8350.vercel.app/",
   "windows_url": "https://sada-soot-alnagarsmartsystem-8350.vercel.app/downloads/sada-windows-setup.exe"
