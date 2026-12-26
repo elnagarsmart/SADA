@@ -44,3 +44,13 @@ for path in Path("macos/Runner").glob("*.entitlements"):
     data["com.apple.security.device.camera"] = True
     data["com.apple.security.network.client"] = True
     path.write_bytes(plistlib.dumps(data, fmt=plistlib.FMT_XML))
+
+# Recent MSVC toolsets require this compatibility define for the notifications plugin.
+windows_cmake = Path("windows/CMakeLists.txt")
+if windows_cmake.exists():
+    text = windows_cmake.read_text(encoding="utf-8")
+    define = "_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS"
+    if define not in text:
+        text = re.sub(r"(project\([^\n]+\))", r"\1\nadd_compile_definitions(" + define + ")", text, count=1)
+        windows_cmake.write_text(text, encoding="utf-8")
+
