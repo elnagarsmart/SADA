@@ -3,12 +3,13 @@ import 'package:flutter/services.dart';
 
 import '../app.dart';
 import '../theme.dart';
+import '../widgets/background.dart';
 import '../widgets/glass.dart';
 import '../errors.dart';
 
 /// How he gets in. Code on the email is the default, a password is the other
 /// half of the pair, and recovery always comes back through the email.
-enum _Mode { code, password, reset }
+enum _Mode { code, password, signup, reset }
 
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key});
@@ -79,6 +80,22 @@ class _AuthScreenState extends State<AuthScreen> {
   Future<void> _verify() => _run(
       () => SadaScope.of(context).auth.verifyEmailCode(_email.text, _code.text));
 
+  Future<void> _signUp() async {
+    if (_password.text != _passwordAgain.text) {
+      setState(() => _error = 'كلمتا السر مش متطابقتين.');
+      return;
+    }
+    await _run(() async {
+      final signedIn =
+          await SadaScope.of(context).auth.signUp(_email.text, _password.text);
+      if (!mounted || signedIn) return;
+      setState(() {
+        _codeStage = true;
+        _info = 'بعتنا كود تأكيد على بريدك. اكتبه عشان نفعّل الحساب.';
+      });
+    });
+  }
+
   Future<void> _signInWithPassword() => _run(
       () => SadaScope.of(context).auth.signInWithPassword(_email.text, _password.text));
 
@@ -109,8 +126,7 @@ class _AuthScreenState extends State<AuthScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        decoration: SadaTheme.gradient,
+      body: SadaBackground(
         child: SafeArea(
           child: Center(
             child: SingleChildScrollView(
@@ -198,8 +214,9 @@ class _AuthScreenState extends State<AuthScreen> {
       ),
       child: Row(
         children: [
-          tab(_Mode.code, 'كود على الإيميل', Icons.mark_email_unread_outlined),
-          tab(_Mode.password, 'كلمة السر', Icons.lock_outline_rounded),
+          tab(_Mode.code, 'كود', Icons.mark_email_unread_outlined),
+          tab(_Mode.password, 'كلمة سر', Icons.lock_outline_rounded),
+          tab(_Mode.signup, 'حساب جديد', Icons.person_add_alt_1_outlined),
         ],
       ),
     );
@@ -211,6 +228,9 @@ class _AuthScreenState extends State<AuthScreen> {
           ? ('اكتب كود الدخول', 'الكود وصل على ${_email.text.trim()}')
           : ('دخول صدى', 'بنبعت كود على بريدك، من غير كلمة سر.'),
       _Mode.password => ('دخول بكلمة السر', 'اكتب بريدك وكلمة السر بتاعتك.'),
+      _Mode.signup => _codeStage
+          ? ('أكد بريدك', 'الكود وصل على ${_email.text.trim()}')
+          : ('حساب جديد', 'بريد وكلمة سر، ونبعتلك كود تأكيد.'),
       _Mode.reset => _codeStage
           ? ('كلمة سر جديدة', 'اكتب الكود اللي وصلك وكلمة السر الجديدة.')
           : ('نسيت كلمة السر', 'نبعت كود على بريدك، وتحدد كلمة سر جديدة.'),
@@ -295,6 +315,36 @@ class _AuthScreenState extends State<AuthScreen> {
                     _info = null;
                   }),
           child: const Text('تغيير البريد أو طلب كود جديد'),
+        ),
+      ];
+    }
+
+    if (_mode == _Mode.signup) {
+      if (_codeStage) {
+        return [
+          codeField,
+          const SizedBox(height: 14),
+          primary('تأكيد الحساب', _verify),
+          const SizedBox(height: 8),
+          TextButton(
+            onPressed: _busy ? null : () => _switch(_Mode.signup),
+            child: const Text('رجوع'),
+          ),
+        ];
+      }
+      return [
+        emailField,
+        const SizedBox(height: 12),
+        passwordField(_password, 'كلمة السر'),
+        const SizedBox(height: 12),
+        passwordField(_passwordAgain, 'كلمة السر مرة تانية'),
+        const SizedBox(height: 16),
+        primary('أنشئ الحساب', _signUp),
+        const SizedBox(height: 6),
+        Text(
+          '٨ حروف على الأقل. هتلاقي كود تأكيد في بريدك لو المشروع بيطلب تأكيد.',
+          textAlign: TextAlign.center,
+          style: SadaText.style(size: 11.5, color: SadaColors.muted, height: 1.6),
         ),
       ];
     }

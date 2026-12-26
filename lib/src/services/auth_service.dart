@@ -39,6 +39,21 @@ class AuthService {
     await _client.auth.signInWithPassword(email: value, password: password);
   }
 
+  /// Creates an account. Supabase answers with a session when the project
+  /// signs people in straight away, and with no session when it wants the
+  /// emailed code first; the caller shows the code step in that case.
+  Future<bool> signUp(String email, String password) async {
+    final value = email.trim();
+    if (value.isEmpty || !value.contains('@')) {
+      throw AuthException('اكتب بريد إلكتروني صحيح.');
+    }
+    if (password.length < 8) {
+      throw AuthException('كلمة السر لازم ٨ حروف على الأقل.');
+    }
+    final response = await _client.auth.signUp(email: value, password: password);
+    return response.session != null;
+  }
+
   /// Sends the recovery code through SADA's own SMTP. The mail template
   /// carries {{ .Token }}, so what arrives is a code, not a link.
   Future<void> requestPasswordReset(String email) async {

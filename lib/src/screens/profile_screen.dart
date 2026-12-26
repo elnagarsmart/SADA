@@ -7,6 +7,7 @@ import '../config.dart';
 import '../platform/bytes.dart';
 import '../platform/biometrics.dart';
 import '../theme.dart';
+import '../widgets/background.dart';
 import '../errors.dart';
 import '../services/app_lock.dart';
 
@@ -326,8 +327,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final email = SadaScope.of(context).auth.currentUser?.email ?? '';
     return Scaffold(
       appBar: AppBar(title: const Text('ملفي')),
-      body: Container(
-        decoration: SadaTheme.gradient,
+      body: SadaBackground(
         child: SafeArea(
           child: _loading
               ? const Center(child: CircularProgressIndicator())

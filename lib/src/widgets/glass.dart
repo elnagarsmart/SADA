@@ -44,7 +44,32 @@ class GlassCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(radius),
               border: Border.all(color: SadaColors.border),
             ),
-            child: onTap == null ? content : InkWell(onTap: onTap, child: content),
+            child: Stack(
+              children: [
+                // A slow light across the top edge, so the surface reads as
+                // glass rather than a flat panel.
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(radius),
+                        gradient: LinearGradient(
+                          begin: Alignment.topRight,
+                          end: Alignment.bottomLeft,
+                          colors: [
+                            Colors.white.withValues(alpha: 0.10),
+                            Colors.white.withValues(alpha: 0.0),
+                            SadaColors.accent.withValues(alpha: 0.07),
+                          ],
+                          stops: const [0.0, 0.45, 1.0],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                onTap == null ? content : InkWell(onTap: onTap, child: content),
+              ],
+            ),
           ),
         ),
       ),

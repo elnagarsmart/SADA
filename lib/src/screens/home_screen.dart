@@ -6,12 +6,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../app.dart';
 import '../audio_settings.dart';
 import '../models.dart';
 import '../platform/bytes.dart';
 import '../theme.dart';
+import '../widgets/background.dart';
 import '../widgets/glass.dart';
 import '../widgets/page_body.dart';
 import 'friends_screen.dart';
@@ -403,10 +405,26 @@ class _HomeScreenState extends State<HomeScreen> {
     await _refresh();
   }
 
+  /// The update card shows only for a version newer than this build, and only
+  /// until he closes it: the version he closed stays closed on this device.
   Future<void> _checkUpdate() async {
     final available = await UpdateService.available();
+    if (available == null) {
+      if (mounted) setState(() => _update = null);
+      return;
+    }
+    final prefs = await SharedPreferences.getInstance();
+    final dismissed = prefs.getString(_updateDismissedKey) ?? '';
     if (!mounted) return;
-    setState(() => _update = available);
+    setState(() => _update = dismissed == available.version ? null : available);
+  }
+
+  static const String _updateDismissedKey = 'update_dismissed_version';
+
+  Future<void> _dismissUpdate(UpdateInfo update) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_updateDismissedKey, update.version);
+    if (mounted) setState(() => _update = null);
   }
 
   Widget _updateBanner(UpdateInfo update) {
@@ -433,6 +451,12 @@ class _HomeScreenState extends State<HomeScreen> {
               Expanded(
                 child: Text('تحديث متاح — الإصدار ${update.version}',
                     style: SadaText.style(size: 14, weight: 600)),
+              ),
+              IconButton(
+                tooltip: 'إخفاء',
+                visualDensity: VisualDensity.compact,
+                onPressed: () => _dismissUpdate(update),
+                icon: const Icon(Icons.close_rounded, size: 18),
               ),
             ],
           ),
@@ -467,8 +491,7 @@ class _HomeScreenState extends State<HomeScreen> {
       _mineSection(),
     ];
     return Scaffold(
-      body: Container(
-        decoration: SadaTheme.gradient,
+      body: SadaBackground(
         child: SafeArea(
           child: PageBody(
             maxWidth: 1100,

@@ -243,10 +243,18 @@ jobs:
         with:
           path: dist
           merge-multiple: true
+      - name: Work out this build's version
+        id: ver
+        run: |
+          version=$(sed -n 's/^version: \([0-9.]*\).*/\1/p' pubspec.yaml)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'v1.0.0' }}
-          files: dist/*
-          generate_release_notes: true
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('v{0}', steps.ver.outputs.version) }}
+          name: SADA ${{ steps.ver.outputs.version }}
+          files: |
+            dist/app-release.apk
+            dist/SADA-Windows-Setup.exe
+          generate_release_notes: false
           make_latest: true
