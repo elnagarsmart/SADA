@@ -649,7 +649,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
                     const SizedBox(height: 8),
                     Text(
                       '$_positionText / '
-                      '${_totalMs == 0 ? recording.durationText : _format(Duration(milliseconds: _totalMs))}',
+                      '${_totalMs == 0 ? (recording.durationText.isEmpty ? '--:--' : recording.durationText) : _format(Duration(milliseconds: _totalMs))}',
                       // Position first, total second, left to right: in an RTL
                       // line the two clock values swap places and read backwards.
                       textDirection: TextDirection.ltr,

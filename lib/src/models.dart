@@ -92,8 +92,11 @@ class Recording {
   bool get isMine => shareId == null;
   bool get isPendingShare => shareStatus == 'pending';
 
+  /// Empty when the length is not known yet: a pending share has no readable
+  /// recording row, and a bare 00:00 reads like a broken recording.
   String get durationText {
     final seconds = durationSeconds ?? 0;
+    if (seconds <= 0) return '';
     final h = seconds ~/ 3600;
     final m = (seconds % 3600) ~/ 60;
     final s = seconds % 60;

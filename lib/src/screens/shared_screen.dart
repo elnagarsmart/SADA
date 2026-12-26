@@ -143,10 +143,10 @@ class _SharedScreenState extends State<SharedScreen> {
         title: Text(recording.title, maxLines: 1, overflow: TextOverflow.ellipsis),
         subtitle: Text(
           [
-            recording.durationText,
+            if (!pending) recording.durationText,
             if (recording.canDownload) 'تنزيل مسموح',
             if (recording.canViewTranscript) 'نص مسموح',
-          ].join(' • '),
+          ].where((value) => value.isNotEmpty).join(' • '),
           style: SadaText.style(size: 11.5, color: SadaColors.muted),
         ),
         trailing: pending
