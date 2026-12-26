@@ -31,7 +31,7 @@ Future<String> writeTempBytes(Uint8List bytes, String fileName) async {
 /// to write to: the bytes become a blob the browser saves where it saves.
 Future<String> saveDownload(Uint8List bytes, String fileName) async {
   final blob = html.Blob([bytes], 'application/octet-stream');
-  final url = html.Url.createObjectURLFromBlob(blob);
+  final url = html.Url.createObjectUrlFromBlob(blob);
   final anchor = html.AnchorElement(href: url)
     ..download = fileName
     ..style.display = 'none';
@@ -40,6 +40,6 @@ Future<String> saveDownload(Uint8List bytes, String fileName) async {
   anchor.remove();
   // Give the browser a moment to start the download before the URL dies.
   await Future<void>.delayed(const Duration(seconds: 1));
-  html.Url.revokeObjectURL(url);
+  html.Url.revokeObjectUrl(url);
   return fileName;
 }
