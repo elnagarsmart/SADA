@@ -89,9 +89,11 @@ class _AuthScreenState extends State<AuthScreen> {
       final signedIn =
           await SadaScope.of(context).auth.signUp(_email.text, _password.text);
       if (!mounted || signedIn) return;
+      // The project confirms by email link, so the account is ready once the
+      // link is opened; sending him straight to the password form saves a step.
       setState(() {
-        _codeStage = true;
-        _info = 'بعتنا كود تأكيد على بريدك. اكتبه عشان نفعّل الحساب.';
+        _mode = _Mode.password;
+        _info = 'بعتنا رسالة تأكيد على بريدك. افتح اللينك اللي جواها، وبعد كده ادخل بكلمة السر.';
       });
     });
   }
