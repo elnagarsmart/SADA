@@ -195,7 +195,7 @@ class MissingConfigScreen extends StatelessWidget {
 /// account turned that on in the profile. A device without biometrics, or a
 /// cancelled prompt, never traps anyone: signing in again always works.
 class _AppLockGate extends StatefulWidget {
-  const _AppLockGate({super.key, required this.uid, required this.child});
+  const _AppLockGate({required this.uid, required this.child});
 
   final String uid;
   final Widget child;
