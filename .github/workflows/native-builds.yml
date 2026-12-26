@@ -76,21 +76,26 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: SADA-web
-          path: web_app
+          path: /tmp/webdist
       - name: Point the build at the domain root
-        run: sed -i 's|<base href="/SADA/">|<base href="/">|' web_app/index.html
+        run: sed -i 's|<base href="/SADA/">|<base href="/">|' /tmp/webdist/index.html
       - name: Commit it so the Vercel project serves the current build
         run: |
           git config user.name "sada-bot"
           git config user.email "bot@users.noreply.github.com"
+          git fetch origin "${GITHUB_REF_NAME}"
+          git reset --hard "origin/${GITHUB_REF_NAME}"
+          mkdir -p web_app
+          # Keep web_app/downloads: the published APK and installer live there.
+          find web_app -mindepth 1 -maxdepth 1 ! -name downloads -exec rm -rf {} +
+          cp -r /tmp/webdist/. web_app/
           git add -A web_app
           if git diff --cached --quiet; then
             echo "web_app already current"
             exit 0
           fi
           git commit -m "Refresh the committed web build for Vercel [skip ci]"
-          git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
-          git push
+          git push origin "HEAD:${GITHUB_REF_NAME}"
 
   deploy-pages:
     name: Publish web build

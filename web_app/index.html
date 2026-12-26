@@ -19,6 +19,100 @@
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
   <link rel="apple-touch-icon" sizes="512x512" href="icons/Icon-512.png">
+
+  <script>
+    // WebAuthn bridge for the web build: the browser's own Face ID / Touch ID /
+    // Windows Hello prompt stands in for the phone's fingerprint. It guards the
+    // session already stored on this device; it never replaces the password.
+    window.sadaWebAuthn = (function () {
+      function b64(buf) {
+        return btoa(String.fromCharCode.apply(null, new Uint8Array(buf)));
+      }
+      function unb64(str) {
+        var raw = atob(str), out = new Uint8Array(raw.length);
+        for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+        return out;
+      }
+      function key(id) { return 'sada_webauthn_' + id; }
+      function randomChallenge() {
+        var c = new Uint8Array(32);
+        crypto.getRandomValues(c);
+        return c;
+      }
+      async function userIdBytes(id) {
+        var data = new TextEncoder().encode('sada:' + id);
+        var digest = await crypto.subtle.digest('SHA-256', data);
+        return new Uint8Array(digest);
+      }
+      return {
+        available: async function () {
+          try {
+            if (!window.PublicKeyCredential) return false;
+            if (!window.isSecureContext) return false;
+            return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+          } catch (e) {
+            return false;
+          }
+        },
+        enrolled: function (id) {
+          try { return !!localStorage.getItem(key(id)); } catch (e) { return false; }
+        },
+        register: async function (id) {
+          try {
+            var cred = await navigator.credentials.create({
+              publicKey: {
+                challenge: randomChallenge(),
+                rp: { id: location.hostname, name: 'SADA' },
+                user: { id: await userIdBytes(id), name: id, displayName: 'SADA' },
+                pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+                authenticatorSelection: {
+                  authenticatorAttachment: 'platform',
+                  userVerification: 'required',
+                  residentKey: 'preferred'
+                },
+                timeout: 60000,
+                attestation: 'none'
+              }
+            });
+            if (!cred) return false;
+            localStorage.setItem(key(id), b64(cred.rawId));
+            return true;
+          } catch (e) {
+            return false;
+          }
+        },
+        assert: async function (id) {
+          try {
+            var stored = localStorage.getItem(key(id));
+            if (!stored) return false;
+            var cred = await navigator.credentials.get({
+              publicKey: {
+                challenge: randomChallenge(),
+                rpId: location.hostname,
+                allowCredentials: [{ type: 'public-key', id: unb64(stored) }],
+                userVerification: 'required',
+                timeout: 60000
+              }
+            });
+            return !!cred;
+          } catch (e) {
+            return false;
+          }
+        },
+        forget: function (id) {
+          try { localStorage.removeItem(key(id)); return true; } catch (e) { return false; }
+        },
+        isIos: function () {
+          var ua = navigator.userAgent || '';
+          return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        },
+        isStandalone: function () {
+          return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+            navigator.standalone === true;
+        }
+      };
+    })();
+  </script>
   <title>SADA | صدى</title>
   <style>
     html, body { margin: 0; padding: 0; height: 100%; background: #080D1C; }
