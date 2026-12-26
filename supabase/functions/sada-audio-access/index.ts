@@ -10,17 +10,15 @@ type Share = {
 };
 const shareFields = "id,recording_id,owner_id,recipient_id,shared_by_id,parent_share_id,status,can_listen,can_download,can_view_transcript,can_reshare";
 
-async function validChain(admin: ReturnType<typeof createClient>, initial: Share): Promise<boolean> {
+async function validChain(getParent: (id: string) => Promise<Share | null>, initial: Share): Promise<boolean> {
   let child = initial;
   const visited = new Set<string>();
   while (true) {
     if (child.status !== "active" || visited.has(child.id) || visited.size >= 64) return false;
     visited.add(child.id);
     if (!child.parent_share_id) return true;
-    const { data, error } = await admin.from("recording_shares").select(shareFields)
-      .eq("id", child.parent_share_id).maybeSingle();
-    if (error || !data) return false;
-    const parent = data as Share;
+    const parent = await getParent(child.parent_share_id);
+    if (!parent) return false;
     if (parent.recording_id !== child.recording_id || parent.owner_id !== child.owner_id ||
       parent.recipient_id !== child.shared_by_id || !parent.can_reshare ||
       (child.can_listen && !parent.can_listen) || (child.can_download && !parent.can_download) ||
@@ -58,7 +56,10 @@ Deno.serve(async (req: Request) => {
       const permission = body.action === "listen" ? "can_listen" : "can_download";
       let allowed = false;
       if (!shareError) for (const share of (shares ?? []) as Share[]) {
-        if (share[permission] && await validChain(admin, share)) { allowed = true; break; }
+        if (share[permission] && await validChain(async (id) => {
+          const { data, error } = await admin.from("recording_shares").select(shareFields).eq("id", id).maybeSingle();
+          return error || !data ? null : data as Share;
+        }, share)) { allowed = true; break; }
       }
       if (!allowed) {
         return reply(403, { error: "Permission denied" });
@@ -76,3 +77,4 @@ Deno.serve(async (req: Request) => {
     return reply(500, { error: "Audio access failed" });
   }
 });
+
