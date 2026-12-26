@@ -1,5 +1,8 @@
 #define MyAppName "SADA"
-#define MyAppVersion "0.1.0"
+; CI passes the real number: /DMyAppVersion=1.0.13, taken from pubspec.yaml.
+#ifndef MyAppVersion
+  #define MyAppVersion "0.0.0"
+#endif
 #define SourceDir "build\\windows\\x64\\runner\\Release"
 
 [Setup]
