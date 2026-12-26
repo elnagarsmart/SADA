@@ -241,7 +241,7 @@ class _AppLockGateState extends State<_AppLockGate> {
   Future<void> _ask() async {
     if (_asking) return;
     setState(() => _asking = true);
-    final ok = await biometricsPrompt('افتح صدى ببصمتك أو بوجهك');
+    final ok = await biometricsPrompt('افتح صدى ببصمتك أو بوجهك', userId: widget.uid);
     if (!mounted) return;
     setState(() {
       _asking = false;

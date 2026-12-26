@@ -303,7 +303,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final uid = SadaScope.of(context).uid;
     if (uid == null) return;
     if (value) {
-      final ok = await biometricsPrompt('سجّل بصمتك عشان تفتح صدى بيها');
+      final ok = await biometricsPrompt('سجّل بصمتك عشان تفتح صدى بيها', userId: uid);
       if (!ok) {
         if (mounted) {
           setState(() => _error = 'مفتحتش البصمة. جرب تاني.');
@@ -312,6 +312,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       }
     }
     await AppLock.setEnabled(uid, value);
+    if (!value) await biometricsForget(uid);
     if (!mounted) return;
     setState(() {
       _bioOn = value;

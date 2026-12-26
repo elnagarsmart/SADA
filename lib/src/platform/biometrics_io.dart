@@ -14,7 +14,11 @@ Future<bool> biometricsSupported() async {
   }
 }
 
-Future<bool> biometricsPrompt(String reason) async {
+/// The native prompt belongs to the device, not to one account, so the app's own
+/// per-account switch decides whether it is enrolled.
+Future<bool> biometricsEnrolled(String userId) async => true;
+
+Future<bool> biometricsPrompt(String reason, {String userId = ''}) async {
   try {
     final auth = LocalAuthentication();
     return await auth.authenticate(
@@ -29,3 +33,9 @@ Future<bool> biometricsPrompt(String reason) async {
     return false;
   }
 }
+
+Future<void> biometricsForget(String userId) async {}
+
+Future<bool> isIosWeb() async => false;
+
+Future<bool> isInstalledWeb() async => true;

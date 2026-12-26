@@ -97,6 +97,19 @@ class SadaText {
 class SadaTheme {
   const SadaTheme._();
 
+  /// Screens arrive with a short fade and a small slide instead of the default
+  /// zoom, which reads as one app rather than a stack of pages.
+  static const PageTransitionsTheme pageTransitions = PageTransitionsTheme(
+    builders: {
+      TargetPlatform.android: _SoftTransitions(),
+      TargetPlatform.iOS: _SoftTransitions(),
+      TargetPlatform.macOS: _SoftTransitions(),
+      TargetPlatform.windows: _SoftTransitions(),
+      TargetPlatform.linux: _SoftTransitions(),
+      TargetPlatform.fuchsia: _SoftTransitions(),
+    },
+  );
+
   static ThemeData dark() {
     final textTheme = SadaText.theme();
     final base = ThemeData(
@@ -112,6 +125,7 @@ class SadaTheme {
       ),
     );
     return base.copyWith(
+      pageTransitionsTheme: pageTransitions,
       appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -170,4 +184,33 @@ class SadaTheme {
       colors: [Color(0xFF10162B), Color(0xFF080C18), Color(0xFF05070F)],
     ),
   );
+}
+
+class _SoftTransitions extends PageTransitionsBuilder {
+  const _SoftTransitions();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    final curved = CurvedAnimation(
+      parent: animation,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInCubic,
+    );
+    return FadeTransition(
+      opacity: curved,
+      child: SlideTransition(
+        position: Tween<Offset>(
+          begin: const Offset(0, 0.035),
+          end: Offset.zero,
+        ).animate(curved),
+        child: child,
+      ),
+    );
+  }
 }

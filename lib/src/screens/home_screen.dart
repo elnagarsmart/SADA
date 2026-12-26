@@ -15,6 +15,7 @@ import '../platform/bytes.dart';
 import '../theme.dart';
 import '../widgets/background.dart';
 import '../widgets/glass.dart';
+import '../widgets/ios_hint.dart';
 import '../widgets/page_body.dart';
 import 'friends_screen.dart';
 import 'profile_screen.dart';
@@ -482,6 +483,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final wide = MediaQuery.sizeOf(context).width >= 900;
     final record = _recordPanel();
     final sections = <Widget>[
+      const IosInstallHint(),
       if (_error != null)
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 22),
