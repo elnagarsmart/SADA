@@ -1,7 +1,7 @@
 {
-  "version": "1.0.30",
+  "version": "1.0.31",
   "released_at": "2026-12-28",
-  "notes": "بحث في «وصلت لك»، وعدد تسجيلاتك بيتكتب صح في «ملفي»، وزر «انسخ النص» للتفريغ. + كل اللي في 1.0.29 و1.0.28.",
+  "notes": "البحث في الأصدقاء بقى صادق (صديق بالفعل / قبول الطلب / الطلب اتبعت)، وبحث في «وصلت لك»، وعدد تسجيلاتك بيتكتب صح، وزر «انسخ النص».",
   "apk_url": "https://sada-soot.vercel.app/downloads/sada-android.apk",
   "windows_url": "https://sada-soot.vercel.app/downloads/sada-windows-setup.exe",
   "web_url": "https://sada-soot.vercel.app/"

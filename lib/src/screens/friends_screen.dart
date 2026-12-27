@@ -50,6 +50,37 @@ class _FriendsScreenState extends State<FriendsScreen> {
     }
   }
 
+  /// A search result already on the list must not offer «إضافة» again: it says
+  /// what the relationship actually is, so nobody sends a second request.
+  FriendEntry? _entryFor(String profileId) {
+    for (final entry in _entries) {
+      if (entry.profile.id == profileId) return entry;
+    }
+    return null;
+  }
+
+  Widget _resultAction(Profile profile) {
+    final entry = _entryFor(profile.id);
+    if (entry == null) {
+      return FilledButton.tonal(
+        onPressed: () => _add(profile),
+        child: const Text('إضافة'),
+      );
+    }
+    if (entry.isAccepted) {
+      return Text('صديق بالفعل',
+          style: SadaText.style(size: 12.5, weight: 600, color: SadaColors.muted));
+    }
+    if (entry.isPending && entry.incoming) {
+      return FilledButton.tonal(
+        onPressed: () => _respond(entry, true),
+        child: const Text('قبول الطلب'),
+      );
+    }
+    return Text('الطلب اتبعت',
+        style: SadaText.style(size: 12.5, weight: 600, color: SadaColors.muted));
+  }
+
   Future<void> _search() async {
     final text = _query.text.trim();
     if (text.length < 2) return;
@@ -158,10 +189,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
                   _section('نتائج البحث'),
                   ..._results.map((profile) => _profileTile(
                         profile,
-                        trailing: FilledButton.tonal(
-                          onPressed: () => _add(profile),
-                          child: const Text('إضافة'),
-                        ),
+                        trailing: _resultAction(profile),
                       )),
                 ],
                 if (_loading)
