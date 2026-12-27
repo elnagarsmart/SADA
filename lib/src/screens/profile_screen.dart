@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../app.dart';
 import '../config.dart';
+import '../open_link.dart';
 import '../platform/bytes.dart';
 import '../platform/biometrics.dart';
 import '../theme.dart';
@@ -472,6 +473,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             style: SadaText.style(size: 11.5, color: SadaColors.muted)),
                       ),
                     ],
+                    const SizedBox(height: 24),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        TextButton(
+                          onPressed: () => openUpdateLink('${AppConfig.releaseBaseUrl}/privacy/'),
+                          child: const Text('الخصوصية'),
+                        ),
+                        Text('·', style: SadaText.style(size: 13, color: SadaColors.muted)),
+                        TextButton(
+                          onPressed: () => openUpdateLink('${AppConfig.releaseBaseUrl}/terms/'),
+                          child: const Text('الشروط'),
+                        ),
+                      ],
+                    ),
                     const SizedBox(height: 26),
                     OutlinedButton.icon(
                       onPressed: _busy
