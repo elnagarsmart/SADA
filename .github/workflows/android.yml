@@ -42,7 +42,7 @@ jobs:
         env:
           SADA_KEYSTORE: ${{ runner.temp }}/keys/sada-release.jks
           SADA_KEY_PROPS: ${{ runner.temp }}/keys/passwords.txt
-        run: flutter build apk --release
+        run: flutter build apk --release --build-name=1.0.22 --build-number=23
 
       - name: Check the signature
         run: |
