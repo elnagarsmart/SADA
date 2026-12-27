@@ -20,6 +20,10 @@ class AuthScreen extends StatefulWidget {
 }
 
 class _AuthScreenState extends State<AuthScreen> {
+  /// The phone flow is built and waiting on the Telegram bot and the code
+  /// table. Until both are live the option stays out of the screen, so nobody
+  /// taps a button that cannot work.
+  static const bool _phoneReady = false;
   final TextEditingController _email = TextEditingController();
   final TextEditingController _code = TextEditingController();
   final TextEditingController _password = TextEditingController();
@@ -467,7 +471,7 @@ class _AuthScreenState extends State<AuthScreen> {
         ],
       );
 
-      if (_byPhone) {
+      if (_phoneReady && _byPhone) {
         return [
           Container(
             padding: const EdgeInsets.all(4),
@@ -504,15 +508,17 @@ class _AuthScreenState extends State<AuthScreen> {
       }
 
       return [
-        Container(
-          padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(
-            color: SadaColors.backgroundSoft,
-            borderRadius: BorderRadius.circular(18),
+        if (_phoneReady) ...[
+          Container(
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              color: SadaColors.backgroundSoft,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: chooser,
           ),
-          child: chooser,
-        ),
-        const SizedBox(height: 14),
+          const SizedBox(height: 14),
+        ],
         emailField,
         const SizedBox(height: 12),
         passwordField(_password, 'كلمة السر'),
@@ -594,16 +600,18 @@ class _AuthScreenState extends State<AuthScreen> {
         ],
       );
       return [
-        Container(
-          padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(
-            color: SadaColors.backgroundSoft,
-            borderRadius: BorderRadius.circular(18),
+        if (_phoneReady) ...[
+          Container(
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              color: SadaColors.backgroundSoft,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: chooser,
           ),
-          child: chooser,
-        ),
-        const SizedBox(height: 14),
-        if (_byPhone)
+          const SizedBox(height: 14),
+        ],
+        if (_phoneReady && _byPhone)
           TextField(
             controller: _phone,
             keyboardType: TextInputType.phone,
