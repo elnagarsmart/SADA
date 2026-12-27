@@ -1,8 +1,8 @@
 {
-  "version": "1.0.23",
+  "version": "1.0.26",
   "released_at": "2026-12-27",
-  "notes": "إصلاح إن المتصفح يفضل شغال على نسخة قديمة: الملفات اللي بتحدد البيلد بقت بتجيب من الشبكة الأول، وكاش الـservice worker بيتمسح مع كل إصدار. وكمان بانر «فيه تحديث جديد — تحديث الآن» جوه التطبيق، وسطر الإصدار بقى ظاهر دايماً في شاشة «ملفي».",
+  "notes": "التسجيل برقم الموبايل: تحط رقمك وكلمة السر، يوصلك كود على تليجرام، وتدخل. + حركة تحميل في الرئيسية وتسجيلاتي، ومفتاح إشعارات المشاركات، ولينك الخصوصية والشروط في «ملفي»، ونسخة ويندوز المحمولة. وكل اللي في 1.0.25: تلات ثيمات (قرآني، فاتح، غامق) واختيارهم من «ملفي ← الشكل».",
   "apk_url": "https://sada-soot.vercel.app/downloads/sada-android.apk",
-  "web_url": "https://sada-soot.vercel.app/",
-  "windows_url": "https://sada-soot.vercel.app/downloads/sada-windows-setup.exe"
+  "windows_url": "https://sada-soot.vercel.app/downloads/sada-windows-setup.exe",
+  "web_url": "https://sada-soot.vercel.app/"
 }
