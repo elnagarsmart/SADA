@@ -2,6 +2,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 
 import '../app.dart';
@@ -500,6 +501,14 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
     }
   }
 
+  /// The whole transcript as plain text, timestamps first, so it can be
+  /// pasted into a message or a document.
+  Future<void> _copyTranscript() async {
+    final text = _segments.map((s) => '${s.stamp}  ${s.text}').join('\n');
+    await Clipboard.setData(ClipboardData(text: text));
+    _showMessage('النص اتنسخ.');
+  }
+
   void _showMessage(String value) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -899,6 +908,12 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
                       onPressed: _busy ? null : _transcribe,
                       icon: const Icon(Icons.graphic_eq_rounded, size: 18),
                       label: const Text('فرّغ التسجيل'),
+                    ),
+                  if (_segments.isNotEmpty)
+                    TextButton.icon(
+                      onPressed: _copyTranscript,
+                      icon: const Icon(Icons.copy_rounded, size: 18),
+                      label: const Text('انسخ النص'),
                     ),
                   if (recording.isMine)
                     TextButton.icon(

@@ -33,6 +33,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   String? _avatarPath;
   bool _bioSupported = false;
   bool _bioOn = false;
+  int _recordingCount = 0;
+  int _totalSeconds = 0;
 
   @override
   void initState() {
@@ -59,6 +61,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
         } catch (_) {
           url = null;
         }
+      }
+      // A small, honest summary of the person's own shelf. It is read from the
+      // same list the home screen shows, so it can never disagree with it.
+      try {
+        final mine = await services.recordings.listMine();
+        _recordingCount = mine.length;
+        _totalSeconds = mine.fold<int>(0, (sum, r) => sum + (r.durationSeconds ?? 0));
+      } catch (_) {
+        _recordingCount = 0;
+        _totalSeconds = 0;
       }
       final supported = await biometricsSupported();
       final uid = services.uid;
@@ -346,6 +358,43 @@ class _ProfileScreenState extends State<ProfileScreen> {
     });
   }
 
+  /// "18 د" under an hour, "2 س 05 د" above it — short enough for a chip.
+  String _totalLength() {
+    final minutes = (_totalSeconds / 60).round();
+    if (minutes < 60) return '$minutes د';
+    final hours = minutes ~/ 60;
+    final rest = minutes % 60;
+    return rest == 0 ? '$hours س' : '$hours س $rest د';
+  }
+
+  Widget _stat({required IconData icon, required String value, required String label}) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: SadaColors.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: SadaColors.border),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, size: 18, color: SadaColors.primary),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(value, style: SadaText.style(size: 15, weight: 700)),
+                  Text(label, style: SadaText.style(size: 11.5, color: SadaColors.muted)),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final email = SadaScope.of(context).auth.currentUser?.email ?? '';
@@ -412,7 +461,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 14),
+                    Row(
+                      children: [
+                        _stat(
+                          icon: Icons.graphic_eq_rounded,
+                          value: '$_recordingCount',
+                          label: _recordingCount == 1 ? 'تسجيل' : 'تسجيل',
+                        ),
+                        const SizedBox(width: 10),
+                        _stat(
+                          icon: Icons.schedule_rounded,
+                          value: _totalLength(),
+                          label: 'إجمالي المسجّل',
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
                     Text('صور جاهزة',
                         style: SadaText.style(size: 12.5, weight: 600)),
                     const SizedBox(height: 8),
