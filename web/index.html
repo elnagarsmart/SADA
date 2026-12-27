@@ -215,6 +215,14 @@
 
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', function () {
+          // Older builds shipped Flutter's own worker; drop it so this one owns
+          // the scope and the old cache cannot answer with a stale bundle.
+          navigator.serviceWorker.getRegistrations().then(function (regs) {
+            regs.forEach(function (r) {
+              var url = (r.active && r.active.scriptURL) || (r.installing && r.installing.scriptURL) || '';
+              if (url.indexOf('flutter_service_worker.js') >= 0) r.unregister().catch(function () {});
+            });
+          }).catch(function () {});
           navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
             .then(function (reg) {
               if (reg.waiting && navigator.serviceWorker.controller) showBanner();

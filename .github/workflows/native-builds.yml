@@ -40,6 +40,7 @@ jobs:
       - run: flutter pub get
       - run: >
           flutter build web --release
+          --pwa-strategy=none
           --dart-define=SUPABASE_URL=${{ secrets.SADA_SUPABASE_URL }}
           --dart-define=SUPABASE_ANON_KEY=${{ secrets.SADA_SUPABASE_ANON_KEY }}
           --dart-define=APP_VERSION=$(sed -n 's/^version: \([0-9.]*\).*/\1/p' pubspec.yaml)
@@ -48,6 +49,7 @@ jobs:
         run: |
           test -f build/web/manifest.json
           test -f build/web/sw.js
+          test ! -f build/web/flutter_service_worker.js
           grep -q "addEventListener('fetch'" build/web/sw.js
           test -f build/web/icons/Icon-512.png
           grep -q '"SADA' build/web/manifest.json
