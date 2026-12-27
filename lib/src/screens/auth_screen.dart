@@ -165,6 +165,33 @@ class _AuthScreenState extends State<AuthScreen> {
         });
       });
 
+  Future<void> _requestPhoneReset() => _run(() async {
+        await SadaScope.of(context).auth.sendPhoneResetCode(_phone.text);
+        if (!mounted) return;
+        setState(() {
+          _codeStage = true;
+          _info = 'بعتنا كود على تليجرام. اكتبه وكلمة السر الجديدة.';
+        });
+      });
+
+  Future<void> _resetWithPhoneCode() async {
+    if (_password.text != _passwordAgain.text) {
+      setState(() => _error = 'كلمتا السر مش متطابقتين.');
+      return;
+    }
+    await _run(() async {
+      await SadaScope.of(context)
+          .auth
+          .verifyPhoneReset(_phone.text, _code.text, _password.text);
+      if (!mounted) return;
+      setState(() {
+        _codeStage = false;
+        _password.clear();
+        _passwordAgain.clear();
+      });
+    });
+  }
+
   Future<void> _resetWithCode() async {
     if (_password.text != _passwordAgain.text) {
       setState(() => _error = 'كلمتا السر مش متطابقتين.');
@@ -295,7 +322,10 @@ class _AuthScreenState extends State<AuthScreen> {
                   : 'بريد وكلمة سر، ونبعتلك كود تأكيد.'),
       _Mode.reset => _codeStage
           ? ('كلمة سر جديدة', 'اكتب الكود اللي وصلك وكلمة السر الجديدة.')
-          : ('نسيت كلمة السر', 'نبعت كود على بريدك، وتحدد كلمة سر جديدة.'),
+          : ('نسيت كلمة السر',
+              _byPhone
+                  ? 'نبعت كود على تليجرام، وتحدد كلمة سر جديدة.'
+                  : 'نبعت كود على بريدك، وتحدد كلمة سر جديدة.'),
     };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -519,9 +549,76 @@ class _AuthScreenState extends State<AuthScreen> {
       ];
     }
 
-    // Reset: email, then code + new password.
+    // Reset: email or phone, then code + new password.
     if (!_codeStage) {
-      return [emailField, const SizedBox(height: 14), primary('ابعت كود الاستعادة', _requestReset)];
+      final chooser = Row(
+        children: [
+          Expanded(
+            child: GestureDetector(
+              onTap: _busy ? null : () => setState(() => _byPhone = false),
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 11),
+                decoration: BoxDecoration(
+                  color: _byPhone ? Colors.transparent : SadaColors.primary,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Center(
+                  child: Text('بالإيميل',
+                      style: SadaText.style(
+                          size: 13,
+                          weight: 600,
+                          color: _byPhone ? SadaColors.muted : SadaColors.onPrimary)),
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            child: GestureDetector(
+              onTap: _busy ? null : () => setState(() => _byPhone = true),
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 11),
+                decoration: BoxDecoration(
+                  color: _byPhone ? SadaColors.primary : Colors.transparent,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Center(
+                  child: Text('برقم الموبايل',
+                      style: SadaText.style(
+                          size: 13,
+                          weight: 600,
+                          color: _byPhone ? SadaColors.onPrimary : SadaColors.muted)),
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+      return [
+        Container(
+          padding: const EdgeInsets.all(4),
+          decoration: BoxDecoration(
+            color: SadaColors.backgroundSoft,
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: chooser,
+        ),
+        const SizedBox(height: 14),
+        if (_byPhone)
+          TextField(
+            controller: _phone,
+            keyboardType: TextInputType.phone,
+            textDirection: TextDirection.ltr,
+            decoration: const InputDecoration(
+              labelText: 'رقم الموبايل',
+              prefixIcon: Icon(Icons.phone_iphone_rounded),
+              helperText: 'مع كود الدولة، مثال +201012345678',
+            ),
+          )
+        else
+          emailField,
+        const SizedBox(height: 14),
+        primary('ابعت كود الاستعادة', _byPhone ? _requestPhoneReset : _requestReset),
+      ];
     }
     return [
       codeField,
@@ -530,7 +627,7 @@ class _AuthScreenState extends State<AuthScreen> {
       const SizedBox(height: 12),
       passwordField(_passwordAgain, 'كلمة السر الجديدة مرة تانية'),
       const SizedBox(height: 16),
-      primary('احفظ كلمة السر', _resetWithCode),
+      primary('احفظ كلمة السر', _byPhone ? _resetWithPhoneCode : _resetWithCode),
       const SizedBox(height: 6),
       TextButton(
         onPressed: _busy ? null : () => _switch(_Mode.code),
