@@ -1,4 +1,8 @@
+import 'dart:convert';
+import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../config.dart';
 
 class AuthService {
   AuthService(this._client);
@@ -138,5 +142,95 @@ class AuthService {
       });
     }
     await _client.auth.signOut();
+  }
+
+  // ---- Phone sign-up, with the code delivered on Telegram ----
+  //
+  // The code itself is generated and checked by the sada-otp function; the app
+  // only ever sends the number, the password and what the person typed. A
+  // wrong or expired code comes back as a sentence he can act on.
+
+  Future<Map<String, dynamic>> _otp(String action, Map<String, Object?> body) async {
+    final res = await http.post(
+      Uri.parse('${AppConfig.supabaseUrl}/functions/v1/sada-otp'),
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': AppConfig.supabaseAnonKey,
+        'Authorization': 'Bearer ${AppConfig.supabaseAnonKey}',
+      },
+      body: jsonEncode({'action': action, ...body}),
+    );
+    Map<String, dynamic> data;
+    try {
+      data = jsonDecode(res.body) as Map<String, dynamic>;
+    } catch (_) {
+      data = const {};
+    }
+    if (res.statusCode >= 400) {
+      throw AuthException(_otpMessage(data['error']?.toString()));
+    }
+    return data;
+  }
+
+  String _otpMessage(String? code) {
+    switch (code) {
+      case 'telegram_not_linked':
+        return 'الرقم ده مش مربوط بتليجرام. افتح بوت صدى على تليجرام، دوس «مشاركة رقمي»، وبعدين جرّب تاني.';
+      case 'locked':
+        return 'محاولات كتير. جرّب تاني بعد ١٥ دقيقة.';
+      case 'expired':
+        return 'الكود انتهت صلاحيته. اطلب كود جديد.';
+      case 'wrong_code':
+        return 'الكود مش صح. جرّب تاني.';
+      case 'already_used':
+        return 'الكود ده اتستخدم. اطلب كود جديد.';
+      case 'account_exists':
+        return 'الرقم ده عنده حساب بالفعل. ادخل بكلمة السر.';
+      case 'weak_password':
+        return 'كلمة السر لازم ٨ حروف على الأقل.';
+      case 'bad_phone':
+        return 'اكتب رقم موبايل صح مع كود الدولة، مثال +201012345678.';
+      case 'no_account':
+        return 'مفيش حساب بالرقم ده.';
+      case 'send_failed':
+        return 'التليجرام مش راضي يبعت الكود دلوقتي. جرّب تاني بعد شوية.';
+      default:
+        return 'حصلت مشكلة. جرّب تاني.';
+    }
+  }
+
+  /// Sends a six-digit code to the number's Telegram chat.
+  Future<void> sendPhoneSignupCode(String phone, String password) async {
+    await _otp('signup_code', {'phone': phone.trim(), 'password': password});
+  }
+
+  /// Checks the code, creates the account and signs him in.
+  Future<void> verifyPhoneSignup(String phone, String code, String password) async {
+    final data = await _otp('signup_verify', {
+      'phone': phone.trim(),
+      'code': code.trim(),
+      'password': password,
+    });
+    await _adoptSession(data['session']);
+  }
+
+  Future<void> sendPhoneResetCode(String phone) async {
+    await _otp('reset_code', {'phone': phone.trim()});
+  }
+
+  Future<void> verifyPhoneReset(String phone, String code, String password) async {
+    final data = await _otp('reset_verify', {
+      'phone': phone.trim(),
+      'code': code.trim(),
+      'password': password,
+    });
+    await _adoptSession(data['session']);
+  }
+
+  Future<void> _adoptSession(Object? session) async {
+    if (session is! Map) return;
+    final refresh = session['refresh_token']?.toString();
+    if (refresh == null || refresh.isEmpty) return;
+    await _client.auth.setSession(refresh);
   }
 }

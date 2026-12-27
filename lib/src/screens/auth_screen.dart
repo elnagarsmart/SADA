@@ -26,6 +26,8 @@ class _AuthScreenState extends State<AuthScreen> {
   final TextEditingController _passwordAgain = TextEditingController();
   final TextEditingController _phone = TextEditingController();
   _Mode _mode = _Mode.code;
+  /// In the sign-up tab: a new account by phone number instead of email.
+  bool _byPhone = false;
   bool _codeStage = false;
   bool _obscure = true;
   bool _busy = false;
@@ -95,6 +97,33 @@ class _AuthScreenState extends State<AuthScreen> {
     await auth.verifyEmailCode(_email.text, _code.text);
   });
 
+  Future<void> _phoneSignupStart() async {
+    if (_password.text != _passwordAgain.text) {
+      setState(() => _error = 'كلمتا السر مش متطابقتين.');
+      return;
+    }
+    if (_password.text.length < 8) {
+      setState(() => _error = 'كلمة السر لازم ٨ حروف على الأقل.');
+      return;
+    }
+    await _run(() async {
+      await SadaScope.of(context)
+          .auth
+          .sendPhoneSignupCode(_phone.text, _password.text);
+      if (!mounted) return;
+      setState(() {
+        _codeStage = true;
+        _info = 'بعتنا كود على تليجرام. اكتب الستة أرقام.';
+      });
+    });
+  }
+
+  Future<void> _phoneSignupVerify() => _run(() async {
+        await SadaScope.of(context)
+            .auth
+            .verifyPhoneSignup(_phone.text, _code.text, _password.text);
+      });
+
   Future<void> _signUp() async {
     if (_password.text != _passwordAgain.text) {
       setState(() => _error = 'كلمتا السر مش متطابقتين.');
@@ -116,8 +145,16 @@ class _AuthScreenState extends State<AuthScreen> {
     });
   }
 
-  Future<void> _signInWithPassword() => _run(
-      () => SadaScope.of(context).auth.signInWithPassword(_email.text, _password.text));
+  Future<void> _signInWithPassword() {
+    // A phone number signs in on the account its code created: the account's
+    // address is the number itself, so the person never sees an email.
+    final raw = _email.text.trim();
+    final looksLikePhone = RegExp(r'^\+?[\d\s-]{8,}$').hasMatch(raw);
+    final identifier = looksLikePhone
+        ? 'p${raw.replaceAll(RegExp(r'[^0-9]'), '')}@phone.sada.app'
+        : raw;
+    return _run(() => SadaScope.of(context).auth.signInWithPassword(identifier, _password.text));
+  }
 
   Future<void> _requestReset() => _run(() async {
         await SadaScope.of(context).auth.requestPasswordReset(_email.text);
@@ -344,7 +381,7 @@ class _AuthScreenState extends State<AuthScreen> {
         return [
           codeField,
           const SizedBox(height: 14),
-          primary('تأكيد الحساب', _verify),
+          primary('تأكيد الحساب', _byPhone ? _phoneSignupVerify : _verify),
           const SizedBox(height: 8),
           TextButton(
             onPressed: _busy ? null : () => _switch(_Mode.signup),
@@ -352,28 +389,105 @@ class _AuthScreenState extends State<AuthScreen> {
           ),
         ];
       }
+      final chooser = Row(
+        children: [
+          Expanded(
+            child: GestureDetector(
+              onTap: _busy ? null : () => setState(() => _byPhone = false),
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 11),
+                decoration: BoxDecoration(
+                  color: _byPhone ? Colors.transparent : SadaColors.primary,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Center(
+                  child: Text('بالإيميل',
+                      style: SadaText.style(
+                          size: 13,
+                          weight: 600,
+                          color: _byPhone ? SadaColors.muted : SadaColors.onPrimary)),
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            child: GestureDetector(
+              onTap: _busy ? null : () => setState(() => _byPhone = true),
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 11),
+                decoration: BoxDecoration(
+                  color: _byPhone ? SadaColors.primary : Colors.transparent,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Center(
+                  child: Text('برقم الموبايل',
+                      style: SadaText.style(
+                          size: 13,
+                          weight: 600,
+                          color: _byPhone ? SadaColors.onPrimary : SadaColors.muted)),
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+
+      if (_byPhone) {
+        return [
+          Container(
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              color: SadaColors.backgroundSoft,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: chooser,
+          ),
+          const SizedBox(height: 14),
+          TextField(
+            controller: _phone,
+            keyboardType: TextInputType.phone,
+            textDirection: TextDirection.ltr,
+            decoration: const InputDecoration(
+              labelText: 'رقم الموبايل',
+              prefixIcon: Icon(Icons.phone_iphone_rounded),
+              helperText: 'مع كود الدولة، مثال +201012345678',
+            ),
+          ),
+          const SizedBox(height: 12),
+          passwordField(_password, 'كلمة السر'),
+          const SizedBox(height: 12),
+          passwordField(_passwordAgain, 'كلمة السر مرة تانية'),
+          const SizedBox(height: 16),
+          primary('ابعت الكود على تليجرام', _phoneSignupStart),
+          const SizedBox(height: 6),
+          Text(
+            'الكود بيوصل على بوت صدى في تليجرام. لو رقمك مش مربوط، افتح البوت ودوس «مشاركة رقمي» الأول.',
+            textAlign: TextAlign.center,
+            style: SadaText.style(size: 11.5, color: SadaColors.muted, height: 1.6),
+          ),
+        ];
+      }
+
       return [
+        Container(
+          padding: const EdgeInsets.all(4),
+          decoration: BoxDecoration(
+            color: SadaColors.backgroundSoft,
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: chooser,
+        ),
+        const SizedBox(height: 14),
         emailField,
         const SizedBox(height: 12),
         passwordField(_password, 'كلمة السر'),
         const SizedBox(height: 12),
         passwordField(_passwordAgain, 'كلمة السر مرة تانية'),
-        const SizedBox(height: 12),
-        TextField(
-          controller: _phone,
-          keyboardType: TextInputType.phone,
-          textDirection: TextDirection.ltr,
-          decoration: const InputDecoration(
-            labelText: 'رقم الموبايل (اختياري)',
-            prefixIcon: Icon(Icons.phone_iphone_rounded),
-            helperText: 'بنسجله مع حسابك عشان تقدر تلاقيه بسهولة',
-          ),
-        ),
         const SizedBox(height: 16),
         primary('أنشئ الحساب', _signUp),
         const SizedBox(height: 6),
         Text(
-          '٦ خانات على الأقل، أرقام أو حروف. هتلاقي كود تأكيد في بريدك لو المشروع بيطلب تأكيد.',
+          '٦ خانات على الأقل، أرقام أو حروف. هتلاقي كود تأكيد في بريدك.',
           textAlign: TextAlign.center,
           style: SadaText.style(size: 11.5, color: SadaColors.muted, height: 1.6),
         ),
