@@ -316,7 +316,18 @@ class SadaThemeMode {
   /// The warm reading theme is what a new person sees first.
   static final ValueNotifier<SadaThemeId> id = ValueNotifier<SadaThemeId>(SadaThemeId.quran);
 
+  /// A build-time override, used only for producing screenshots of each look.
+  static const String _forced = String.fromEnvironment('THEME_OVERRIDE');
+
   static Future<void> load() async {
+    if (_forced.isNotEmpty) {
+      final forced = SadaThemeId.values.where((t) => t.name == _forced);
+      if (forced.isNotEmpty) {
+        id.value = forced.first;
+        SadaThemes.activate(SadaThemes.byId(id.value));
+        return;
+      }
+    }
     try {
       final prefs = await SharedPreferences.getInstance();
       final saved = prefs.getString(_key);
