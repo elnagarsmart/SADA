@@ -1,0 +1,56 @@
+name: Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'web_app/**'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Restore the release keystore from secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/keys"
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/keys/sada-release.jks"
+          printf 'store=%s\nkey=%s\nalias=%s\n' "$KEYSTORE_PASSWORD" "$KEY_PASSWORD" "$KEY_ALIAS" > "$RUNNER_TEMP/keys/passwords.txt"
+          chmod 600 "$RUNNER_TEMP/keys/passwords.txt"
+
+      - name: Dependencies
+        run: flutter pub get
+
+      - name: Build release APK
+        env:
+          SADA_KEYSTORE: ${{ runner.temp }}/keys/sada-release.jks
+          SADA_KEY_PROPS: ${{ runner.temp }}/keys/passwords.txt
+        run: flutter build apk --release
+
+      - name: Check the signature
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --print-certs build/app/outputs/flutter-apk/app-release.apk | head -5
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sada-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
