@@ -32281,7 +32281,7 @@ return A.f(A.aCp(),$async$aCo)
 case 3:p=b
 if(p==null){q=null
 s=1
-break}q=p.aGi("1.0.22")?p:null
+break}q=p.aGi("1.0.21")?p:null
 s=1
 break
 case 1:return A.k(q,r)}})
@@ -113380,7 +113380,7 @@ s=f==null?g:f.z
 if(s==null)s=""
 f=A.Om(g,B.ajB)
 if(h.f)r=B.mn
-else{r=A.ae("\u0627\u0644\u0625\u0635\u062f\u0627\u0631 1.0.22",g,g,g,A.aU(B.D,1.55,g,11.5,400),g,B.j)
+else{r=A.ae("\u0627\u0644\u0625\u0635\u062f\u0627\u0631 1.0.21",g,g,g,A.aU(B.D,1.55,g,11.5,400),g,B.j)
 q=h.r?g:h.ga_a()
 p=h.z
 o=h.e
@@ -116244,7 +116244,7 @@ q.push(n)
 break
 default:q=r}return q},
 ahn(){var s=null,r=A.SE(s,s,B.t4,s,s,s)
-return A.aXO(B.Uh,A.ae("\u062a\u0646\u0632\u064a\u0644 \u062a\u0637\u0628\u064a\u0642 \u0623\u0646\u062f\u0631\u0648\u064a\u062f 1.0.22",s,s,s,s,s,s),new A.aH2(this),r)},
+return A.aXO(B.Uh,A.ae("\u062a\u0646\u0632\u064a\u0644 \u062a\u0637\u0628\u064a\u0642 \u0623\u0646\u062f\u0631\u0648\u064a\u062f 1.0.21",s,s,s,s,s,s),new A.aH2(this),r)},
 az5(){var s=null
 return A.as2(B.TQ,B.ajt,new A.aH5(this),A.b3W(s,s,s,s,s,s,s,s,s,s,s,s,B.RM,s,s,s,s,s,s,s))},
 ND(a,b){var s=null
