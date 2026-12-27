@@ -25,7 +25,7 @@ class AppConfig {
       String.fromEnvironment('APP_VERSION', defaultValue: '1.0.0');
   static const String releaseBaseUrl = String.fromEnvironment(
       'RELEASE_BASE_URL',
-      defaultValue: 'https://sada-soot-alnagarsmartsystem-8350.vercel.app');
+      defaultValue: 'https://sada-soot.vercel.app');
 
   static bool get isConfigured => supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
 }

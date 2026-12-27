@@ -10,10 +10,20 @@
 main{width:min(940px,calc(100% - 32px));margin:0 auto;padding:64px 0 42px}.brand{display:flex;align-items:center;gap:14px}.mark{width:54px;height:54px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(135deg,#a18bff,#49c9e8);font-size:27px;box-shadow:0 12px 35px #5f71de55}.brand h1{font-size:25px;margin:0;letter-spacing:3px}.brand p{margin:3px 0 0;color:#abb4d2;font-size:13px}
 h2{font-size:clamp(30px,5vw,48px);line-height:1.2;margin:55px 0 12px}.sub{color:#b7bfd9;line-height:1.8;max-width:650px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px;margin-top:30px}.card{padding:22px;border:1px solid #ffffff1b;background:#ffffff0b;border-radius:23px;backdrop-filter:blur(14px)}.card .ico{width:58px;height:58px;display:grid;place-items:center;border-radius:18px;background:#ffffff0b;border:1px solid #ffffff18}.card .ico svg{width:38px;height:38px;display:block}.card h3{margin:13px 0 5px}.card p{margin:0 0 20px;color:#aeb7d2;font-size:13px;min-height:40px}.btn{display:block;text-align:center;text-decoration:none;padding:13px 15px;background:linear-gradient(100deg,#9282ff,#49bfe5);color:#07101d;border-radius:13px;font-weight:800}.btn.disabled{background:#27304b;color:#9ca8c8;pointer-events:none}.small{font-size:12px;color:#9ca8c8;margin-top:12px;line-height:1.7}.status{margin-top:20px;padding:13px 16px;border-radius:14px;background:#ffffff0b;color:#b8c2de;font-size:13px}.footer{margin-top:38px;color:#828eaf;font-size:12px;line-height:1.8}.footer a{color:#9bcbf4}
 @media(max-width:560px){main{padding-top:34px}.grid{grid-template-columns:1fr}.card p{min-height:0}}
+.guide{margin-top:26px;padding:18px 20px;border-radius:20px;border:1px solid #49bfe566;background:#ffffff0b}
+.guide h4{margin:0 0 10px;font-size:15px;display:flex;align-items:center;gap:9px}
+.guide p{margin:0 0 10px;color:#b7bfd9;font-size:13px;line-height:1.7}
+.guide ol{margin:0;padding-inline-start:20px;color:#cfd7ef;font-size:13px;line-height:1.95}
+.guide .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.guide a.go{display:inline-block;padding:12px 18px;border-radius:12px;background:linear-gradient(100deg,#9282ff,#49bfe5);color:#07101d;font-weight:800;text-decoration:none}
+.guide a.alt{display:inline-block;padding:12px 18px;border-radius:12px;border:1px solid #ffffff2b;color:#dbe6ff;text-decoration:none}
+.guide .site{margin-top:12px;font-size:11.5px;color:#9bcbf4;letter-spacing:.4px}
+.guide .soft{color:#9ca8c8;font-size:12px}
 </style>
 </head>
 <body><main>
 <div class="brand"><div class="mark">〰</div><div><h1>SADA</h1><p>صدى • تسجيلاتك الصوتية في مكان واحد</p></div></div>
+<div id="guide" class="guide"></div>
 <h2>نزّل SADA على جهازك.</h2>
 <p class="sub">تطبيق مستقل لأجهزتك. اختر نظام جهازك واضغط تنزيل لتحصل على ملف التثبيت المناسب. لو عايز تجرب من غير تثبيت، افتح <a href="./" style="color:#9bcbf4">نسخة الويب</a>.</p>
 <section class="grid">
@@ -25,4 +35,36 @@ h2{font-size:clamp(30px,5vw,48px);line-height:1.2;margin:55px 0 12px}.sub{color:
 <div id="status" class="status">النسخة دي مبنية من نفس كود التطبيق اللي شغّال على الويب، ومربوطة بنفس قاعدة البيانات.</div>
 <div class="footer">© SADA. مشروع مستقل. <a href="versions">كل الإصدارات</a> • <a href="https://github.com/elnagarsmart/SADA">المصدر</a>.</div>
 </main>
+
+<script>
+(function(){
+  var ua=(navigator.userAgent||'').toLowerCase(), touch=navigator.maxTouchPoints||0, kind;
+  if(/iphone|ipad|ipod/.test(ua)) kind='ios';
+  else if(/android/.test(ua)) kind='android';
+  else if(/macintosh/.test(ua)&&touch>1) kind='ios';
+  else if(/windows|macintosh|linux|cros/.test(ua)) kind='desktop';
+  else kind='unknown';
+
+  var site='sada-soot.vercel.app', base='https://'+site;
+  var apk=base+'/downloads/sada-android.apk', exe=base+'/downloads/sada-windows-setup.exe';
+  var steps='<ol><li>افتح الصفحة في سفاري.</li><li>اضغط زرار المشاركة في الشريط اللي تحت.</li><li>اختار «إضافة إلى الشاشة الرئيسية» وبعدين «إضافة».</li></ol>';
+  var iosBlock='<p><b>آيفون / آيباد:</b></p>'+steps;
+  var androidBlock='<div class="row"><a class="go" href="'+apk+'" download>تنزيل تطبيق أندرويد</a></div>';
+  var desktopBlock='<p>كل حاجة شغالة هنا في المتصفح — تسجيل وتشغيل ومشاركة، من غير تثبيت.</p><div class="row"><a class="go" href="'+base+'/">افتح صدى على الويب</a><a class="alt" href="'+exe+'" download>تنزيل مثبّت ويندوز</a></div>';
+  var html='';
+  if(kind==='ios'){
+    html='<h4>إنت على آيفون — ثبّت صدى على شاشتك</h4>'+steps+'<p class="soft">مفيش ملف تنزيل للآيفون — التثبيت من سفاري مباشرة.</p>';
+    var a=document.getElementById('android'); if(a) a.closest('.card').style.display='none';
+  } else if(kind==='android'){
+    html='<h4>إنت على أندرويد — نزّل التطبيق</h4><p>نزّل ملف APK، وبعد التثبيت هتفتح صدى من أيقونتها على الشاشة.</p>'+androidBlock;
+    var i=document.getElementById('ios'); if(i) i.closest('.card').style.display='none';
+  } else if(kind==='desktop'){
+    html='<h4>إنت على الكمبيوتر — استخدم صدى هنا</h4>'+desktopBlock+'<p class="soft">ولو عايزه كبرنامج على الجهاز، مثبّت ويندوز تحت.</p>';
+  } else {
+    html='<h4>اختار اللي يناسب جهازك</h4>'+androidBlock+'<p><b>آيفون / آيباد:</b></p>'+steps+'<div class="row"><a class="alt" href="'+exe+'" download>تنزيل مثبّت ويندوز</a></div>';
+  }
+  html+='<div class="site">'+site+'</div>';
+  document.getElementById('guide').innerHTML=html;
+})();
+</script>
 </body></html>

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../app.dart';
 import '../theme.dart';
 import '../widgets/background.dart';
+import '../widgets/device_guide.dart';
 import '../widgets/glass.dart';
 import '../errors.dart';
 
@@ -138,6 +139,7 @@ class _AuthScreenState extends State<AuthScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    const DeviceGuide(),
                     _brand(),
                     const SizedBox(height: 26),
                     GlassCard(
