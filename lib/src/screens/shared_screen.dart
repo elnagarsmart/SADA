@@ -20,6 +20,25 @@ class _SharedScreenState extends State<SharedScreen> {
   bool _loading = true;
   bool _busy = false;
   String? _error;
+  final TextEditingController _search = TextEditingController();
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  /// Filters what arrived by name, collector or reader, so a long list stays
+  /// usable without scrolling.
+  bool _matches(Recording recording, String query) {
+    if (query.isEmpty) return true;
+    final haystack = [
+      recording.title,
+      recording.meta.collector ?? '',
+      recording.meta.reader ?? '',
+    ].join(' ').toLowerCase();
+    return haystack.contains(query);
+  }
 
   @override
   void initState() {
@@ -73,8 +92,13 @@ class _SharedScreenState extends State<SharedScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final pending = _items.where((item) => item.isPendingShare).toList();
-    final active = _items.where((item) => !item.isPendingShare).toList();
+    final query = _search.text.trim().toLowerCase();
+    final pending = _items
+        .where((item) => item.isPendingShare && _matches(item, query))
+        .toList();
+    final active = _items
+        .where((item) => !item.isPendingShare && _matches(item, query))
+        .toList();
     return Scaffold(
       appBar: AppBar(title: const Text('وصلت لك')),
       body: Container(
@@ -85,6 +109,25 @@ class _SharedScreenState extends State<SharedScreen> {
             child: ListView(
               padding: const EdgeInsets.all(18),
               children: [
+                if (_items.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: TextField(
+                      controller: _search,
+                      onChanged: (_) => setState(() {}),
+                      decoration: InputDecoration(
+                        hintText: 'ابحث في اللي وصلك',
+                        prefixIcon: const Icon(Icons.search_rounded, size: 20),
+                        suffixIcon: _search.text.isEmpty
+                            ? null
+                            : IconButton(
+                                tooltip: 'مسح',
+                                icon: const Icon(Icons.close_rounded, size: 18),
+                                onPressed: () => setState(_search.clear),
+                              ),
+                      ),
+                    ),
+                  ),
                 if (_error != null)
                   Text(_error!,
                         style: SadaText.style(size: 12.5, color: SadaColors.danger)),
@@ -93,6 +136,12 @@ class _SharedScreenState extends State<SharedScreen> {
                   Padding(
                     padding: EdgeInsets.symmetric(vertical: 30),
                     child: Text('محدش شارك معاك تسجيل لحد الآن.',
+                        style: TextStyle(color: SadaColors.muted)),
+                  )
+                else if (pending.isEmpty && active.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 30),
+                    child: Text('مفيش حاجة بالاسم ده.',
                         style: TextStyle(color: SadaColors.muted)),
                   )
                 else ...[

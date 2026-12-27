@@ -1,7 +1,7 @@
 {
-  "version": "1.0.29",
+  "version": "1.0.30",
   "released_at": "2026-12-28",
-  "notes": "عدد تسجيلاتك وإجمالي المسجّل بقوا ظاهرين في «ملفي»، وزر «انسخ النص» بينسخ التفريغ كله بالتايمات. + كل اللي في 1.0.28: رسائل أوضح في كل شاشة، وتغيير الشكل بيتبدل في لحظة.",
+  "notes": "بحث في «وصلت لك»، وعدد تسجيلاتك بيتكتب صح في «ملفي»، وزر «انسخ النص» للتفريغ. + كل اللي في 1.0.29 و1.0.28.",
   "apk_url": "https://sada-soot.vercel.app/downloads/sada-android.apk",
   "windows_url": "https://sada-soot.vercel.app/downloads/sada-windows-setup.exe",
   "web_url": "https://sada-soot.vercel.app/"
