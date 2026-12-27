@@ -102,7 +102,13 @@ Deno.serve(async (req) => {
   const action = String(body.action ?? "");
 
   // ---- Telegram's own webhook: /start and a shared contact link the chat ----
-  if (action === "webhook") {
+  // Telegram never sends an `action`, so a body carrying `update_id` is the
+  // webhook; the secret header is what proves it came from Telegram.
+  const fromTelegram =
+    action === "webhook" ||
+    typeof (body as Record<string, unknown>).update_id !== "undefined" ||
+    req.headers.get("X-Telegram-Bot-Api-Secret-Token") !== null;
+  if (fromTelegram) {
     const secret = req.headers.get("X-Telegram-Bot-Api-Secret-Token") ?? "";
     if (!Deno.env.get("TELEGRAM_WEBHOOK_SECRET") || secret !== Deno.env.get("TELEGRAM_WEBHOOK_SECRET")) {
       return json({ error: "forbidden" }, 403);

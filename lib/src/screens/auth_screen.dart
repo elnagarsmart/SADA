@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../app.dart';
+import '../config.dart';
+import '../open_link.dart';
 import '../theme.dart';
 import '../widgets/background.dart';
 import '../widgets/device_guide.dart';
@@ -23,7 +25,7 @@ class _AuthScreenState extends State<AuthScreen> {
   /// The phone flow is built and waiting on the Telegram bot and the code
   /// table. Until both are live the option stays out of the screen, so nobody
   /// taps a button that cannot work.
-  static const bool _phoneReady = false;
+  static const bool _phoneReady = true;
   final TextEditingController _email = TextEditingController();
   final TextEditingController _code = TextEditingController();
   final TextEditingController _password = TextEditingController();
@@ -503,6 +505,11 @@ class _AuthScreenState extends State<AuthScreen> {
             'الكود بيوصل على بوت صدى في تليجرام. لو رقمك مش مربوط، افتح البوت ودوس «مشاركة رقمي» الأول.',
             textAlign: TextAlign.center,
             style: SadaText.style(size: 11.5, color: SadaColors.muted, height: 1.6),
+          ),
+          TextButton.icon(
+            onPressed: () => openUpdateLink(AppConfig.telegramBotUrl),
+            icon: const Icon(Icons.telegram, size: 18),
+            label: const Text('افتح بوت صدى على تليجرام'),
           ),
         ];
       }

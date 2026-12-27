@@ -27,5 +27,8 @@ class AppConfig {
       'RELEASE_BASE_URL',
       defaultValue: 'https://sada-soot.vercel.app');
 
+  /// The bot that carries the sign-up codes. Public, no secret.
+  static const String telegramBotUrl = 'https://t.me/sada_soot_bot';
+
   static bool get isConfigured => supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
 }
