@@ -54,3 +54,11 @@ if windows_cmake.exists():
         text = re.sub(r"(project\([^\n]+\))", r"\1\nadd_compile_definitions(" + define + ")", text, count=1)
         windows_cmake.write_text(text, encoding="utf-8")
 
+# Flutter Local Notifications requires Java library desugaring on Android.
+if gradle.exists():
+    text = gradle.read_text(encoding="utf-8")
+    if "isCoreLibraryDesugaringEnabled" not in text:
+        text = text.replace("compileOptions {", "compileOptions {\n        isCoreLibraryDesugaringEnabled = true", 1)
+        text += '\n\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")\n}\n'
+        gradle.write_text(text, encoding="utf-8")
+
