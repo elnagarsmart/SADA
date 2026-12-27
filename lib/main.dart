@@ -90,6 +90,10 @@ class _SadaAppState extends State<SadaApp> {
       ),
     );
     final app = MaterialApp(
+      // Colours are read from the palette directly, not from Theme.of, so a
+      // theme swap must snap in one frame; the default cross-fade leaves text
+      // in the old palette over the new ground for a moment.
+      themeAnimationDuration: Duration.zero,
       navigatorKey: navigatorKey,
       navigatorObservers: [SadaNavigatorObserver()],
       title: 'SADA | صدى',

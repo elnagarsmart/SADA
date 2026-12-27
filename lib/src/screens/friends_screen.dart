@@ -44,7 +44,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
       });
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = sadaErrorText(error, 'تعذر تحميل قائمة الأصدقاء.'));
+      setState(() => _error = sadaErrorText(error, 'مش قادرين نحمّل أصدقاءك دلوقتي.'));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -63,7 +63,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
       setState(() => _results = results);
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = sadaErrorText(error, 'تعذر تحميل قائمة الأصدقاء.'));
+      setState(() => _error = sadaErrorText(error, 'مش قادرين نحمّل أصدقاءك دلوقتي.'));
     } finally {
       if (mounted) setState(() => _searching = false);
     }
@@ -74,11 +74,11 @@ class _FriendsScreenState extends State<FriendsScreen> {
       await SadaScope.of(context).friends.sendRequest(profile.id);
       if (!mounted) return;
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('تم إرسال طلب صداقة إلى ${profile.label}.')));
+          .showSnackBar(SnackBar(content: Text('بعتنا طلب صداقة لـ ${profile.label}.')));
       await _load();
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = sadaErrorText(error, 'تعذر تحميل قائمة الأصدقاء.'));
+      setState(() => _error = sadaErrorText(error, 'مش قادرين نحمّل أصدقاءك دلوقتي.'));
     }
   }
 
@@ -88,7 +88,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
       await _load();
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = sadaErrorText(error, 'تعذر تحميل قائمة الأصدقاء.'));
+      setState(() => _error = sadaErrorText(error, 'مش قادرين نحمّل أصدقاءك دلوقتي.'));
     }
   }
 
@@ -103,7 +103,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
       await _load();
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = sadaErrorText(error, 'تعذر تحميل قائمة الأصدقاء.'));
+      setState(() => _error = sadaErrorText(error, 'مش قادرين نحمّل أصدقاءك دلوقتي.'));
     }
   }
 

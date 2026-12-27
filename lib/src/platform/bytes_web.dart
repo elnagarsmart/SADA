@@ -9,7 +9,7 @@ const bool supportsFileDownload = true;
 Future<Uint8List> readFileBytes(String path) async {
   final response = await http.get(Uri.parse(path));
   if (response.statusCode >= 400) {
-    throw StateError('تعذر قراءة الملف الصوتي (${response.statusCode})');
+    throw StateError('مش قادرين نقرا الملف الصوتي (${response.statusCode})');
   }
   return response.bodyBytes;
 }

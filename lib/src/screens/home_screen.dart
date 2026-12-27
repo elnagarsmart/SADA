@@ -194,7 +194,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           _error = null;
         });
       } else {
-        setState(() => _error = sadaErrorText(error, 'تعذر تحميل التسجيلات.'));
+        setState(() => _error = sadaErrorText(error, 'مش قادرين نحمّل تسجيلاتك دلوقتي.'));
       }
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -272,7 +272,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     try {
       final allowed = await _recorder.hasPermission();
       if (!allowed) {
-        _showMessage('يرجى السماح باستخدام الميكروفون من إعدادات الجهاز.');
+        _showMessage('محتاجين إذن المايك. افتح إعدادات الجهاز واسمح لصدى يستخدمه.');
         return;
       }
       var path = '';
@@ -293,7 +293,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       _pulse.repeat();
       _listenToLevels();
     } catch (error) {
-      _showMessage(sadaErrorText(error, 'تعذر بدء التسجيل.'));
+      _showMessage(sadaErrorText(error, 'مش قادرين نبدأ التسجيل.'));
     }
   }
 
@@ -336,7 +336,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       final meta = await _askRecordingMeta();
       await _upload(path, duration: _elapsed.inMilliseconds / 1000, meta: meta);
     } catch (error) {
-      _showMessage(sadaErrorText(error, 'تعذر إيقاف التسجيل.'));
+      _showMessage(sadaErrorText(error, 'مش قادرين نوقف التسجيل.'));
     }
   }
 
@@ -414,7 +414,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         description: (meta ?? const RecordingMeta()).encode(null),
         durationSeconds: duration.round(),
       );
-      _showMessage('تم حفظ التسجيل في حسابك.');
+      _showMessage('التسجيل اتحفظ في حسابك.');
       try {
         final reached = await services.groups.shareToGroups(saved.id);
         if (reached > 0) _showMessage('اتبعت لـ $reached من مجموعاتك.');
@@ -423,7 +423,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       }
       await _refresh();
     } catch (error) {
-      _showMessage(_readable(error, 'تعذر رفع التسجيل'));
+      _showMessage(_readable(error, 'مش قادرين نرفع التسجيل'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -443,7 +443,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         bytes = await readFileBytes(picked.path!);
       }
       if (bytes == null) {
-        _showMessage('تعذر الوصول إلى الملف المحدد.');
+        _showMessage('مش قادرين نوصل للملف ده.');
         return;
       }
       final name = picked.name.replaceFirst(RegExp(r'\.[^.]+$'), '');
@@ -455,10 +455,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         originalFilename: picked.name,
         mimeType: picked.extension == null ? 'audio/mpeg' : 'audio/${picked.extension}',
       );
-      _showMessage('تم استيراد الملف إلى حسابك.');
+      _showMessage('الملف اتضاف لتسجيلاتك.');
       await _refresh();
     } catch (error) {
-      _showMessage(_readable(error, 'تعذر استيراد الملف'));
+      _showMessage(_readable(error, 'مش قادرين نستورد الملف'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -1082,7 +1082,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'مفيش اتصال — دي آخر نسخة محفوظة على الجهاز. '
+                      'مفيش نت — دي آخر نسخة محفوظة على الجهاز. '
                       'التشغيل والتنزيل محتاجين نت.',
                       style: SadaText.style(size: 11.5, color: const Color(0xFFE0BE6A)),
                     ),

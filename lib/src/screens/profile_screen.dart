@@ -74,7 +74,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       });
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = sadaErrorText(error, 'تعذر تحديث البيانات.'));
+      setState(() => _error = sadaErrorText(error, 'مش قادرين نحدّث بياناتك.'));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -135,7 +135,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (mounted) Navigator.of(context).pop();
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = sadaErrorText(error, 'تعذر حذف الحساب.'));
+      setState(() => _error = sadaErrorText(error, 'مش قادرين نحذف الحساب.'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -166,7 +166,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         if (mounted) {
           setState(() {
             _busy = false;
-            _error = 'تعذر الوصول إلى الصورة.';
+            _error = 'مش قادرين نوصل للصورة.';
           });
         }
         return;
@@ -183,11 +183,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (!mounted) return;
       setState(() {
         _avatarUrl = url;
-        _notice = 'تم تحديث الصورة.';
+        _notice = 'الصورة اتحدثت.';
       });
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = sadaErrorText(error, 'تعذر رفع الصورة.'));
+      setState(() => _error = sadaErrorText(error, 'مش قادرين نرفع الصورة.'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -226,11 +226,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (!mounted) return;
       setState(() {
         _username.text = username;
-        _notice = 'تم حفظ التغييرات.';
+        _notice = 'التغييرات اتحفظت.';
       });
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = sadaErrorText(error, 'تعذر تحديث البيانات.'));
+      setState(() => _error = sadaErrorText(error, 'مش قادرين نحدّث بياناتك.'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -258,7 +258,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       });
     } catch (error) {
       if (mounted) {
-        setState(() => _error = sadaErrorText(error, 'تعذر حفظ الصورة.'));
+        setState(() => _error = sadaErrorText(error, 'مش قادرين نحفظ الصورة.'));
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -316,7 +316,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       });
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = sadaErrorText(error, 'تعذر حفظ كلمة السر.'));
+      setState(() => _error = sadaErrorText(error, 'مش قادرين نحفظ كلمة السر.'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

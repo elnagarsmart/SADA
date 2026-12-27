@@ -38,7 +38,7 @@ class _SharedScreenState extends State<SharedScreen> {
       });
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = sadaErrorText(error, 'تعذر تحميل المشاركات.'));
+      setState(() => _error = sadaErrorText(error, 'مش قادرين نحمّل المشاركات دلوقتي.'));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -65,7 +65,7 @@ class _SharedScreenState extends State<SharedScreen> {
       await _load();
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = sadaErrorText(error, 'تعذر تحميل المشاركات.'));
+      setState(() => _error = sadaErrorText(error, 'مش قادرين نحمّل المشاركات دلوقتي.'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

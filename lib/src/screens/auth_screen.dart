@@ -211,7 +211,7 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 
   String _readable(Object error) =>
-      sadaErrorText(error, 'تعذر إكمال الدخول. جرب تاني.');
+      sadaErrorText(error, 'مش قادرين نكمّل الدخول. جرب تاني.');
 
   @override
   Widget build(BuildContext context) {

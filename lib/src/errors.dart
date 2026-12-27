@@ -12,7 +12,7 @@ String sadaErrorText(Object error, String fallback) {
   if (has(['invalid login credentials', 'invalid otp', 'otp expired', 'token has expired'])) {
     return 'الكود غلط أو انتهت صلاحيته. اطلب كود جديد.';
   }
-  if (has(['email not confirmed'])) return 'البريد لسه متأكدش.';
+  if (has(['email not confirmed'])) return 'لسه محتاج تأكد بريدك الأول — ابعت الكود واكتبه.';
   if (has(['rate limit', 'too many', 'over_email_send_rate_limit'])) {
     return 'حاولت كتير في وقت قصير. استنى شوية وجرب تاني.';
   }
@@ -22,9 +22,17 @@ String sadaErrorText(Object error, String fallback) {
   if (has(['timeout', 'timed out'])) return 'السيرفر اتأخر في الرد. جرب تاني.';
   if (has(['jwt', 'not authenticated', '401'])) return 'الجلسة انتهت. سجّل الدخول تاني.';
   if (has(['permission denied', 'row-level security', 'not authorized', '403'])) {
-    return 'مش مسموح بالعملية دي.';
+    return 'مش مسموح تعمل العملية دي على الحساب ده.';
   }
-  if (has(['duplicate key', 'unique', 'already'])) return 'العملية دي متكررة.';
+  if (has(['user already registered', 'already registered'])) {
+    return 'البريد ده عليه حساب بالفعل. سجّل الدخول بدل ما تعمل حساب جديد.';
+  }
+  if (has(['password should be at least', 'password is too short'])) {
+    return 'كلمة السر قصيرة. خليها ٨ حروف على الأقل.';
+  }
+  if (has(['duplicate key', 'unique', 'already'])) {
+    return 'الحاجة دي موجودة بالفعل — جرّب اسم تاني.';
+  }
   return fallback;
 }
 

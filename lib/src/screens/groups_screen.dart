@@ -42,7 +42,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
       });
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = sadaErrorText(error, 'تعذر تحميل المجموعات.'));
+      setState(() => _error = sadaErrorText(error, 'مش قادرين نحمّل مجموعاتك دلوقتي.'));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -170,7 +170,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
       }
       await _load();
     } catch (error) {
-      if (mounted) setState(() => _error = sadaErrorText(error, 'تعذر حفظ المجموعة.'));
+      if (mounted) setState(() => _error = sadaErrorText(error, 'مش قادرين نحفظ المجموعة.'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -194,7 +194,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
       await SadaScope.of(context).groups.remove(group.id);
       await _load();
     } catch (error) {
-      if (mounted) setState(() => _error = sadaErrorText(error, 'تعذر حذف المجموعة.'));
+      if (mounted) setState(() => _error = sadaErrorText(error, 'مش قادرين نحذف المجموعة.'));
     }
   }
 

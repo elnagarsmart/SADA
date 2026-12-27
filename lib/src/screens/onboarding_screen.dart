@@ -112,7 +112,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       widget.onSaved();
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = sadaErrorText(error, 'تعذر إنشاء الحساب. جرب تاني.'));
+      setState(() => _error = sadaErrorText(error, 'مش قادرين نعمل الحساب. جرب تاني.'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

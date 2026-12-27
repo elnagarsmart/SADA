@@ -140,7 +140,7 @@ class _ProfileGateState extends State<_ProfileGate> {
                   children: [
                     Text(
                         sadaErrorText(snapshot.error!,
-                            'تعذر تحميل الملف الشخصي. جرب تاني.'),
+                            'مش قادرين نحمّل ملفك الشخصي. جرب تاني.'),
                         textAlign: TextAlign.center),
                     const SizedBox(height: 16),
                     FilledButton(onPressed: _reload, child: const Text('إعادة المحاولة')),

@@ -43,11 +43,17 @@ jobs:
           SADA_KEYSTORE: ${{ runner.temp }}/keys/sada-release.jks
           SADA_KEY_PROPS: ${{ runner.temp }}/keys/passwords.txt
         run: |
+          # The version comes from pubspec.yaml, never from a literal here:
+          # a hard-coded name once produced an APK stamped 1.0.23 while the
+          # app it shipped from was already past 1.0.26.
+          VERSION=$(sed -n 's/^version: \([0-9.]*\)+.*/\1/p' pubspec.yaml)
+          BUILD=$(sed -n 's/^version: [0-9.]*+\([0-9]*\)/\1/p' pubspec.yaml)
+          echo "building SADA $VERSION ($BUILD)"
           flutter build apk --release \
-            --build-name=1.0.23 --build-number=24 \
+            --build-name="$VERSION" --build-number="$BUILD" \
             --dart-define=SUPABASE_URL=${{ secrets.SADA_SUPABASE_URL }} \
             --dart-define=SUPABASE_ANON_KEY=${{ secrets.SADA_SUPABASE_ANON_KEY }} \
-            --dart-define=APP_VERSION=1.0.23
+            --dart-define=APP_VERSION="$VERSION"
 
       - name: Check the signature
         run: |

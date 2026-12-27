@@ -122,7 +122,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
       });
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = _readable(error, 'تعذر تحميل التسجيل'));
+      setState(() => _error = _readable(error, 'مش قادرين نحمّل التسجيل'));
     }
   }
 
@@ -162,7 +162,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
         });
         return;
       }
-      setState(() => _error = _readable(error, 'تعذر التشغيل'));
+      setState(() => _error = _readable(error, 'مش قادرين نشغّل التسجيل'));
     }
   }
 
@@ -198,7 +198,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
       if (mounted) setState(() => _speed = value);
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = _readable(error, 'تعذر تغيير السرعة'));
+      setState(() => _error = _readable(error, 'مش قادرين نغيّر السرعة'));
     }
   }
 
@@ -226,7 +226,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
         if (mounted) {
           setState(() {
             _busy = false;
-            _error = 'تعذر الوصول إلى الصورة.';
+            _error = 'مش قادرين نوصل للصورة.';
           });
         }
         return;
@@ -239,7 +239,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
       setState(() => _coverUrl = url);
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = _readable(error, 'تعذر حفظ صورة الغلاف'));
+      setState(() => _error = _readable(error, 'مش قادرين نحفظ صورة الغلاف'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -271,7 +271,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
       setState(() {
         _trimStartMs = previousStart;
         _trimEndMs = previousEnd;
-        _error = _readable(error, 'تعذر حفظ المقطع');
+        _error = _readable(error, 'مش قادرين نحفظ المقطع');
       });
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -331,7 +331,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
       if (!mounted) return;
       setState(() {
         _busy = false;
-        _error = sadaErrorText(error, 'تعذر حذف التسجيل.');
+        _error = sadaErrorText(error, 'مش قادرين نحذف التسجيل.');
       });
     }
   }
@@ -342,7 +342,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
     try {
       friends = (await services.friends.load()).where((entry) => entry.isAccepted).toList();
     } catch (error) {
-      setState(() => _error = sadaErrorText(error, 'تعذر تحميل المشاركات.'));
+      setState(() => _error = sadaErrorText(error, 'مش قادرين نحمّل المشاركات دلوقتي.'));
       return;
     }
     if (!mounted) return;
@@ -382,7 +382,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
       );
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = sadaErrorText(error, 'تعذر المشاركة.'));
+      setState(() => _error = sadaErrorText(error, 'مش قادرين نعمل المشاركة.'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -395,7 +395,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
       await _load();
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = sadaErrorText(error, 'تعذر تحميل المشاركات.'));
+      setState(() => _error = sadaErrorText(error, 'مش قادرين نحمّل المشاركات دلوقتي.'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -423,11 +423,11 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
       final path = await saveDownload(bytes, '$_title.$extension');
       final trimmed = _trimStartMs > 0 || _trimEndMs != null;
       _show(trimmed
-          ? 'تم حفظ الملف في: $path — الملف الأصلي كامل، مش المقطع.'
-          : 'تم حفظ الملف في: $path');
+          ? 'الملف اتحفظ في: $path — الأصلي كامل، مش المقطع.'
+          : 'الملف اتحفظ في: $path');
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = _readable(error, 'تعذر التنزيل'));
+      setState(() => _error = _readable(error, 'مش قادرين ننزّل الملف'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -457,7 +457,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
       setState(() => _title = value);
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = sadaErrorText(error, 'تعذر تغيير الاسم.'));
+      setState(() => _error = sadaErrorText(error, 'مش قادرين نغيّر الاسم.'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -494,7 +494,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
       await _load();
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = sadaErrorText(error, 'تعذر تحميل المشاركات.'));
+      setState(() => _error = sadaErrorText(error, 'مش قادرين نحمّل المشاركات دلوقتي.'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -528,7 +528,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
       _showMessage('التسجيل طويل على التفريغ في مرة واحدة.');
     } catch (error) {
       if (!mounted) return;
-      _showMessage(sadaErrorText(error, 'تعذر تفريغ التسجيل.'));
+      _showMessage(sadaErrorText(error, 'مش قادرين نكتب نص التسجيل.'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -541,7 +541,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
       await _load();
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = sadaErrorText(error, 'تعذر حذف النص.'));
+      setState(() => _error = sadaErrorText(error, 'مش قادرين نحذف النص.'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -695,7 +695,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
         });
       });
     } catch (error) {
-      if (mounted) setState(() => _error = sadaErrorText(error, 'تعذر حفظ البيانات.'));
+      if (mounted) setState(() => _error = sadaErrorText(error, 'مش قادرين نحفظ البيانات.'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
