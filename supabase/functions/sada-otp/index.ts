@@ -60,13 +60,27 @@ function json(body: unknown, status = 200): Response {
   });
 }
 
-async function sendTelegram(chatId: number | string, text: string): Promise<boolean> {
+async function sendTelegram(
+  chatId: number | string,
+  text: string,
+  keyboard = false,
+): Promise<boolean> {
   const token = Deno.env.get("TELEGRAM_BOT_TOKEN");
   if (!token) return false;
+  const body: Record<string, unknown> = { chat_id: chatId, text, parse_mode: "HTML" };
+  if (keyboard) {
+    // One tap shares the number, which is the only way the bot learns which
+    // phone belongs to this chat.
+    body.reply_markup = {
+      keyboard: [[{ text: "مشاركة رقمي 📱", request_contact: true }]],
+      resize_keyboard: true,
+      one_time_keyboard: true,
+    };
+  }
   const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ chat_id: chatId, text, parse_mode: "HTML" }),
+    body: JSON.stringify(body),
   });
   return res.ok;
 }
@@ -109,6 +123,7 @@ Deno.serve(async (req) => {
       await sendTelegram(
         chatId,
         "أهلًا بيك في صدى 👋\nعشان نربط رقمك، دوس زر «مشاركة رقمي» تحت.",
+        true,
       );
     }
     return json({ ok: true });
