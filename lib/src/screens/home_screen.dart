@@ -13,6 +13,7 @@ import '../audio_settings.dart';
 import '../models.dart';
 import '../platform/bytes.dart';
 import '../theme.dart';
+import '../widgets/skeleton.dart';
 import '../widgets/avatar.dart';
 import '../widgets/background.dart';
 import '../widgets/glass.dart';
@@ -1111,21 +1112,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             ),
           ),
         if (_loading)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 30),
-            child: Column(
-              children: [
-                const SizedBox(
-                  height: 22,
-                  width: 22,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
-                const SizedBox(height: 12),
-                Text('بنجهّز تسجيلاتك…',
-                    style: SadaText.style(size: 12, color: SadaColors.muted)),
-              ],
-            ),
-          )
+          const SkeletonList(count: 3)
         else if (_mine.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 18),

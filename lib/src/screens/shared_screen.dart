@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../app.dart';
 import '../models.dart';
 import '../theme.dart';
+import '../widgets/skeleton.dart';
 import '../widgets/sada_page_route.dart';
 import 'recording_detail_screen.dart';
 import '../errors.dart';
@@ -87,11 +88,7 @@ class _SharedScreenState extends State<SharedScreen> {
                 if (_error != null)
                   Text(_error!,
                         style: SadaText.style(size: 12.5, color: SadaColors.danger)),
-                if (_loading)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 30),
-                    child: Center(child: CircularProgressIndicator()),
-                  )
+                if (_loading) const SkeletonList(count: 2)
                 else if (_items.isEmpty)
                   Padding(
                     padding: EdgeInsets.symmetric(vertical: 30),
