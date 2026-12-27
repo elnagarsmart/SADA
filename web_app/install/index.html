@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تثبيت صدى — أندرويد وويندوز وآيفون</title>
+<meta name="theme-color" content="#FAF6EC">
+<link rel="icon" href="/favicon.png">
+<style>
+  :root{
+    --paper:#FAF6EC; --paper-2:#F2ECDD; --card:#FFFFFF; --line:#E7DDC7;
+    --green:#0E4D3A; --gold:#B08A3E; --ink:#1C1A14; --muted:#7B7565;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(180deg,var(--paper),var(--paper-2));color:var(--ink);
+       font-family:"IBM Plex Sans Arabic","Segoe UI",system-ui,sans-serif;line-height:1.8}
+  .wrap{max-width:720px;margin:0 auto;padding:28px 20px 64px}
+  header{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+  header img{width:56px;height:56px;border-radius:16px;box-shadow:0 8px 22px rgba(0,0,0,.10)}
+  h1{font-size:26px;margin:0}
+  .lead{color:var(--muted);margin:6px 0 26px;font-size:15px}
+  section{background:var(--card);border-radius:24px;padding:22px;margin-bottom:18px;
+          box-shadow:0 8px 22px rgba(0,0,0,.06)}
+  h2{font-size:19px;margin:0 0 4px}
+  .hint{color:var(--muted);font-size:13.5px;margin:0 0 16px}
+  ol{margin:0;padding-inline-start:20px}
+  li{margin-bottom:10px;font-size:15px}
+  .btn{display:inline-flex;align-items:center;gap:10px;background:var(--green);color:#FDFBF4;
+       text-decoration:none;font-weight:700;font-size:15px;padding:14px 22px;border-radius:18px;margin:6px 8px 6px 0}
+  .btn.alt{background:transparent;color:var(--green);border:1.5px solid var(--green)}
+  .meta{color:var(--muted);font-size:12.5px;margin-top:10px}
+  .note{background:#FFF8E8;border-radius:16px;padding:14px 16px;font-size:13.5px;color:#6b5a2e;margin-top:14px}
+  .shot{width:100%;max-width:300px;display:block;margin:18px auto 4px;border-radius:22px;
+        box-shadow:0 12px 30px rgba(0,0,0,.12)}
+  footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:26px}
+  a{color:var(--green)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="/icons/Icon-192.png" alt="صدى">
+    <div>
+      <h1>تثبيت صدى</h1>
+      <div class="meta">آخر إصدار 1.0.24</div>
+    </div>
+  </header>
+  <p class="lead">صدى شغال على أندرويد وويندوز، وعلى الآيفون من المتصفح من غير تثبيت من المتجر.</p>
+
+  <section>
+    <h2>أندرويد</h2>
+    <p class="hint">ملف واحد بحجم 58 ميجا تقريبًا.</p>
+    <ol>
+      <li>دوس «تنزيل APK» تحت.</li>
+      <li>لما التنزيل يخلص، افتح الملف من الإشعارات أو من «التنزيلات».</li>
+      <li>أندرويد هيقول «التثبيت من مصادر غير معروفة» — دوس «الإعدادات» وفعّل السماح للمتصفح، وبعدين ارجع ودوس تثبيت.</li>
+      <li>افتح صدى، سجّل بإيميلك، وخلاص.</li>
+    </ol>
+    <a class="btn" href="/downloads/sada-android.apk" download>تنزيل APK</a>
+    <div class="meta">الإصدار 1.0.24 · versionCode 25 · 58,580,107 بايت</div>
+    <div class="note">لو عندك نسخة قديمة متثبتة، التحديث بينزل فوقها وبيحافظ على حسابك.</div>
+  </section>
+
+  <section>
+    <h2>ويندوز</h2>
+    <p class="hint">فيه نسختين: مثبّت عادي، أو نسخة محمولة من غير تثبيت.</p>
+    <ol>
+      <li><strong>المثبّت:</strong> نزّل الملف وافتحه، واتبع الخطوات. بيعمل اختصار على سطح المكتب.</li>
+      <li><strong>المحمولة:</strong> نزّل ملف الـZIP، فك ضغطه في أي فولدر، وافتح <code>sada.exe</code> من جواه. مش بتثبت حاجة على الجهاز.</li>
+    </ol>
+    <a class="btn" href="/downloads/sada-windows-setup.exe" download>تنزيل المثبّت</a>
+    <a class="btn alt" href="https://github.com/elnagarsmart/SADA/releases/download/v1.0.24/sada-windows-portable.zip">نسخة محمولة (ZIP)</a>
+    <div class="note">ويندوز ممكن يعرض تحذير «Windows protected your PC» لأن الملف مش موقّع بشهادة مدفوعة. دوس «More info» وبعدين «Run anyway».</div>
+  </section>
+
+  <section>
+    <h2>آيفون وآيباد</h2>
+    <p class="hint">من غير App Store: بتضيف صدى للشاشة الرئيسية من سفاري.</p>
+    <ol>
+      <li>افتح <a href="https://sada-soot.vercel.app/">sada-soot.vercel.app</a> في <strong>سفاري</strong>.</li>
+      <li>دوس زر المشاركة (المربع اللي فيه سهم لفوق).</li>
+      <li>اختار «إضافة إلى الشاشة الرئيسية».</li>
+      <li>افتح صدى من الأيقونة — هيفتح بحجم الشاشة الكامل زي أي تطبيق.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>على الكمبيوتر من غير تثبيت</h2>
+    <p class="hint">نفس التطبيق في المتصفح، ومن غير أي تنزيل.</p>
+    <a class="btn" href="https://sada-soot.vercel.app/">افتح صدى على الويب</a>
+  </section>
+
+  <img class="shot" src="/install/app.png" alt="شاشة صدى">
+
+  <footer>صدى — سجّل صوتك، واحفظ النسخة الأصلية، وشاركها مع اللي تثق فيه.</footer>
+</div>
+</body>
+</html>
