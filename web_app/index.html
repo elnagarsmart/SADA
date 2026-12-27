@@ -141,6 +141,20 @@
       font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif; color: #AEB5D0;
       font-size: 12px; text-align: center; margin: 8px 0 0;
     }
+    #sada-update {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+      display: none; align-items: center; gap: 12px; z-index: 40;
+      padding: 10px 16px; border-radius: 999px; max-width: calc(100vw - 32px);
+      background: #232C51; border: 1px solid #9E8BFF88; color: #F4F5FF;
+      font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif; font-size: 13px;
+      box-shadow: 0 10px 30px #00000066; direction: rtl;
+    }
+    #sada-update.show { display: flex; }
+    #sada-update button {
+      font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+      color: #10172d; background: #9E8BFF; border: 0; border-radius: 999px;
+      padding: 7px 14px;
+    }
   </style>
 </head>
 <body>
@@ -168,12 +182,66 @@
       if (splash) splash.classList.add('hidden');
     });
   </script>
+  <div id="sada-update" role="status">
+    <span>فيه تحديث جديد لصدى</span>
+    <button id="sada-update-btn" type="button">تحديث الآن</button>
+  </div>
   <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', function () {
-        navigator.serviceWorker.register('sw.js').catch(function () {});
-      });
-    }
+    (function () {
+      var box = document.getElementById('sada-update');
+      var btn = document.getElementById('sada-update-btn');
+      var reloading = false;
+
+      function showBanner() { if (box) box.classList.add('show'); }
+
+      function reloadOnce() {
+        if (reloading) return;
+        reloading = true;
+        try {
+          var last = sessionStorage.getItem('sada_reloaded_for') || '';
+          if (last === window.__sadaBuild) return;
+          sessionStorage.setItem('sada_reloaded_for', window.__sadaBuild || 'build');
+        } catch (e) {}
+        location.reload();
+      }
+
+      // Ask a waiting worker to take over, then reload exactly once.
+      function activateWaiting(reg) {
+        var waiting = reg && reg.waiting;
+        if (!waiting) { reloadOnce(); return; }
+        navigator.serviceWorker.addEventListener('controllerchange', reloadOnce, { once: true });
+        waiting.postMessage('SKIP_WAITING');
+      }
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
+            .then(function (reg) {
+              if (reg.waiting && navigator.serviceWorker.controller) showBanner();
+              reg.addEventListener('updatefound', function () {
+                var fresh = reg.installing;
+                if (!fresh) return;
+                fresh.addEventListener('statechange', function () {
+                  if (fresh.state === 'installed' && navigator.serviceWorker.controller) {
+                    showBanner();
+                  }
+                });
+              });
+              if (btn) {
+                btn.addEventListener('click', function () {
+                  btn.textContent = 'بيحدّث…';
+                  activateWaiting(reg);
+                });
+              }
+              // Look for a new build when the tab comes back to the front.
+              document.addEventListener('visibilitychange', function () {
+                if (document.visibilityState === 'visible') reg.update().catch(function () {});
+              });
+            })
+            .catch(function () {});
+        });
+      }
+    })();
   </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
