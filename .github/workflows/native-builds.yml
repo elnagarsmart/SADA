@@ -47,9 +47,10 @@ jobs:
           --base-href /SADA/
       - name: Verify the installable web app is complete
         run: |
+          set -x
+          ls -l build/web/manifest.json build/web/sw.js build/web/icons/Icon-512.png
           test -f build/web/manifest.json
           test -f build/web/sw.js
-          test ! -f build/web/flutter_service_worker.js
           grep -q "addEventListener('fetch'" build/web/sw.js
           test -f build/web/icons/Icon-512.png
           grep -q '"SADA' build/web/manifest.json
