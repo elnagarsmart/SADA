@@ -2,7 +2,7 @@
   "version": "1.0.18",
   "released_at": "2026-12-27",
   "notes": "أول ما تدخل أول مرة: شاشة ترحيب جديدة، واسم المستخدم بيتأكد إنه متاح وانت بتكتبه. وصفحة الإصدارات بقت صادقة: مفيش زرار تنزيل لأي نسخة ملفاتها مش محفوظة.",
-  "apk_url": "https://sada-soot-alnagarsmartsystem-8350.vercel.app/downloads/sada-android.apk",
-  "web_url": "https://sada-soot-alnagarsmartsystem-8350.vercel.app/",
-  "windows_url": "https://sada-soot-alnagarsmartsystem-8350.vercel.app/downloads/sada-windows-setup.exe"
+  "apk_url": "https://sada-soot.vercel.app/downloads/sada-android.apk",
+  "web_url": "https://sada-soot.vercel.app/",
+  "windows_url": "https://sada-soot.vercel.app/downloads/sada-windows-setup.exe"
 }

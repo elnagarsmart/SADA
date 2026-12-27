@@ -95,7 +95,16 @@ class GroupsService {
       }
     }
     if (rows.isEmpty) return 0;
-    await _client.from('recording_shares').insert(rows);
-    return rows.map((row) => row['recipient_id']).toSet().length;
+    final reached = <String>{};
+    for (final row in rows) {
+      try {
+        await _client.from('recording_shares').insert(row);
+        reached.add(row['recipient_id'] as String);
+      } catch (_) {
+        // Someone already has this recording shared with them: that is fine,
+        // the rest of the group still gets it.
+      }
+    }
+    return reached.length;
   }
 }
