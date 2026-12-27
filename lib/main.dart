@@ -8,6 +8,7 @@ import 'src/config.dart';
 import 'src/platform/session.dart';
 import 'src/platform/web_back.dart';
 import 'src/widgets/sada_navigator_observer.dart';
+import 'src/services/notify_prefs.dart';
 import 'src/theme.dart';
 
 Future<void> main() async {
@@ -30,6 +31,7 @@ Future<void> main() async {
     }
   }
   await SadaThemeMode.load();
+  await NotifyPrefs.load();
   runApp(SadaApp(configured: configured));
 }
 

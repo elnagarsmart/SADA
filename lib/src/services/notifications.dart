@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../platform/toast.dart';
+import 'notify_prefs.dart';
 
 /// One thing worth a person's attention, in words ready to show.
 class AppNotification {
@@ -127,6 +128,7 @@ class NotificationCenter {
   /// sees a new share calls this, and the same key never shows twice.
   void announce(AppNotification notification) {
     if (!_seen.add(notification.key)) return;
+    if (!NotifyPrefs.enabled) return;
     if (!_controller.isClosed) _controller.add(notification);
     unawaited(showToast(title: notification.title, body: notification.body));
   }
@@ -134,6 +136,7 @@ class NotificationCenter {
   void _announce(Map<String, dynamic> share) {
     final id = share['id'] as String?;
     if (id == null || !_seen.add(id)) return;
+    if (!NotifyPrefs.enabled) return;
     unawaited(_describe(share).then((notification) {
       if (!_controller.isClosed) _controller.add(notification);
       unawaited(showToast(title: notification.title, body: notification.body));

@@ -13,6 +13,7 @@ import '../widgets/avatar.dart';
 import '../widgets/background.dart';
 import '../errors.dart';
 import '../services/app_lock.dart';
+import '../services/notify_prefs.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -453,6 +454,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       const SizedBox(height: 10),
                       Text(_error!, style: SadaText.style(size: 12.5, color: SadaColors.danger)),
                     ],
+                    const SizedBox(height: 24),
+                    SwitchListTile(
+                      value: NotifyPrefs.enabled,
+                      onChanged: (value) async {
+                        await NotifyPrefs.set(value);
+                        setState(() {});
+                      },
+                      contentPadding: EdgeInsets.zero,
+                      secondary: const Icon(Icons.notifications_active_outlined),
+                      title: const Text('إشعارات المشاركات'),
+                      subtitle: Text('نبّهك أول ما حد يشاركك تسجيل.',
+                          style: SadaText.style(size: 11.5, color: SadaColors.muted)),
+                    ),
                     const SizedBox(height: 24),
                     const ThemePicker(),
                     const SizedBox(height: 24),
