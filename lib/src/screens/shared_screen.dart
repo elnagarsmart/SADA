@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../app.dart';
 import '../models.dart';
 import '../theme.dart';
+import '../widgets/sada_page_route.dart';
 import 'recording_detail_screen.dart';
 import '../errors.dart';
 
@@ -131,7 +132,7 @@ class _SharedScreenState extends State<SharedScreen> {
         onTap: pending
             ? null
             : () async {
-                await Navigator.of(context).push(MaterialPageRoute(
+                await Navigator.of(context).push(SadaPageRoute(
                   builder: (_) => RecordingDetailScreen(recording: recording),
                 ));
                 await _load();

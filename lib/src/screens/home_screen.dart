@@ -19,6 +19,7 @@ import '../widgets/glass.dart';
 import '../widgets/ios_hint.dart';
 import '../widgets/motion.dart';
 import '../widgets/page_body.dart';
+import '../widgets/sada_page_route.dart';
 import 'friends_screen.dart';
 import 'groups_screen.dart';
 import 'profile_screen.dart';
@@ -130,15 +131,22 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     super.dispose();
   }
 
-  Future<void> _refresh() async {
+  /// [quiet] keeps what is on screen while the lists reload, for the return
+  /// from a screen: the spinner there made every step back feel slow.
+  Future<void> _refresh({bool quiet = false}) async {
     if (!mounted) return;
-    setState(() => _loading = true);
+    if (!quiet) setState(() => _loading = true);
     final services = SadaScope.of(context);
     try {
-      final mine = await services.recordings.listMine();
-      final incoming = await services.recordings.listSharedWithMe();
+      final results = await Future.wait([
+        services.recordings.listMine(),
+        services.recordings.listSharedWithMe(),
+        services.profiles.mine(),
+      ]);
+      final mine = results[0] as List<Recording>;
+      final incoming = results[1] as List<Recording>;
+      final profile = results[2] as Profile?;
       unawaited(_loadFriendRequests());
-      final profile = await services.profiles.mine();
       final uid = services.uid;
       if (uid != null) {
         // Best effort: a device that cannot write the cache still shows the list.
@@ -477,7 +485,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
   Future<void> _open(Recording recording) async {
     await Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => RecordingDetailScreen(recording: recording)),
+      SadaPageRoute(builder: (_) => RecordingDetailScreen(recording: recording)),
     );
     await _refresh();
   }
@@ -632,9 +640,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   }
 
   Future<void> _openScreen(Widget screen) async {
-    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
+    await Navigator.of(context).push(SadaPageRoute(builder: (_) => screen));
     if (!mounted) return;
-    await _refresh();
+    await _refresh(quiet: true);
   }
 
   /// The three places a person needs that are not on this list. Named in words,
@@ -753,7 +761,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           GestureDetector(
             onTap: () async {
               await Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const ProfileScreen()),
+                SadaPageRoute(builder: (_) => const ProfileScreen()),
               );
               await _refresh();
             },
@@ -1008,7 +1016,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               ),
               TextButton(
                 onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const SharedScreen()),
+                  SadaPageRoute(builder: (_) => const SharedScreen()),
                 ),
                 child: const Text('الكل'),
               ),
@@ -1163,7 +1171,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       child: ListTile(
         onTap: recording.isPendingShare
             ? () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const SharedScreen()),
+                  SadaPageRoute(builder: (_) => const SharedScreen()),
                 )
             : () => _open(recording),
         leading: CircleAvatar(
