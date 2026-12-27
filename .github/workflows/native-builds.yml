@@ -252,7 +252,9 @@ jobs:
 
   publish:
     name: Publish Android and Windows release assets
-    if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main'
+    # Releases are cut on purpose: only a v* tag publishes assets, so a push to
+    # main never ships half-finished work under a released version number.
+    if: startsWith(github.ref, 'refs/tags/v')
     needs: [android, windows]
     runs-on: ubuntu-latest
     steps:
