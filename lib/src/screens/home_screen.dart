@@ -878,7 +878,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         end: Alignment.bottomLeft,
                         colors: _isRecording
                             ? [SadaColors.danger, const Color(0xFFD93E66)]
-                            : [SadaColors.primary, SadaColors.accent],
+                            : [SadaColors.primary, SadaColors.primary],
                       ),
                       boxShadow: [
                         BoxShadow(
@@ -890,7 +890,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       ],
                     ),
                     child: Icon(_isRecording ? Icons.stop_rounded : Icons.mic_rounded,
-                        color: Colors.white, size: 36),
+                        color: SadaColors.onPrimary, size: 38),
                     ),
                   ),
                 ),
@@ -985,15 +985,18 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          width: 46,
-          height: 46,
+          width: 48,
+          height: 48,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: const Color(0x14FFFFFF),
-            border: Border.all(color: SadaColors.border),
+            color: SadaColors.surface,
+            boxShadow: SadaColors.shadow,
           ),
-          child: Icon(icon,
-              size: 21, color: onTap == null ? SadaColors.muted : Colors.white70),
+          child: Icon(
+            icon,
+            size: 22,
+            color: onTap == null ? SadaColors.muted : SadaColors.primary,
+          ),
         ),
       ),
     );
