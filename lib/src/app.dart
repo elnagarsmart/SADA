@@ -9,6 +9,7 @@ import 'screens/home_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'services/auth_service.dart';
 import 'services/friends_service.dart';
+import 'services/groups_service.dart';
 import 'services/notifications.dart';
 import 'services/offline_cache.dart';
 import 'errors.dart';
@@ -28,6 +29,7 @@ class SadaServices {
         offline = OfflineCache() {
     friends = FriendsService(_client, profiles);
     shares = ShareService(_client, profiles);
+    groups = GroupsService(_client);
   }
 
   final AuthService auth;
@@ -41,6 +43,7 @@ class SadaServices {
   String? get uid => _client.auth.currentUser?.id;
   late final FriendsService friends;
   late final ShareService shares;
+  late final GroupsService groups;
   final SupabaseClient _client;
 }
 

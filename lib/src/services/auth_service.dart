@@ -47,8 +47,8 @@ class AuthService {
     if (value.isEmpty || !value.contains('@')) {
       throw AuthException('اكتب بريد إلكتروني صحيح.');
     }
-    if (password.length < 8) {
-      throw AuthException('كلمة السر لازم ٨ حروف على الأقل.');
+    if (password.trim().length < 6) {
+      throw AuthException('كلمة السر لازم ٦ خانات على الأقل.');
     }
     final response = await _client.auth.signUp(email: value, password: password);
     return response.session != null;
@@ -67,8 +67,8 @@ class AuthService {
   /// Checks the recovery code and sets the new password in one step: the code
   /// creates a session, then the session is what changes the password.
   Future<void> resetWithCode(String email, String code, String password) async {
-    if (password.length < 8) {
-      throw AuthException('كلمة السر لازم ٨ حروف على الأقل.');
+    if (password.trim().length < 6) {
+      throw AuthException('كلمة السر لازم ٦ خانات على الأقل.');
     }
     final response = await _client.auth.verifyOTP(
       type: OtpType.recovery,
@@ -83,8 +83,8 @@ class AuthService {
 
   /// Sets or changes the password for the signed-in account.
   Future<void> changePassword(String password) async {
-    if (password.length < 8) {
-      throw AuthException('كلمة السر لازم ٨ حروف على الأقل.');
+    if (password.trim().length < 6) {
+      throw AuthException('كلمة السر لازم ٦ خانات على الأقل.');
     }
     await _client.auth.updateUser(UserAttributes(password: password));
   }

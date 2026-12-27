@@ -13,12 +13,14 @@ import '../audio_settings.dart';
 import '../models.dart';
 import '../platform/bytes.dart';
 import '../theme.dart';
+import '../widgets/avatar.dart';
 import '../widgets/background.dart';
 import '../widgets/glass.dart';
 import '../widgets/ios_hint.dart';
 import '../widgets/motion.dart';
 import '../widgets/page_body.dart';
 import 'friends_screen.dart';
+import 'groups_screen.dart';
 import 'profile_screen.dart';
 import 'recording_detail_screen.dart';
 import 'shared_screen.dart';
@@ -322,13 +324,69 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         _showMessage('مفيش تسجيل اتحفظ.');
         return;
       }
-      await _upload(path, duration: _elapsed.inMilliseconds / 1000);
+      final meta = await _askRecordingMeta();
+      await _upload(path, duration: _elapsed.inMilliseconds / 1000, meta: meta);
     } catch (error) {
       _showMessage(sadaErrorText(error, 'تعذر إيقاف التسجيل.'));
     }
   }
 
-  Future<void> _upload(String path, {required double duration}) async {
+  /// The three facts he asked for: who collected it, who reads it, and when.
+  /// Skipping is a tap away, and the date starts at today.
+  Future<RecordingMeta?> _askRecordingMeta() async {
+    final collector = TextEditingController();
+    final reader = TextEditingController();
+    final now = DateTime.now();
+    final date = TextEditingController(
+        text: '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}');
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('بيانات التسجيل'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('تقدر تسيبها فاضية وتكتبها بعدين.',
+                style: SadaText.style(size: 11.5, color: SadaColors.muted, height: 1.6)),
+            const SizedBox(height: 12),
+            TextField(
+              controller: collector,
+              decoration: const InputDecoration(labelText: 'اسم الجامع'),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: reader,
+              decoration: const InputDecoration(labelText: 'اسم القارئ'),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: date,
+              textDirection: TextDirection.ltr,
+              decoration: const InputDecoration(labelText: 'التاريخ (سنة-شهر-يوم)'),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('تخطي'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('حفظ'),
+          ),
+        ],
+      ),
+    );
+    if (saved != true) return const RecordingMeta();
+    return RecordingMeta(
+      collector: collector.text,
+      reader: reader.text,
+      recordedOn: date.text,
+    );
+  }
+
+  Future<void> _upload(String path, {required double duration, RecordingMeta? meta}) async {
     setState(() => _busy = true);
     try {
       final bytes = await readFileBytes(path);
@@ -339,14 +397,21 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       final mime = AudioSettings.mimeType;
       final extension = AudioSettings.fileExtension;
       final services = SadaScope.of(context);
-      await services.recordings.upload(
+      final saved = await services.recordings.upload(
         bytes: bytes,
         title: 'تسجيل ${_stamp()}',
         originalFilename: 'sada_${DateTime.now().millisecondsSinceEpoch}.$extension',
         mimeType: mime,
+        description: (meta ?? const RecordingMeta()).encode(null),
         durationSeconds: duration.round(),
       );
       _showMessage('تم حفظ التسجيل في حسابك.');
+      try {
+        final reached = await services.groups.shareToGroups(saved.id);
+        if (reached > 0) _showMessage('اتبعت لـ $reached من مجموعاتك.');
+      } catch (_) {
+        // The recording is saved either way; a failed group send is not fatal.
+      }
       await _refresh();
     } catch (error) {
       _showMessage(_readable(error, 'تعذر رفع التسجيل'));
@@ -590,6 +655,15 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           const SizedBox(width: 10),
           Expanded(
             child: _navTile(
+              icon: Icons.groups_rounded,
+              label: 'المجموعات',
+              badge: 0,
+              onTap: () => _openScreen(const GroupsScreen()),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: _navTile(
               icon: Icons.inbox_rounded,
               label: 'وارد المشاركات',
               badge: _incoming.length,
@@ -719,27 +793,21 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
   Widget _avatar() {
     final path = _profile.avatarPath;
-    if (path != null && path.isNotEmpty) {
+    if (path != null && path.isNotEmpty && !isPresetAvatar(path)) {
       final services = SadaScope.of(context);
       return FutureBuilder<String>(
         future: services.profiles.avatarUrl(path),
         builder: (context, snapshot) {
-          final url = snapshot.data;
-          if (url == null) {
-            return const CircleAvatar(radius: 20, backgroundColor: Color(0x22FFFFFF));
-          }
-          return CircleAvatar(radius: 20, backgroundImage: NetworkImage(url));
+          return SadaAvatar(
+            path: path,
+            imageUrl: snapshot.data,
+            label: _profile.label,
+            radius: 20,
+          );
         },
       );
     }
-    return CircleAvatar(
-      radius: 20,
-      backgroundColor: const Color(0x22FFFFFF),
-      child: Text(
-        _profile.label.substring(0, 1),
-        style: const TextStyle(fontWeight: FontWeight.bold),
-      ),
-    );
+    return SadaAvatar(path: path, label: _profile.label, radius: 20);
   }
 
   Widget _recordPanel() {

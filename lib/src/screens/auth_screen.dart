@@ -344,7 +344,7 @@ class _AuthScreenState extends State<AuthScreen> {
         primary('أنشئ الحساب', _signUp),
         const SizedBox(height: 6),
         Text(
-          '٨ حروف على الأقل. هتلاقي كود تأكيد في بريدك لو المشروع بيطلب تأكيد.',
+          '٦ خانات على الأقل، أرقام أو حروف. هتلاقي كود تأكيد في بريدك لو المشروع بيطلب تأكيد.',
           textAlign: TextAlign.center,
           style: SadaText.style(size: 11.5, color: SadaColors.muted, height: 1.6),
         ),

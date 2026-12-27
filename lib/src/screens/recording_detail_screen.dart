@@ -32,6 +32,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
   bool _playing = false;
   bool _busy = false;
   late String _title = widget.recording.title;
+  late Recording _recording = widget.recording;
   String? _error;
   Duration _position = Duration.zero;
   Duration _total = Duration.zero;
@@ -583,9 +584,126 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
     );
   }
 
+  /// Collector, reader and date, as he asked them to appear with the recording
+  /// and inside any share. The owner can edit them; a recipient only reads.
+  Widget _metaCard(Recording recording) {
+    final meta = recording.meta;
+    final notes = recording.notes.trim();
+    if (meta.isEmpty && notes.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    Widget chip(String label, String value) => Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          decoration: BoxDecoration(
+            color: SadaColors.surfaceSoft,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: SadaColors.border),
+          ),
+          child: Text('$label: $value',
+              style: SadaText.style(size: 11.5, color: SadaColors.text)),
+        );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            if ((meta.collector ?? '').isNotEmpty) chip('الجامع', meta.collector!),
+            if ((meta.reader ?? '').isNotEmpty) chip('القارئ', meta.reader!),
+            if ((meta.recordedOn ?? '').isNotEmpty) chip('التاريخ', meta.recordedOn!),
+          ],
+        ),
+        if (notes.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Text(notes, style: SadaText.style(size: 12, color: SadaColors.muted, height: 1.7)),
+        ],
+        if (recording.isMine) ...[
+          const SizedBox(height: 6),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              onPressed: _busy ? null : () => _editMeta(recording),
+              icon: const Icon(Icons.edit_note_rounded, size: 18),
+              label: const Text('تعديل البيانات'),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Future<void> _editMeta(Recording recording) async {
+    final meta = recording.meta;
+    final collector = TextEditingController(text: meta.collector ?? '');
+    final reader = TextEditingController(text: meta.reader ?? '');
+    final date = TextEditingController(text: meta.recordedOn ?? '');
+    final notes = TextEditingController(text: recording.notes);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('بيانات التسجيل'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: collector,
+                decoration: const InputDecoration(labelText: 'اسم الجامع'),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: reader,
+                decoration: const InputDecoration(labelText: 'اسم القارئ'),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: date,
+                textDirection: TextDirection.ltr,
+                decoration: const InputDecoration(labelText: 'التاريخ'),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: notes,
+                maxLines: 3,
+                decoration: const InputDecoration(labelText: 'ملاحظاتك'),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('إلغاء')),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('حفظ')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    setState(() => _busy = true);
+    try {
+      final services = SadaScope.of(context);
+      final encoded = RecordingMeta(
+        collector: collector.text,
+        reader: reader.text,
+        recordedOn: date.text,
+      ).encode(notes.text);
+      await services.recordings.updateDescription(recording.id, encoded);
+      if (!mounted) return;
+      setState(() {
+        _recording = Recording.fromMap({
+          ...recording.toMap(),
+          'description': encoded,
+        });
+      });
+    } catch (error) {
+      if (mounted) setState(() => _error = sadaErrorText(error, 'تعذر حفظ البيانات.'));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final recording = widget.recording;
+    final recording = _recording;
     return Scaffold(
       appBar: AppBar(
         title: Text(_title, maxLines: 2, overflow: TextOverflow.ellipsis),
@@ -728,6 +846,8 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
                 Text(_error!,
                     style: SadaText.style(size: 12.5, color: SadaColors.danger)),
               ],
+              const SizedBox(height: 14),
+              _metaCard(recording),
               const SizedBox(height: 14),
               _actionRow(recording),
               if (recording.isMine) ...[

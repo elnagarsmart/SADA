@@ -25,7 +25,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   bool _busy = false;
   String? _error;
   String? _usernameState;
+  List<String> _suggestions = const [];
   Timer? _check;
+
+  Future<void> _loadSuggestions(String base) async {
+    final list = await SadaScope.of(context).profiles.suggestUsernames(base);
+    if (!mounted) return;
+    setState(() => _suggestions = list);
+  }
 
   /// Says whether the handle is free while he types, so he does not find out
   /// only after pressing save.
@@ -38,7 +45,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       try {
         final free = await SadaScope.of(context).profiles.isUsernameAvailable(username);
         if (!mounted || _username.text.trim().toLowerCase() != username) return;
-        setState(() => _usernameState = free ? 'متاح ✓' : 'محجوز، جرب غيره');
+        setState(() {
+          _usernameState = free ? 'متاح ✓' : 'محجوز، جرب غيره';
+          if (free) _suggestions = const [];
+        });
+        if (!free) await _loadSuggestions(username);
       } catch (_) {
         // A failed check is not worth a red line; saving checks again anyway.
       }
@@ -84,9 +95,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       final services = SadaScope.of(context);
       final available = await services.profiles.isUsernameAvailable(username);
       if (!available) {
+        await _loadSuggestions(username);
         if (mounted) {
           setState(() {
-            _error = 'اسم المستخدم محجوز. جرب اسم تاني.';
+            _error = 'اسم المستخدم محجوز. اختار واحد من الاقتراحات.';
             _busy = false;
           });
         }
@@ -183,6 +195,28 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                     color: _usernameState!.startsWith('متاح')
                                         ? SadaColors.success
                                         : SadaColors.danger)),
+                          ],
+                          if (_suggestions.isNotEmpty) ...[
+                            const SizedBox(height: 10),
+                            Text('اقتراحات جاهزة',
+                                style: SadaText.style(size: 11.5, color: SadaColors.muted)),
+                            const SizedBox(height: 6),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: [
+                                for (final name in _suggestions)
+                                  ActionChip(
+                                    label: Text('@$name'),
+                                    onPressed: () {
+                                      _username.text = name;
+                                      _usernameState = 'متاح ✓';
+                                      _suggestions = const [];
+                                      setState(() {});
+                                    },
+                                  ),
+                              ],
+                            ),
                           ],
                           const SizedBox(height: 16),
                           Text('الاسم الظاهر',

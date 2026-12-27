@@ -144,6 +144,10 @@ class _SharedScreenState extends State<SharedScreen> {
         subtitle: Text(
           [
             if (!pending) recording.durationText,
+            if (!pending && (recording.meta.collector ?? '').isNotEmpty)
+              'الجامع: ${recording.meta.collector}',
+            if (!pending && (recording.meta.reader ?? '').isNotEmpty)
+              'القارئ: ${recording.meta.reader}',
             if (recording.canDownload) 'تنزيل مسموح',
             if (recording.canViewTranscript) 'نص مسموح',
           ].where((value) => value.isNotEmpty).join(' • '),

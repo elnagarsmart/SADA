@@ -91,6 +91,15 @@ class RecordingsService {
     return result;
   }
 
+  /// Rewrites the notes block of a recording (the collector, reader and date
+  /// live inside it), leaving the audio untouched.
+  Future<void> updateDescription(String id, String description) async {
+    await _client.from('recordings').update({
+      'description': description,
+      'updated_at': DateTime.now().toUtc().toIso8601String(),
+    }).eq('id', id);
+  }
+
   /// The length stored with a recording, read fresh from its row: a screen can
   /// be handed an object that was built without it.
   Future<int?> durationOf(String id) async {
@@ -112,6 +121,7 @@ class RecordingsService {
     required String originalFilename,
     required String mimeType,
     int? durationSeconds,
+    String? description,
   }) async {
     final uid = _uid;
     final id = _uuid.v4();
@@ -130,6 +140,7 @@ class RecordingsService {
       'file_size': bytes.length,
       'storage_path': storagePath,
       'duration_seconds': durationSeconds,
+      if ((description ?? '').trim().isNotEmpty) 'description': description!.trim(),
     };
 
     final inserted = await _client.from('recordings').insert(row).select().single();

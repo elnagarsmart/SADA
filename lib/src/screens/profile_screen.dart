@@ -7,6 +7,7 @@ import '../config.dart';
 import '../platform/bytes.dart';
 import '../platform/biometrics.dart';
 import '../theme.dart';
+import '../widgets/avatar.dart';
 import '../widgets/background.dart';
 import '../errors.dart';
 import '../services/app_lock.dart';
@@ -26,6 +27,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   String? _error;
   String? _notice;
   String? _avatarUrl;
+  String? _avatarPath;
   bool _bioSupported = false;
   bool _bioOn = false;
 
@@ -48,7 +50,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       final profile = await services.profiles.mine();
       String? url;
       final path = profile?.avatarPath;
-      if (path != null && path.isNotEmpty) {
+      if (path != null && path.isNotEmpty && !isPresetAvatar(path)) {
         try {
           url = await services.profiles.avatarUrl(path);
         } catch (_) {
@@ -62,6 +64,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       setState(() {
         _username.text = profile?.username ?? '';
         _displayName.text = profile?.displayName ?? '';
+        _avatarPath = path;
         _avatarUrl = url;
         _bioSupported = supported;
         _bioOn = bioOn;
@@ -231,15 +234,32 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _avatar() {
-    final url = _avatarUrl;
-    if (url != null && url.isNotEmpty) {
-      return CircleAvatar(radius: 34, backgroundImage: NetworkImage(url));
-    }
-    return const CircleAvatar(
+    return SadaAvatar(
+      path: _avatarPath,
+      imageUrl: _avatarUrl,
+      label: _displayName.text,
       radius: 34,
-      backgroundColor: Color(0x33171D37),
-      child: Icon(Icons.person_outline_rounded, size: 30),
     );
+  }
+
+  Future<void> _pickPreset(int index) async {
+    setState(() => _busy = true);
+    try {
+      await SadaScope.of(context).profiles.setPresetAvatar(index);
+      if (!mounted) return;
+      setState(() {
+        _avatarPath = presetAvatarPath(index);
+        _avatarUrl = null;
+        _notice = 'الصورة اتغيرت.';
+        _error = null;
+      });
+    } catch (error) {
+      if (mounted) {
+        setState(() => _error = sadaErrorText(error, 'تعذر حفظ الصورة.'));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   /// Sets a password, or replaces the one he has. Recovery lives on the sign-in
@@ -254,7 +274,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('٨ حروف على الأقل. لو مالكش كلمة سر، دي هتكون الأولى.',
+            Text('٦ خانات على الأقل، أرقام أو حروف. لو مالكش كلمة سر، دي هتكون الأولى.',
                 style: SadaText.style(size: 12, color: SadaColors.muted, height: 1.6)),
             const SizedBox(height: 12),
             TextField(
@@ -358,6 +378,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           ),
                         ),
                       ],
+                    ),
+                    const SizedBox(height: 12),
+                    Text('صور جاهزة',
+                        style: SadaText.style(size: 12.5, weight: 600)),
+                    const SizedBox(height: 8),
+                    AvatarPresetPicker(
+                      selected: _avatarPath,
+                      busy: _busy,
+                      onPick: _pickPreset,
                     ),
                     const SizedBox(height: 14),
                     TextField(

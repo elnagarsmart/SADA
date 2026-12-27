@@ -1,3 +1,4 @@
+import 'dart:convert';
 const String _arabicDigitsMap = '٠١٢٣٤٥٦٧٨٩';
 
 String _arabicDigits(String value) {
@@ -41,6 +42,92 @@ class Profile {
       avatarPath: map['avatar_path'] as String?,
     );
   }
+}
+
+/// The extra facts he wants next to a recording: who collected it, who reads
+/// it, and when. They ride inside the description behind a marker so the
+/// database needs no new column, and anything he typed himself stays first.
+class RecordingMeta {
+  const RecordingMeta({this.collector, this.reader, this.recordedOn});
+
+  final String? collector;
+  final String? reader;
+  final String? recordedOn;
+
+  static const String marker = '\n\n⟦sada-meta⟧';
+
+  bool get isEmpty =>
+      (collector ?? '').trim().isEmpty &&
+      (reader ?? '').trim().isEmpty &&
+      (recordedOn ?? '').trim().isEmpty;
+
+  String encode(String? userText) {
+    final text = (userText ?? '').trim();
+    if (isEmpty) return text;
+    final json = {
+      if ((collector ?? '').trim().isNotEmpty) 'collector': collector!.trim(),
+      if ((reader ?? '').trim().isNotEmpty) 'reader': reader!.trim(),
+      if ((recordedOn ?? '').trim().isNotEmpty) 'recorded_on': recordedOn!.trim(),
+    };
+    return '$text$marker${jsonEncode(json)}';
+  }
+
+  static String userTextOf(String? description) {
+    final value = description ?? '';
+    final at = value.indexOf(marker);
+    return at == -1 ? value : value.substring(0, at);
+  }
+
+  static RecordingMeta parse(String? description) {
+    final value = description ?? '';
+    final at = value.indexOf(marker);
+    if (at == -1) return const RecordingMeta();
+    try {
+      final map = jsonDecode(value.substring(at + marker.length));
+      if (map is! Map) return const RecordingMeta();
+      return RecordingMeta(
+        collector: (map['collector'] as String?)?.trim(),
+        reader: (map['reader'] as String?)?.trim(),
+        recordedOn: (map['recorded_on'] as String?)?.trim(),
+      );
+    } catch (_) {
+      return const RecordingMeta();
+    }
+  }
+}
+
+/// A saved set of people: every new recording goes to the whole group, so he
+/// picks the audience once instead of person by person.
+class ShareGroup {
+  const ShareGroup({
+    required this.id,
+    required this.name,
+    required this.memberIds,
+    this.autoShare = true,
+    this.canDownload = true,
+    this.canViewTranscript = true,
+    this.canReshare = false,
+  });
+
+  final String id;
+  final String name;
+  final List<String> memberIds;
+  final bool autoShare;
+  final bool canDownload;
+  final bool canViewTranscript;
+  final bool canReshare;
+
+  factory ShareGroup.fromMap(Map<String, dynamic> map) => ShareGroup(
+        id: map['id'] as String,
+        name: (map['name'] as String?) ?? 'مجموعة',
+        memberIds: ((map['member_ids'] as List?) ?? const [])
+            .map((value) => value.toString())
+            .toList(),
+        autoShare: (map['auto_share'] as bool?) ?? true,
+        canDownload: (map['can_download'] as bool?) ?? true,
+        canViewTranscript: (map['can_view_transcript'] as bool?) ?? true,
+        canReshare: (map['can_reshare'] as bool?) ?? false,
+      );
 }
 
 class Recording {
@@ -90,6 +177,12 @@ class Recording {
   final bool canViewTranscript;
 
   bool get isMine => shareId == null;
+
+  /// What he typed himself, without the metadata block.
+  String get notes => RecordingMeta.userTextOf(description);
+
+  /// Collector, reader and date, when the recording carries them.
+  RecordingMeta get meta => RecordingMeta.parse(description);
   bool get isPendingShare => shareStatus == 'pending';
 
   /// Empty when the length is not known yet: a pending share has no readable

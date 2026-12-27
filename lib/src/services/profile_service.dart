@@ -62,6 +62,42 @@ class ProfileService {
     return path;
   }
 
+  /// Three free handles close to the one he wanted, so a taken name is a
+  /// choice instead of a dead end.
+  Future<List<String>> suggestUsernames(String base) async {
+    final clean = base.toLowerCase().replaceAll(RegExp(r'[^a-z0-9_]'), '');
+    final root = clean.isEmpty ? 'sada' : clean;
+    final candidates = <String>[
+      '$root${DateTime.now().year % 100}',
+      '${root}_sada',
+      '${root}1',
+      '${root}_s',
+      '${root}7',
+      '${root}22',
+    ];
+    final free = <String>[];
+    for (final candidate in candidates) {
+      if (free.length >= 3) break;
+      if (candidate.length < 3) continue;
+      try {
+        if (await isUsernameAvailable(candidate)) free.add(candidate);
+      } catch (_) {
+        // Skip a candidate we cannot check; the others still count.
+      }
+    }
+    return free;
+  }
+
+  /// A ready-made picture instead of an upload; same column, a `preset:` value.
+  Future<void> setPresetAvatar(int index) async {
+    final uid = _uid;
+    if (uid == null) throw StateError('لازم تسجل دخول الأول.');
+    await _client.from('profiles').update({
+      'avatar_path': 'preset:$index',
+      'updated_at': DateTime.now().toUtc().toIso8601String(),
+    }).eq('id', uid);
+  }
+
   Future<String> avatarUrl(String path, {int seconds = 3600}) {
     return Storage.covers(_client).signedUrl(path, seconds: seconds);
   }
