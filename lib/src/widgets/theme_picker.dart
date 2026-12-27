@@ -9,7 +9,6 @@ class ThemePicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final selected = SadaThemeMode.id.value;
     return ValueListenableBuilder<SadaThemeId>(
       valueListenable: SadaThemeMode.id,
       builder: (context, value, _) {
