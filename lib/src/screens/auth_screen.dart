@@ -24,6 +24,7 @@ class _AuthScreenState extends State<AuthScreen> {
   final TextEditingController _code = TextEditingController();
   final TextEditingController _password = TextEditingController();
   final TextEditingController _passwordAgain = TextEditingController();
+  final TextEditingController _phone = TextEditingController();
   _Mode _mode = _Mode.code;
   bool _codeStage = false;
   bool _obscure = true;
@@ -37,6 +38,7 @@ class _AuthScreenState extends State<AuthScreen> {
     _code.dispose();
     _password.dispose();
     _passwordAgain.dispose();
+    _phone.dispose();
     super.dispose();
   }
 
@@ -49,6 +51,7 @@ class _AuthScreenState extends State<AuthScreen> {
       _code.clear();
       _password.clear();
       _passwordAgain.clear();
+      _phone.clear();
     });
   }
 
@@ -78,8 +81,19 @@ class _AuthScreenState extends State<AuthScreen> {
         });
       });
 
-  Future<void> _verify() => _run(
-      () => SadaScope.of(context).auth.verifyEmailCode(_email.text, _code.text));
+  Future<void> _verify() => _run(() async {
+    final auth = SadaScope.of(context).auth;
+    if (_mode == _Mode.signup) {
+      await auth.confirmSignupCode(_email.text, _code.text);
+      if (!mounted) return;
+      setState(() {
+        _codeStage = false;
+        _code.clear();
+      });
+      return;
+    }
+    await auth.verifyEmailCode(_email.text, _code.text);
+  });
 
   Future<void> _signUp() async {
     if (_password.text != _passwordAgain.text) {
@@ -88,13 +102,16 @@ class _AuthScreenState extends State<AuthScreen> {
     }
     await _run(() async {
       final signedIn =
-          await SadaScope.of(context).auth.signUp(_email.text, _password.text);
+          await SadaScope.of(context)
+              .auth
+              .signUp(_email.text, _password.text, phone: _phone.text);
       if (!mounted || signedIn) return;
-      // The project confirms by email link, so the account is ready once the
-      // link is opened; sending him straight to the password form saves a step.
+      // The project sends a six-digit code as well as the link, so the code
+      // step is shown straight away; the link keeps working for anyone who
+      // opens the mail on another device.
       setState(() {
-        _mode = _Mode.password;
-        _info = 'بعتنا رسالة تأكيد على بريدك. افتح اللينك اللي جواها، وبعد كده ادخل بكلمة السر.';
+        _codeStage = true;
+        _info = 'بعتنا كود التأكيد على بريدك. اكتبه تحت عشان نفعّل الحساب، أو دوس على اللينك اللي في الرسالة.';
       });
     });
   }
@@ -342,6 +359,17 @@ class _AuthScreenState extends State<AuthScreen> {
         passwordField(_password, 'كلمة السر'),
         const SizedBox(height: 12),
         passwordField(_passwordAgain, 'كلمة السر مرة تانية'),
+        const SizedBox(height: 12),
+        TextField(
+          controller: _phone,
+          keyboardType: TextInputType.phone,
+          textDirection: TextDirection.ltr,
+          decoration: const InputDecoration(
+            labelText: 'رقم الموبايل (اختياري)',
+            prefixIcon: Icon(Icons.phone_iphone_rounded),
+            helperText: 'بنسجله مع حسابك عشان تقدر تلاقيه بسهولة',
+          ),
+        ),
         const SizedBox(height: 16),
         primary('أنشئ الحساب', _signUp),
         const SizedBox(height: 6),

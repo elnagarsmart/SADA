@@ -42,7 +42,7 @@ class AuthService {
   /// Creates an account. Supabase answers with a session when the project
   /// signs people in straight away, and with no session when it wants the
   /// emailed code first; the caller shows the code step in that case.
-  Future<bool> signUp(String email, String password) async {
+  Future<bool> signUp(String email, String password, {String? phone}) async {
     final value = email.trim();
     if (value.isEmpty || !value.contains('@')) {
       throw AuthException('اكتب بريد إلكتروني صحيح.');
@@ -50,8 +50,33 @@ class AuthService {
     if (password.trim().length < 6) {
       throw AuthException('كلمة السر لازم ٦ خانات على الأقل.');
     }
-    final response = await _client.auth.signUp(email: value, password: password);
+    final digits = (phone ?? '').replaceAll(RegExp(r'[^0-9+]'), '');
+    final response = await _client.auth.signUp(
+      email: value,
+      password: password,
+      data: digits.isEmpty ? null : {'phone': digits},
+    );
     return response.session != null;
+  }
+
+  /// Confirms a brand-new account with the code from the signup email.
+  /// Supabase issues those tokens as type=signup; some projects answer to the
+  /// generic email type instead, so the second one is the fallback.
+  Future<void> confirmSignupCode(String email, String code) async {
+    final value = email.trim();
+    final token = code.trim();
+    if (token.length < 6) throw AuthException('اكتب الكود اللي في الرسالة.');
+    AuthResponse response;
+    try {
+      response = await _client.auth
+          .verifyOTP(type: OtpType.signup, email: value, token: token);
+    } on AuthException {
+      response = await _client.auth
+          .verifyOTP(type: OtpType.email, email: value, token: token);
+    }
+    if (response.session == null) {
+      throw AuthException('الكود مش مقبول. جرب تاني أو اطلب كود جديد.');
+    }
   }
 
   /// Sends the recovery code through SADA's own SMTP. The mail template
