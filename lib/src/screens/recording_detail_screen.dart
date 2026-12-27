@@ -740,7 +740,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
                     if (_audioMissing)
                       Column(
                         children: [
-                          const Icon(Icons.cloud_off_rounded,
+                          Icon(Icons.cloud_off_rounded,
                               size: 34, color: SadaColors.muted),
                           const SizedBox(height: 8),
                           Text(
@@ -772,7 +772,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
                       // line the two clock values swap places and read backwards.
                       textDirection: TextDirection.ltr,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(color: SadaColors.muted, fontSize: 12),
+                      style: TextStyle(color: SadaColors.muted, fontSize: 12),
                     ),
                     const SizedBox(height: 12),
                     Wrap(
@@ -817,7 +817,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
                           child: Text(
                             'المقطع من ${_clock(_trimStartMs)} إلى ${_clock(_trimEndOrDefault)}',
                             textDirection: TextDirection.ltr,
-                            style: const TextStyle(color: SadaColors.muted, fontSize: 11.5),
+                            style: TextStyle(color: SadaColors.muted, fontSize: 11.5),
                           ),
                         ),
                         Padding(
@@ -835,7 +835,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
                         recording.canDownload
                             ? 'مشاركة من صاحب التسجيل — الاستماع والتنزيل مسموح'
                             : 'مشاركة من صاحب التسجيل — الاستماع فقط',
-                        style: const TextStyle(color: SadaColors.muted, fontSize: 11),
+                        style: TextStyle(color: SadaColors.muted, fontSize: 11),
                       ),
                     ],
                   ],
@@ -924,7 +924,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(segment.stamp,
-                              style: const TextStyle(color: SadaColors.accent, fontSize: 12)),
+                              style: TextStyle(color: SadaColors.accent, fontSize: 12)),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Column(
@@ -949,7 +949,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
                             padding: EdgeInsets.zero,
                             constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
                             onPressed: _busy ? null : () => _deleteSegment(segment.id),
-                            icon: const Icon(Icons.close, color: SadaColors.muted),
+                            icon: Icon(Icons.close, color: SadaColors.muted),
                           ),
                         ],
                       ),

@@ -138,7 +138,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         height: 64,
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(22),
-                          gradient: const LinearGradient(
+                          gradient: LinearGradient(
                             begin: Alignment.topRight,
                             end: Alignment.bottomLeft,
                             colors: [SadaColors.primary, SadaColors.accent],

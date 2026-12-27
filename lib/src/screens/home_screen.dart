@@ -209,10 +209,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     messenger.clearMaterialBanners();
     messenger.showMaterialBanner(MaterialBanner(
       backgroundColor: SadaColors.surface,
-      leading: const Icon(Icons.notifications_active_outlined, color: SadaColors.accent),
+      leading: Icon(Icons.notifications_active_outlined, color: SadaColors.accent),
       content: Text(
         '${notification.title}: ${notification.body}',
-        style: const TextStyle(color: SadaColors.text),
+        style: TextStyle(color: SadaColors.text),
       ),
       actions: [
         TextButton(
@@ -531,7 +531,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         children: [
           Row(
             children: [
-              const Icon(Icons.system_update_alt_rounded, size: 18, color: SadaColors.accent),
+              Icon(Icons.system_update_alt_rounded, size: 18, color: SadaColors.accent),
               const SizedBox(width: 8),
               Expanded(
                 child: Text('تحديث متاح — الإصدار ${update.version}',

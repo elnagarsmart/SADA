@@ -7,6 +7,7 @@ import '../config.dart';
 import '../platform/bytes.dart';
 import '../platform/biometrics.dart';
 import '../theme.dart';
+import '../widgets/theme_picker.dart';
 import '../widgets/avatar.dart';
 import '../widgets/background.dart';
 import '../errors.dart';
@@ -377,7 +378,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.info_outline_rounded,
+                        Icon(Icons.info_outline_rounded,
                             size: 16, color: SadaColors.muted),
                         const SizedBox(width: 6),
                         Text('إصدار التطبيق',
@@ -451,7 +452,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       const SizedBox(height: 10),
                       Text(_error!, style: SadaText.style(size: 12.5, color: SadaColors.danger)),
                     ],
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 24),
+                    const ThemePicker(),
+                    const SizedBox(height: 24),
                     OutlinedButton.icon(
                       onPressed: _busy ? null : _changePassword,
                       icon: const Icon(Icons.lock_reset_rounded),

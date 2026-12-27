@@ -239,7 +239,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
                         children: [
                           Row(
                             children: [
-                              const Icon(Icons.groups_rounded, color: SadaColors.accent),
+                              Icon(Icons.groups_rounded, color: SadaColors.accent),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(group.name,

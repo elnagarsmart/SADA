@@ -1,22 +1,235 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-/// SADA's own palette: violet accent with a cool cyan light, on a deep night
-/// background. Deliberately not shared with any other app.
+/// SADA's identity, chosen with Marwan: warm paper, deep green and a gold
+/// thread — the feel of a mushaf page rather than a generic app. One shape,
+/// two palettes: a light one for the day and a warm dark one for night.
+class SadaPalette {
+  const SadaPalette({
+    required this.background,
+    required this.backgroundSoft,
+    required this.surface,
+    required this.surfaceSoft,
+    required this.border,
+    required this.edgeLight,
+    required this.primary,
+    required this.onPrimary,
+    required this.accent,
+    required this.text,
+    required this.muted,
+    required this.danger,
+    required this.success,
+  });
+
+  final Color background;
+  final Color backgroundSoft;
+  final Color surface;
+  final Color surfaceSoft;
+  final Color border;
+  final Color edgeLight;
+  final Color primary;
+  final Color onPrimary;
+  final Color accent;
+  final Color text;
+  final Color muted;
+  final Color danger;
+  final Color success;
+}
+
+class SadaPalettes {
+  const SadaPalettes._();
+
+  /// (أ) iPhone-clean: light grey ground, white cards, one blue.
+  static const SadaPalette clean = SadaPalette(
+    background: Color(0xFFF2F2F7),
+    backgroundSoft: Color(0xFFEDEDF2),
+    surface: Color(0xFFFFFFFF),
+    surfaceSoft: Color(0xFFF7F7FA),
+    border: Color(0xFFE3E3EA),
+    edgeLight: Color(0xFF0A6CFF),
+    primary: Color(0xFF0A6CFF),
+    onPrimary: Color(0xFFFFFFFF),
+    accent: Color(0xFF0A6CFF),
+    text: Color(0xFF101014),
+    muted: Color(0xFF8A8A94),
+    danger: Color(0xFFD1372B),
+    success: Color(0xFF2E9E63),
+  );
+
+  /// (ب) iPhone night: true black, #1C1C1E cards, the same single blue.
+  static const SadaPalette night = SadaPalette(
+    background: Color(0xFF000000),
+    backgroundSoft: Color(0xFF0A0A0C),
+    surface: Color(0xFF1C1C1E),
+    surfaceSoft: Color(0xFF242427),
+    border: Color(0xFF2C2C2E),
+    edgeLight: Color(0xFF0A84FF),
+    primary: Color(0xFF0A84FF),
+    onPrimary: Color(0xFFFFFFFF),
+    accent: Color(0xFF0A84FF),
+    text: Color(0xFFF5F5F7),
+    muted: Color(0xFF9A9AA2),
+    danger: Color(0xFFFF6B63),
+    success: Color(0xFF32D583),
+  );
+
+  /// Paper: cream ground, white cards, deep green as the one strong colour and
+  /// gold only as a thread (numbers, small marks, the app name).
+  static const SadaPalette light = SadaPalette(
+    background: Color(0xFFFAF6EC),
+    backgroundSoft: Color(0xFFF2ECDD),
+    surface: Color(0xFFFFFFFF),
+    surfaceSoft: Color(0xFFFDFAF2),
+    border: Color(0xFFE7DDC7),
+    edgeLight: Color(0xFF0E4D3A),
+    primary: Color(0xFF0E4D3A),
+    onPrimary: Color(0xFFFDFBF4),
+    accent: Color(0xFFB08A3E),
+    text: Color(0xFF1C1A14),
+    muted: Color(0xFF7B7565),
+    danger: Color(0xFFA9342B),
+    success: Color(0xFF2C6B52),
+  );
+
+  /// The same warmth at night: olive-black ground, deep green surfaces, gold
+  /// kept for numbers and the app name. Never neon, never pure black on white.
+  static const SadaPalette dark = SadaPalette(
+    background: Color(0xFF14150F),
+    backgroundSoft: Color(0xFF1A1C15),
+    surface: Color(0xFF212419),
+    surfaceSoft: Color(0xFF272B20),
+    border: Color(0xFF34382A),
+    edgeLight: Color(0xFFC9A45E),
+    primary: Color(0xFF2C7A5E),
+    onPrimary: Color(0xFFF6F3E8),
+    accent: Color(0xFFD2AC63),
+    text: Color(0xFFF3EFE2),
+    muted: Color(0xFFA9A491),
+    danger: Color(0xFFE2897C),
+    success: Color(0xFF7FC9A6),
+  );
+}
+
+/// The three looks Marwan picked. Each one is a whole theme — ground, cards,
+/// one accent, type, corners and spacing — not a recolour of the same screen.
+enum SadaThemeId { clean, night, quran }
+
+class SadaThemeSet {
+  const SadaThemeSet({
+    required this.id,
+    required this.label,
+    required this.hint,
+    required this.palette,
+    required this.amiriDisplay,
+    required this.radius,
+    required this.pagePadding,
+    required this.cardGap,
+  });
+
+  final SadaThemeId id;
+  final String label;
+  final String hint;
+  final SadaPalette palette;
+
+  /// The warm reading theme sets titles in Amiri; the two iPhone looks stay
+  /// entirely in IBM Plex Sans Arabic.
+  final bool amiriDisplay;
+  final double radius;
+  final double pagePadding;
+  final double cardGap;
+
+  bool get isDark => palette == SadaPalettes.night;
+}
+
+class SadaThemes {
+  const SadaThemes._();
+
+  static const SadaThemeSet clean = SadaThemeSet(
+    id: SadaThemeId.clean,
+    label: 'فاتح',
+    hint: 'نظيف زي الآيفون: رمادي فاتح وكروت بيضاء',
+    palette: SadaPalettes.clean,
+    amiriDisplay: false,
+    radius: 24,
+    pagePadding: 20,
+    cardGap: 14,
+  );
+
+  static const SadaThemeSet night = SadaThemeSet(
+    id: SadaThemeId.night,
+    label: 'غامق',
+    hint: 'أسود هادي للمتابعة بالليل',
+    palette: SadaPalettes.night,
+    amiriDisplay: false,
+    radius: 24,
+    pagePadding: 20,
+    cardGap: 14,
+  );
+
+  static const SadaThemeSet quran = SadaThemeSet(
+    id: SadaThemeId.quran,
+    label: 'قرآني',
+    hint: 'كريمي وأخضر غامق ولمسة ذهبي',
+    palette: SadaPalettes.light,
+    amiriDisplay: true,
+    radius: 26,
+    pagePadding: 22,
+    cardGap: 16,
+  );
+
+  static const List<SadaThemeSet> all = [quran, clean, night];
+
+  static SadaThemeSet byId(SadaThemeId id) {
+    switch (id) {
+      case SadaThemeId.clean:
+        return clean;
+      case SadaThemeId.night:
+        return night;
+      case SadaThemeId.quran:
+        return quran;
+    }
+  }
+
+  static SadaThemeSet get current => _current;
+  static SadaThemeSet _current = quran;
+
+  static void activate(SadaThemeSet set) {
+    _current = set;
+    SadaColors.palette = set.palette;
+  }
+}
+
+/// Every screen reads its colours from here, so switching the palette switches
+/// the whole app without touching a single screen.
 class SadaColors {
   const SadaColors._();
 
-  static const Color background = Color(0xFF070B16);
-  static const Color backgroundSoft = Color(0xFF0C1222);
-  static const Color surface = Color(0xB3141B2E);
-  static const Color surfaceSoft = Color(0x99121827);
-  static const Color border = Color(0x33FFFFFF);
-  static const Color edgeLight = Color(0x66C9C2FF);
-  static const Color primary = Color(0xFF8C7BFF);
-  static const Color accent = Color(0xFF4FD1E0);
-  static const Color text = Color(0xFFF4F5FF);
-  static const Color muted = Color(0xFFA6AECB);
-  static const Color danger = Color(0xFFFF7089);
-  static const Color success = Color(0xFF54D6A4);
+  static SadaPalette _palette = SadaPalettes.light;
+
+  static SadaPalette get palette => _palette;
+  static set palette(SadaPalette value) => _palette = value;
+
+  static Color get background => _palette.background;
+  static Color get backgroundSoft => _palette.backgroundSoft;
+  static Color get surface => _palette.surface;
+  static Color get surfaceSoft => _palette.surfaceSoft;
+  static Color get border => _palette.border;
+  static Color get edgeLight => _palette.edgeLight;
+  static Color get primary => _palette.primary;
+  static Color get onPrimary => _palette.onPrimary;
+  static Color get accent => _palette.accent;
+  static Color get text => _palette.text;
+  static Color get muted => _palette.muted;
+  static Color get danger => _palette.danger;
+  static Color get success => _palette.success;
+
+  /// The soft shadow that lifts a card off the paper: barely there, wide, warm.
+  static List<BoxShadow> get shadow => _palette == SadaPalettes.dark
+      ? const [BoxShadow(color: Color(0x33000000), blurRadius: 22, offset: Offset(0, 8))]
+      : const [BoxShadow(color: Color(0x14000000), blurRadius: 22, offset: Offset(0, 8))];
+
+  /// A hairline for the rare place a card needs an edge; most cards have none.
+  static Border? get hairline => _palette == SadaPalettes.dark ? null : null;
 }
 
 /// Two families, one job each: Amiri carries the voice (screen titles, the app
@@ -41,8 +254,8 @@ class SadaText {
   static TextStyle style({
     required double size,
     double weight = 400,
-    Color color = SadaColors.text,
-    double height = 1.55,
+    Color? color,
+    double height = 1.6,
     double? letterSpacing,
   }) {
     return TextStyle(
@@ -50,7 +263,7 @@ class SadaText {
       fontSize: size,
       fontWeight: _weight(weight),
       height: height,
-      color: color,
+      color: color ?? SadaColors.text,
       letterSpacing: letterSpacing,
     );
   }
@@ -60,33 +273,33 @@ class SadaText {
   static TextStyle display({
     required double size,
     double weight = 700,
-    Color color = SadaColors.text,
-    double height = 1.5,
+    Color? color,
+    double height = 1.45,
     double? letterSpacing,
   }) {
     return TextStyle(
-      fontFamily: displayFamily,
+      fontFamily: SadaThemes.current.amiriDisplay ? displayFamily : family,
       fontSize: size < minDisplaySize ? minDisplaySize : size,
       fontWeight: weight >= 700 ? FontWeight.w700 : FontWeight.w400,
       height: height,
-      color: color,
+      color: color ?? SadaColors.text,
       letterSpacing: letterSpacing,
     );
   }
 
   static TextTheme theme() {
     return TextTheme(
-      displayLarge: display(size: 34, height: 1.35),
-      displayMedium: display(size: 28, height: 1.35),
-      headlineLarge: display(size: 24, height: 1.4),
-      headlineMedium: display(size: 21, height: 1.4),
-      headlineSmall: display(size: 18, height: 1.45),
+      displayLarge: display(size: 34, height: 1.3),
+      displayMedium: display(size: 28, height: 1.3),
+      headlineLarge: display(size: 25, height: 1.35),
+      headlineMedium: display(size: 22, height: 1.35),
+      headlineSmall: display(size: 19, height: 1.4),
       titleLarge: style(size: 17, weight: 700),
       titleMedium: style(size: 15, weight: 600),
       titleSmall: style(size: 13.5, weight: 600),
-      bodyLarge: style(size: 15, weight: 400, height: 1.7),
-      bodyMedium: style(size: 13.5, weight: 400, height: 1.65),
-      bodySmall: style(size: 12, weight: 400, color: SadaColors.muted, height: 1.6),
+      bodyLarge: style(size: 15, height: 1.75),
+      bodyMedium: style(size: 13.5, height: 1.7),
+      bodySmall: style(size: 12, color: SadaColors.muted, height: 1.6),
       labelLarge: style(size: 14, weight: 700),
       labelMedium: style(size: 12.5, weight: 600, color: SadaColors.muted),
       labelSmall: style(size: 11.5, weight: 600, color: SadaColors.muted),
@@ -94,10 +307,48 @@ class SadaText {
   }
 }
 
+/// Light or dark, the person's choice, remembered between launches.
+class SadaThemeMode {
+  const SadaThemeMode._();
+
+  static const String _key = 'sada_theme';
+
+  /// The warm reading theme is what a new person sees first.
+  static final ValueNotifier<SadaThemeId> id = ValueNotifier<SadaThemeId>(SadaThemeId.quran);
+
+  static Future<void> load() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getString(_key);
+      final found = SadaThemeId.values.where((t) => t.name == saved);
+      id.value = found.isEmpty ? SadaThemeId.quran : found.first;
+    } catch (_) {
+      id.value = SadaThemeId.quran;
+    }
+    SadaThemes.activate(SadaThemes.byId(id.value));
+  }
+
+  static Future<void> set(SadaThemeId value) async {
+    id.value = value;
+    SadaThemes.activate(SadaThemes.byId(value));
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_key, value.name);
+    } catch (_) {}
+  }
+
+  static bool isDark(BuildContext context) => Theme.of(context).brightness == Brightness.dark;
+}
+
 class SadaTheme {
   const SadaTheme._();
 
-  /// Screens arrive with a short fade and a small slide instead of the default
+  static double get radius => SadaThemes.current.radius;
+  static double get radiusSmall => SadaThemes.current.radius - 8;
+  static double get gap => SadaThemes.current.cardGap;
+  static double get pagePadding => SadaThemes.current.pagePadding;
+
+  /// Screens arrive with a short fade and a small lift instead of the default
   /// zoom, which reads as one app rather than a stack of pages.
   static const PageTransitionsTheme pageTransitions = PageTransitionsTheme(
     builders: {
@@ -110,18 +361,35 @@ class SadaTheme {
     },
   );
 
-  static ThemeData dark() {
+  static ThemeData forId(SadaThemeId id) {
+    final set = SadaThemes.byId(id);
+    SadaThemes.activate(set);
+    return _build(set.palette, set.isDark ? Brightness.dark : Brightness.light);
+  }
+
+  static ThemeData light() => forId(SadaThemeId.quran);
+
+  static ThemeData dark() => forId(SadaThemeId.night);
+
+  static ThemeData _build(SadaPalette p, Brightness brightness) {
+    SadaColors.palette = p;
     final textTheme = SadaText.theme();
     final base = ThemeData(
-      brightness: Brightness.dark,
+      brightness: brightness,
       useMaterial3: true,
-      scaffoldBackgroundColor: SadaColors.background,
+      scaffoldBackgroundColor: p.background,
       fontFamily: SadaText.family,
       textTheme: textTheme,
       colorScheme: ColorScheme.fromSeed(
-        seedColor: SadaColors.primary,
-        brightness: Brightness.dark,
-        surface: SadaColors.backgroundSoft,
+        seedColor: p.primary,
+        brightness: brightness,
+      ).copyWith(
+        primary: p.primary,
+        onPrimary: p.onPrimary,
+        secondary: p.accent,
+        surface: p.surface,
+        onSurface: p.text,
+        error: p.danger,
       ),
     );
     return base.copyWith(
@@ -130,60 +398,76 @@ class SadaTheme {
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: false,
-        titleTextStyle: SadaText.display(size: 22),
-        iconTheme: const IconThemeData(color: SadaColors.text),
+        titleTextStyle: SadaText.display(size: 22, color: p.text),
+        iconTheme: IconThemeData(color: p.text),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: const Color(0x33101828),
-        labelStyle: SadaText.style(size: 13.5, color: SadaColors.muted),
-        helperStyle: SadaText.style(size: 11.5, color: SadaColors.muted),
-        hintStyle: SadaText.style(size: 14, color: SadaColors.muted),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-        border: _border(SadaColors.border),
-        enabledBorder: _border(SadaColors.border),
-        focusedBorder: _border(SadaColors.edgeLight, width: 1.4),
-        errorBorder: _border(SadaColors.danger),
+        fillColor: p.surface,
+        labelStyle: SadaText.style(size: 13.5, color: p.muted),
+        helperStyle: SadaText.style(size: 11.5, color: p.muted),
+        hintStyle: SadaText.style(size: 14, color: p.muted),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 17),
+        border: _border(p.border),
+        enabledBorder: _border(p.border),
+        focusedBorder: _border(p.primary, width: 1.6),
+        errorBorder: _border(p.danger),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: SadaColors.primary,
-          foregroundColor: const Color(0xFF0A0E1A),
-          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
-          textStyle: SadaText.style(size: 15, weight: 700, color: const Color(0xFF0A0E1A)),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          backgroundColor: p.primary,
+          foregroundColor: p.onPrimary,
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 17),
+          textStyle: SadaText.style(size: 15, weight: 700, color: p.onPrimary),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radiusSmall + 2)),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: SadaColors.accent,
-          textStyle: SadaText.style(size: 13.5, weight: 600, color: SadaColors.accent),
+          foregroundColor: p.primary,
+          textStyle: SadaText.style(size: 13.5, weight: 600, color: p.primary),
         ),
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: SadaColors.backgroundSoft,
-        contentTextStyle: SadaText.style(size: 13, color: SadaColors.text),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        backgroundColor: brightness == Brightness.dark ? p.surfaceSoft : p.text,
+        contentTextStyle: SadaText.style(
+          size: 13,
+          color: brightness == Brightness.dark ? p.text : p.onPrimary,
+        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radiusSmall)),
       ),
-      dividerTheme: const DividerThemeData(color: SadaColors.border, thickness: 1),
+      dividerTheme: DividerThemeData(color: p.border.withValues(alpha: 0.6), thickness: 1),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected) ? p.onPrimary : p.muted,
+        ),
+        trackColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected) ? p.primary : p.border,
+        ),
+      ),
     );
   }
 
   static OutlineInputBorder _border(Color color, {double width = 1}) {
     return OutlineInputBorder(
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(radiusSmall + 2),
       borderSide: BorderSide(color: color, width: width),
     );
   }
 
-  static const BoxDecoration gradient = BoxDecoration(
-    gradient: LinearGradient(
-      begin: Alignment.topRight,
-      end: Alignment.bottomLeft,
-      colors: [Color(0xFF10162B), Color(0xFF080C18), Color(0xFF05070F)],
-    ),
-  );
+  /// The ground every screen sits on: paper, with the faintest warm wash so a
+  /// full page never looks flat.
+  static BoxDecoration get gradient => BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            SadaColors.background,
+            SadaColors.backgroundSoft,
+          ],
+        ),
+      );
 }
 
 class _SoftTransitions extends PageTransitionsBuilder {

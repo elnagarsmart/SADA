@@ -171,7 +171,7 @@ class MissingConfigScreen extends StatelessWidget {
     return Scaffold(
       body: Container(
         decoration: SadaTheme.gradient,
-        child: const Center(
+        child: Center(
           child: Padding(
             padding: EdgeInsets.all(28),
             child: Column(
@@ -279,7 +279,7 @@ class _AppLockGateState extends State<_AppLockGate> {
                       shape: BoxShape.circle,
                       color: SadaColors.primary.withValues(alpha: 0.16),
                     ),
-                    child: const Icon(Icons.fingerprint_rounded,
+                    child: Icon(Icons.fingerprint_rounded,
                         size: 46, color: SadaColors.accent),
                   ),
                   const SizedBox(height: 20),

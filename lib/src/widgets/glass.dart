@@ -13,7 +13,7 @@ class GlassCard extends StatelessWidget {
     this.padding = const EdgeInsets.all(20),
     this.radius = 26,
     this.blur = 22,
-    this.tint = SadaColors.surface,
+    this.tint,
     this.onTap,
   });
 
@@ -21,59 +21,38 @@ class GlassCard extends StatelessWidget {
   final EdgeInsetsGeometry padding;
   final double radius;
   final double blur;
-  final Color tint;
+  final Color? tint;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final content = Padding(padding: padding, child: child);
-    final Widget surface = DecoratedBox(
+    final dark = SadaThemes.current.isDark;
+    // Light themes: a clean card — solid surface, 24px corners, a shadow you
+    // can barely see. No blur, no border, no sheen. The dark theme keeps a
+    // touch of blur so it still feels like glass at night.
+    final Widget surface = Container(
       decoration: BoxDecoration(
+        color: tint ?? SadaColors.surface,
         borderRadius: BorderRadius.circular(radius),
-        boxShadow: const [
-          BoxShadow(color: Color(0x66000000), blurRadius: 28, offset: Offset(0, 14)),
-        ],
+        boxShadow: SadaColors.shadow,
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(radius),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: tint,
+      clipBehavior: Clip.antiAlias,
+      child: dark
+          ? ClipRRect(
               borderRadius: BorderRadius.circular(radius),
-              border: Border.all(color: SadaColors.border),
-            ),
-            child: Stack(
-              children: [
-                // A slow light across the top edge, so the surface reads as
-                // glass rather than a flat panel. It sits under the content and
-                // never takes a press.
-                Positioned.fill(
-                  child: IgnorePointer(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(radius),
-                        gradient: LinearGradient(
-                          begin: Alignment.topRight,
-                          end: Alignment.bottomLeft,
-                          colors: [
-                            Colors.white.withValues(alpha: 0.10),
-                            Colors.white.withValues(alpha: 0.0),
-                            SadaColors.accent.withValues(alpha: 0.07),
-                          ],
-                          stops: const [0.0, 0.45, 1.0],
-                        ),
-                      ),
-                    ),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: (tint ?? SadaColors.surface).withValues(alpha: 0.86),
+                    borderRadius: BorderRadius.circular(radius),
                   ),
+                  child: content,
                 ),
-                content,
-              ],
-            ),
-          ),
-        ),
-      ),
+              ),
+            )
+          : content,
     );
     if (onTap == null) return surface;
     // The tap target lives outside the blurred surface: an InkWell placed
@@ -90,21 +69,22 @@ class GlassCard extends StatelessWidget {
 
 /// A small pill used for counts and permissions.
 class GlassPill extends StatelessWidget {
-  const GlassPill({super.key, required this.label, this.color = SadaColors.accent});
+  GlassPill({super.key, required this.label, this.color});
 
   final String label;
-  final Color color;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
+    final tint = color ?? SadaColors.accent;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
+        color: tint.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withValues(alpha: 0.35)),
+        border: Border.all(color: tint.withValues(alpha: 0.35)),
       ),
-      child: Text(label, style: SadaText.style(size: 11.5, weight: 600, color: color)),
+      child: Text(label, style: SadaText.style(size: 11.5, weight: 600, color: tint)),
     );
   }
 }

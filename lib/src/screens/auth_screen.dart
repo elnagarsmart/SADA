@@ -204,7 +204,7 @@ class _AuthScreenState extends State<AuthScreen> {
             duration: const Duration(milliseconds: 180),
             padding: const EdgeInsets.symmetric(vertical: 11),
             decoration: BoxDecoration(
-              color: active ? SadaColors.primary.withValues(alpha: 0.9) : Colors.transparent,
+              color: active ? SadaColors.primary : Colors.transparent,
               borderRadius: BorderRadius.circular(14),
             ),
             child: Row(
@@ -212,13 +212,13 @@ class _AuthScreenState extends State<AuthScreen> {
               children: [
                 Icon(icon,
                     size: 17,
-                    color: active ? Colors.white : SadaColors.muted),
+                    color: active ? SadaColors.onPrimary : SadaColors.muted),
                 const SizedBox(width: 7),
                 Text(label,
                     style: SadaText.style(
                         size: 13,
                         weight: 600,
-                        color: active ? Colors.white : SadaColors.muted)),
+                        color: active ? SadaColors.onPrimary : SadaColors.muted)),
               ],
             ),
           ),
@@ -229,9 +229,8 @@ class _AuthScreenState extends State<AuthScreen> {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: SadaColors.surfaceSoft,
+        color: SadaColors.backgroundSoft,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: SadaColors.border),
       ),
       child: Row(
         children: [
@@ -429,7 +428,7 @@ class _AuthScreenState extends State<AuthScreen> {
           height: 72,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(24),
-            gradient: const LinearGradient(
+            gradient: LinearGradient(
               begin: Alignment.topRight,
               end: Alignment.bottomLeft,
               colors: [SadaColors.primary, SadaColors.accent],

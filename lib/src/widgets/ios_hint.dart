@@ -52,7 +52,7 @@ class _IosInstallHintState extends State<IosInstallHint> {
       ),
       child: Row(
         children: [
-          const Icon(Icons.ios_share_rounded, size: 18, color: SadaColors.accent),
+          Icon(Icons.ios_share_rounded, size: 18, color: SadaColors.accent),
           const SizedBox(width: 10),
           Expanded(
             child: Text(

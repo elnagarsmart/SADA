@@ -93,7 +93,7 @@ class _SharedScreenState extends State<SharedScreen> {
                     child: Center(child: CircularProgressIndicator()),
                   )
                 else if (_items.isEmpty)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.symmetric(vertical: 30),
                     child: Text('محدش شارك معاك تسجيل لحد الآن.',
                         style: TextStyle(color: SadaColors.muted)),
