@@ -1,7 +1,7 @@
 {
-  "version": "1.0.21",
+  "version": "1.0.22",
   "released_at": "2026-12-27",
-  "notes": "الأربع أزرار اللي تحت الهيدر (الأصدقاء، المجموعات، وارد المشاركات، ملفي) بقت تفتح لما تدوس عليها. من 1.0.15 كانت مش بتستجيب للضغط خالص.",
+  "notes": "التأكيد بكود من الرسالة: بعد ما تعمل حساب جديد بقى فيه شاشة تكتب فيها الكود اللي وصلك على بريدك، واللينك لسه شغال. وفي التسجيل بقى فيه خانة لرقم الموبايل (اختياري).",
   "apk_url": "https://sada-soot.vercel.app/downloads/sada-android.apk",
   "web_url": "https://sada-soot.vercel.app/",
   "windows_url": "https://sada-soot.vercel.app/downloads/sada-windows-setup.exe"
