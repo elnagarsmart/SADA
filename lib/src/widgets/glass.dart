@@ -27,7 +27,7 @@ class GlassCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final content = Padding(padding: padding, child: child);
-    return DecoratedBox(
+    final Widget surface = DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(radius),
         boxShadow: const [
@@ -47,7 +47,8 @@ class GlassCard extends StatelessWidget {
             child: Stack(
               children: [
                 // A slow light across the top edge, so the surface reads as
-                // glass rather than a flat panel.
+                // glass rather than a flat panel. It sits under the content and
+                // never takes a press.
                 Positioned.fill(
                   child: IgnorePointer(
                     child: DecoratedBox(
@@ -67,12 +68,22 @@ class GlassCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                onTap == null ? content : InkWell(onTap: onTap, child: content),
+                content,
               ],
             ),
           ),
         ),
       ),
+    );
+    if (onTap == null) return surface;
+    // The tap target lives outside the blurred surface: an InkWell placed
+    // inside this Stack never received the press on the real build, so the
+    // whole card is one opaque target instead. Anything inside the card that
+    // handles its own tap still wins over this one.
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: surface,
     );
   }
 }
