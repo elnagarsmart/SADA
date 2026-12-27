@@ -347,7 +347,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     final email = SadaScope.of(context).auth.currentUser?.email ?? '';
     return Scaffold(
-      appBar: AppBar(title: const Text('ملفي')),
+      appBar: AppBar(
+        title: const Text('ملفي'),
+        actions: [
+          Center(
+            child: Container(
+              margin: const EdgeInsetsDirectional.only(end: 14),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+              decoration: BoxDecoration(
+                color: SadaColors.surfaceSoft,
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: SadaColors.accent.withValues(alpha: 0.45)),
+              ),
+              child: Text(
+                'الإصدار ${AppConfig.appVersion}',
+                textDirection: TextDirection.ltr,
+                style: SadaText.style(size: 12, weight: 600, color: SadaColors.accent),
+              ),
+            ),
+          ),
+        ],
+      ),
       body: SadaBackground(
         child: SafeArea(
           child: _loading
@@ -355,9 +375,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
               : ListView(
                   padding: const EdgeInsets.all(20),
                   children: [
-                    Text('الإصدار ${AppConfig.appVersion}',
-                        textDirection: TextDirection.ltr,
-                        style: SadaText.style(size: 11.5, color: SadaColors.muted)),
+                    Row(
+                      children: [
+                        const Icon(Icons.info_outline_rounded,
+                            size: 16, color: SadaColors.muted),
+                        const SizedBox(width: 6),
+                        Text('إصدار التطبيق',
+                            style: SadaText.style(size: 12, color: SadaColors.muted)),
+                        const SizedBox(width: 6),
+                        Text('${AppConfig.appVersion}',
+                            textDirection: TextDirection.ltr,
+                            style: SadaText.style(size: 12, weight: 600)),
+                      ],
+                    ),
                     Row(
                       children: [
                         GestureDetector(onTap: _busy ? null : _pickAvatar, child: _avatar()),
