@@ -358,14 +358,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     });
   }
 
-  /// Arabic counts read wrong with one blanket word: 0 تسجيل، 1 تسجيل،
-  /// 2 تسجيلين، 3-10 تسجيلات، وفوق كده تسجيل.
-  String _countLabel(int count) {
-    if (count == 2) return 'تسجيلين';
-    if (count >= 3 && count <= 10) return 'تسجيلات';
-    return 'تسجيل';
-  }
-
   /// "18 د" under an hour, "2 س 05 د" above it — short enough for a chip.
   String _totalLength() {
     final minutes = (_totalSeconds / 60).round();
@@ -475,7 +467,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         _stat(
                           icon: Icons.graphic_eq_rounded,
                           value: '$_recordingCount',
-                          label: _countLabel(_recordingCount),
+                          label: _recordingCount == 1 ? 'تسجيل' : 'تسجيل',
                         ),
                         const SizedBox(width: 10),
                         _stat(
