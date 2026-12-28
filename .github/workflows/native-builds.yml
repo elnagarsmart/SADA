@@ -8,7 +8,6 @@ on:
 
 permissions:
   contents: write
-  pages: write
   id-token: write
 
 
@@ -94,10 +93,6 @@ jobs:
           path: build/web
           if-no-files-found: error
           retention-days: 30
-      - uses: actions/upload-pages-artifact@v3
-        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/app-foundation'
-        with:
-          path: build/web
 
   publish-vercel:
     name: Refresh the committed web build for Vercel
@@ -138,18 +133,6 @@ jobs:
           fi
           git commit -m "Refresh the committed web build for Vercel [skip ci]"
           git push origin "HEAD:${GITHUB_REF_NAME}"
-
-  deploy-pages:
-    name: Publish web build
-    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/app-foundation'
-    needs: web
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
 
   android:
     name: Android APK
