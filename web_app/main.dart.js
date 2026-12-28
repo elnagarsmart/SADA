@@ -32389,7 +32389,7 @@ return A.f(A.aCV(),$async$aCU)
 case 3:p=b
 if(p==null){q=null
 s=1
-break}q=p.aGS("1.0.31")?p:null
+break}q=p.aGS("1.0.32")?p:null
 s=1
 break
 case 1:return A.k(q,r)}})
@@ -114050,10 +114050,10 @@ e=$.a9
 r=A.cq(999)
 q=A.jF(e.x.fs(0.45),1)
 p=t.p
-r=A.Ow(A.b([A.ek(A.ch(f,A.a6("\u0627\u0644\u0625\u0635\u062f\u0627\u0631 1.0.31",f,f,f,A.aL($.a9.x,1.6,f,12,600),f,B.j),B.q,f,new A.bC(e.d,f,q,r,f,f,B.O),f,f,B.Sa,B.Sz,f,f,f),f,f)],p),B.ak6)
+r=A.Ow(A.b([A.ek(A.ch(f,A.a6("\u0627\u0644\u0625\u0635\u062f\u0627\u0631 1.0.32",f,f,f,A.aL($.a9.x,1.6,f,12,600),f,B.j),B.q,f,new A.bC(e.d,f,q,r,f,f,B.O),f,f,B.Sa,B.Sz,f,f,f),f,f)],p),B.ak6)
 if(g.f)e=B.mo
 else{e=$.a9.z
-e=A.cH(A.b([A.em(B.Ua,e,f,16),B.pu,A.a6("\u0625\u0635\u062f\u0627\u0631 \u0627\u0644\u062a\u0637\u0628\u064a\u0642",f,f,f,A.aL(e,1.6,f,12,400),f,f),B.pu,A.a6("1.0.31",f,f,f,A.aL(f,1.6,f,12,600),f,B.j)],p),B.F,B.t,B.B,0)
+e=A.cH(A.b([A.em(B.Ua,e,f,16),B.pu,A.a6("\u0625\u0635\u062f\u0627\u0631 \u0627\u0644\u062a\u0637\u0628\u064a\u0642",f,f,f,A.aL(e,1.6,f,12,400),f,f),B.pu,A.a6("1.0.32",f,f,f,A.aL(f,1.6,f,12,600),f,B.j)],p),B.F,B.t,B.B,0)
 q=g.r?f:g.ga_t()
 o=g.z
 n=g.e
@@ -117061,7 +117061,7 @@ q.push(n)
 break
 default:q=r}return q},
 ahO(){var s=null,r=A.SN(s,s,B.tb,s,s,s)
-return A.aYQ(B.UW,A.a6("\u062a\u0646\u0632\u064a\u0644 \u062a\u0637\u0628\u064a\u0642 \u0623\u0646\u062f\u0631\u0648\u064a\u062f 1.0.31",s,s,s,s,s,s),new A.aHR(this),r)},
+return A.aYQ(B.UW,A.a6("\u062a\u0646\u0632\u064a\u0644 \u062a\u0637\u0628\u064a\u0642 \u0623\u0646\u062f\u0631\u0648\u064a\u062f 1.0.32",s,s,s,s,s,s),new A.aHR(this),r)},
 azL(){var s=null
 return A.asm(B.UB,B.ajY,new A.aHU(this),A.b4W(s,s,s,s,s,s,s,s,s,s,s,s,B.Sr,s,s,s,s,s,s,s))},
 NQ(a,b){var s=null

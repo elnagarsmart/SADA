@@ -55,6 +55,20 @@ jobs:
             --dart-define=SUPABASE_ANON_KEY=${{ secrets.SADA_SUPABASE_ANON_KEY }} \
             --dart-define=APP_VERSION="$VERSION"
 
+      - name: The APK can actually reach the network
+        # 1.0.31 shipped without android.permission.INTERNET, so every device
+        # call failed and the app said «مفيش اتصال بالسيرفر». Never again.
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          "$BT/aapt" dump permissions "$APK" | tee /tmp/perms.txt
+          grep -q "android.permission.INTERNET" /tmp/perms.txt || {
+            echo "::error::the release APK has no INTERNET permission"; exit 1; }
+          "$BT/aapt" dump badging "$APK" | grep "^package:" | tee /tmp/badge.txt
+          VERSION=$(sed -n 's/^version: \([0-9.]*\)+.*/\1/p' pubspec.yaml)
+          grep -q "versionName='$VERSION'" /tmp/badge.txt || {
+            echo "::error::the APK is not version $VERSION"; exit 1; }
+
       - name: Check the signature
         run: |
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)

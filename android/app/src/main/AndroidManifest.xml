@@ -1,4 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Without this the release APK cannot open a single socket: every
+         Supabase call fails and the app reports «مفيش اتصال بالسيرفر».
+         1.0.31 shipped without it, so this must be declared here, in the
+         manifest every build flavour merges. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <application
         android:label="sada"
         android:name="${applicationName}"
