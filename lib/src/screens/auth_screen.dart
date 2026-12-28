@@ -33,6 +33,39 @@ class _AuthScreenState extends State<AuthScreen> {
   /// taps a button that cannot work.
   static const bool _phoneReady = true;
   final TextEditingController _email = TextEditingController();
+  static const List<String> _emailDomains = [
+    'gmail.com',
+    'yahoo.com',
+    'hotmail.com',
+    'outlook.com',
+  ];
+
+  /// The domain the chips would add, or null when the address in the field
+  /// already ends with something else (typed by hand).
+  String? get _emailDomain {
+    final text = _email.text.trim();
+    final at = text.indexOf('@');
+    if (at <= 0) return null;
+    final domain = text.substring(at + 1).toLowerCase();
+    return _emailDomains.contains(domain) ? domain : null;
+  }
+
+  /// Completes the address with the chosen provider: it keeps whatever the
+  /// user typed before the @ and swaps the domain, so a full address that was
+  /// typed by hand is never thrown away.
+  void _pickDomain(String domain) {
+    final text = _email.text.trim();
+    final at = text.indexOf('@');
+    final local = at > 0 ? text.substring(0, at) : text;
+    final next = local.isEmpty ? '@$domain' : '$local@$domain';
+    _email.value = TextEditingValue(
+      text: next,
+      selection: TextSelection.collapsed(
+        offset: local.isEmpty ? 1 : next.length,
+      ),
+    );
+    setState(() {});
+  }
   final TextEditingController _code = TextEditingController();
   final TextEditingController _password = TextEditingController();
   final TextEditingController _passwordAgain = TextEditingController();
@@ -413,15 +446,39 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 
   List<Widget> _fields() {
-    final emailField = TextField(
-      controller: _email,
-      autofillHints: const [AutofillHints.email],
-      keyboardType: TextInputType.emailAddress,
-      textDirection: TextDirection.ltr,
-      decoration: const InputDecoration(
-        labelText: 'البريد الإلكتروني',
-        prefixIcon: Icon(Icons.alternate_email_rounded),
-      ),
+    final emailField = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextField(
+          controller: _email,
+          autofillHints: const [AutofillHints.email],
+          keyboardType: TextInputType.emailAddress,
+          textDirection: TextDirection.ltr,
+          onChanged: (_) => setState(() {}),
+          decoration: const InputDecoration(
+            labelText: 'البريد الإلكتروني',
+            hintText: 'name@gmail.com',
+            prefixIcon: Icon(Icons.alternate_email_rounded),
+          ),
+        ),
+        const SizedBox(height: 8),
+        // Most people here write a Gmail address, and typing "@gmail.com" on a
+        // phone keyboard is the slowest part of signing up. The chips complete
+        // the domain in one tap; anyone with a different provider types the
+        // whole address and the chips are never applied on their own.
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            for (final domain in _emailDomains)
+              _EmailDomainChip(
+                domain: domain,
+                selected: _emailDomain == domain,
+                onTap: () => _pickDomain(domain),
+              ),
+          ],
+        ),
+      ],
     );
     final codeField = TextField(
       controller: _code,
@@ -774,6 +831,47 @@ class _AuthScreenState extends State<AuthScreen> {
             textAlign: TextAlign.center,
             style: SadaText.style(size: 12.5, color: SadaColors.muted, height: 1.6)),
       ],
+    );
+  }
+}
+
+
+/// One provider chip under the email field. It reads as a suggestion, not a
+/// switch: the selected one is tinted, and tapping it completes the address.
+class _EmailDomainChip extends StatelessWidget {
+  const _EmailDomainChip({
+    required this.domain,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String domain;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        decoration: BoxDecoration(
+          color: selected ? SadaColors.accent.withValues(alpha: 0.14) : SadaColors.surface,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: selected ? SadaColors.accent.withValues(alpha: 0.55) : SadaColors.border,
+          ),
+        ),
+        child: Text(
+          '@$domain',
+          textDirection: TextDirection.ltr,
+          style: SadaText.style(
+            size: 12,
+            weight: selected ? 700 : 500,
+            color: selected ? SadaColors.accent : SadaColors.muted,
+          ),
+        ),
+      ),
     );
   }
 }
