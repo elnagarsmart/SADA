@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -9,6 +10,7 @@ import '../widgets/background.dart';
 import '../widgets/device_guide.dart';
 import '../widgets/glass.dart';
 import '../errors.dart';
+import '../services/update_service.dart';
 
 /// How he gets in. Code on the email is the default, a password is the other
 /// half of the pair, and recovery always comes back through the email.
@@ -38,7 +40,53 @@ class _AuthScreenState extends State<AuthScreen> {
   bool _obscure = true;
   bool _busy = false;
   String? _error;
+  UpdateInfo? _update;
   String? _info;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkUpdate();
+  }
+
+  /// The update has to be visible before signing in: someone stuck on an old
+  /// build should not have to log in to find out there is a newer one.
+  Future<void> _checkUpdate() async {
+    final available = await UpdateService.available();
+    if (!mounted || available == null) return;
+    setState(() => _update = available);
+  }
+
+  Widget _updateBanner(UpdateInfo update) {
+    final target = updateTargetFor(
+      update,
+      platform: defaultTargetPlatform,
+      isWeb: kIsWeb,
+    );
+    return Container(
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: SadaColors.surfaceSoft,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: SadaColors.accent.withValues(alpha: 0.45)),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.system_update_alt_rounded, size: 18, color: SadaColors.accent),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text('فيه تحديث — ${update.version}',
+                style: SadaText.style(size: 13, weight: 600)),
+          ),
+          FilledButton(
+            onPressed: () => openUpdateLink(target.url, reloadInstead: target.reload),
+            child: Text(target.label),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   void dispose() {
@@ -228,6 +276,10 @@ class _AuthScreenState extends State<AuthScreen> {
                   children: [
                     const DeviceGuide(),
                     _brand(),
+                    if (_update != null) ...[
+                      const SizedBox(height: 16),
+                      _updateBanner(_update!),
+                    ],
                     const SizedBox(height: 26),
                     GlassCard(
                       padding: const EdgeInsets.all(22),
