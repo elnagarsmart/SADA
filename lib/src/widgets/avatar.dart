@@ -4,21 +4,9 @@ import '../theme.dart';
 
 /// A dozen ready-made pictures, so nobody has to hunt for a photo. The choice
 /// is stored as `preset:<index>` in the profile's avatar_path, which keeps the
-/// same column the uploaded pictures already use.
-const List<List<Color>> avatarGradients = [
-  [Color(0xFF8C7BFF), Color(0xFF4FD1E0)],
-  [Color(0xFFFF8A65), Color(0xFFFFC46B)],
-  [Color(0xFF54D6A4), Color(0xFF3AA6C9)],
-  [Color(0xFFE96B9B), Color(0xFF9B6BFF)],
-  [Color(0xFF4B7BEC), Color(0xFF8C7BFF)],
-  [Color(0xFFF2A65A), Color(0xFFE9573F)],
-  [Color(0xFF2BC0A0), Color(0xFF7ADFBB)],
-  [Color(0xFF7F7FD5), Color(0xFF91EAE4)],
-  [Color(0xFFFFB75E), Color(0xFFED8F03)],
-  [Color(0xFF6A8DFF), Color(0xFF2B3A67)],
-  [Color(0xFFB06AB3), Color(0xFF4568DC)],
-  [Color(0xFF11998E), Color(0xFF38EF7D)],
-];
+/// same column the uploaded pictures already use. The colours are defined in
+/// theme.dart with every other fixed colour in the app.
+const List<List<Color>> avatarGradients = SadaAvatarPalette.gradients;
 
 const List<IconData> avatarIcons = [
   Icons.graphic_eq_rounded,
@@ -73,7 +61,7 @@ class SadaAvatar extends StatelessWidget {
     } else {
       child = CircleAvatar(
         radius: radius,
-        backgroundColor: const Color(0x22FFFFFF),
+        backgroundColor: SadaAvatarPalette.ring,
         child: Text(
           label.isEmpty ? '؟' : label.characters.first,
           style: TextStyle(fontSize: radius * 0.8, fontWeight: FontWeight.bold),
@@ -102,7 +90,7 @@ class SadaAvatar extends StatelessWidget {
       ),
       child: Icon(
         avatarIcons[index % avatarIcons.length],
-        color: Colors.white,
+        color: SadaAvatarPalette.initials,
         size: radius * 0.95,
       ),
     );

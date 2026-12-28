@@ -4,7 +4,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../platform/toast.dart';
 import 'notify_prefs.dart';
-import 'share_poll.dart';
 
 /// One thing worth a person's attention, in words ready to show.
 class AppNotification {
@@ -65,14 +64,9 @@ class NotificationCenter {
     _seen.clear();
     await _seedSeen(uid);
     _subscribe(uid);
-    // While the app is closed, Android checks for shares itself; everything
-    // already on screen counts as seen so it is not announced twice.
-    unawaited(SharePoll.touch());
-    unawaited(SharePoll.schedule());
   }
 
   Future<void> stop() async {
-    unawaited(SharePoll.cancel());
     final channel = _channel;
     _channel = null;
     _uid = null;

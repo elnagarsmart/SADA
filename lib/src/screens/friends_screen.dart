@@ -283,8 +283,9 @@ class _FriendsScreenState extends State<FriendsScreen> {
       ),
       child: ListTile(
         leading: CircleAvatar(
-          backgroundColor: const Color(0x33171D37),
-          child: Text(profile.label.substring(0, 1)),
+          backgroundColor: SadaColors.primary.withValues(alpha: 0.12),
+          child: Text(profile.label.substring(0, 1),
+              style: SadaText.style(size: 14, weight: 600, color: SadaColors.primary)),
         ),
         title: Text(profile.label,
             maxLines: 1, overflow: TextOverflow.ellipsis, style: SadaText.style(size: 14)),

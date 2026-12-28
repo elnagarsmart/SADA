@@ -722,7 +722,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     ),
                     child: Text(
                       '$badge',
-                      style: SadaText.style(size: 10, weight: 700, color: Colors.white),
+                      style: SadaText.style(size: 10, weight: 700, color: SadaColors.onPrimary),
                     ),
                   ),
                 ),
@@ -877,7 +877,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         begin: Alignment.topRight,
                         end: Alignment.bottomLeft,
                         colors: _isRecording
-                            ? [SadaColors.danger, const Color(0xFFD93E66)]
+                            ? [SadaColors.danger, SadaColors.accent]
                             : [SadaColors.primary, SadaColors.primary],
                       ),
                       boxShadow: [
@@ -965,8 +965,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   : 5 + 9 * (0.5 + 0.5 * math.sin(i * 0.55)),
               margin: const EdgeInsets.symmetric(horizontal: 1.7),
               decoration: BoxDecoration(
-                color: (_isRecording ? SadaColors.accent : const Color(0xFF8E8FD8))
-                    .withValues(alpha: _isRecording ? 0.5 + _levels[i] * 0.5 : 0.55),
+                color: (_isRecording ? SadaColors.accent : SadaColors.primary)
+                    .withValues(alpha: _isRecording ? 0.5 + _levels[i] * 0.5 : 0.45),
                 borderRadius: BorderRadius.circular(9),
               ),
             ),
@@ -1072,19 +1072,19 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
               decoration: BoxDecoration(
-                color: const Color(0xFF3A2E12),
+                color: SadaColors.danger.withValues(alpha: 0.10),
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFF6B5320)),
+                border: Border.all(color: SadaColors.danger.withValues(alpha: 0.35)),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.cloud_off_rounded, size: 18, color: Color(0xFFE0BE6A)),
+                  Icon(Icons.cloud_off_rounded, size: 18, color: SadaColors.danger),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       'مفيش نت — دي آخر نسخة محفوظة على الجهاز. '
                       'التشغيل والتنزيل محتاجين نت.',
-                      style: SadaText.style(size: 11.5, color: const Color(0xFFE0BE6A)),
+                      style: SadaText.style(size: 11.5, color: SadaColors.danger),
                     ),
                   ),
                   TextButton(
@@ -1123,8 +1123,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               padding: const EdgeInsets.fromLTRB(22, 24, 22, 24),
               child: Column(
                 children: [
-                  const Icon(Icons.library_music_outlined,
-                      size: 36, color: Color(0xFF8E9BD0)),
+                  Icon(Icons.library_music_outlined,
+                      size: 36, color: SadaColors.muted),
                   const SizedBox(height: 12),
                   Text('لسه مفيش تسجيلات', style: SadaText.display(size: 19)),
                   const SizedBox(height: 6),

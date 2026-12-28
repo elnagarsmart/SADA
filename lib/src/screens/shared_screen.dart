@@ -184,8 +184,11 @@ class _SharedScreenState extends State<SharedScreen> {
                 await _load();
               },
         leading: CircleAvatar(
-          backgroundColor: const Color(0x33171D37),
-          child: Icon(pending ? Icons.mark_email_unread_outlined : Icons.headphones_rounded),
+          backgroundColor: SadaColors.primary.withValues(alpha: 0.12),
+          child: Icon(
+            pending ? Icons.mark_email_unread_outlined : Icons.headphones_rounded,
+            color: SadaColors.primary,
+          ),
         ),
         title: Text(recording.title, maxLines: 1, overflow: TextOverflow.ellipsis),
         subtitle: Text(

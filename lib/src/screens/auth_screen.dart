@@ -734,9 +734,11 @@ class _AuthScreenState extends State<AuthScreen> {
               end: Alignment.bottomLeft,
               colors: [SadaColors.primary, SadaColors.accent],
             ),
-            boxShadow: const [BoxShadow(color: Color(0x554B8DFF), blurRadius: 28)],
+            boxShadow: [
+              BoxShadow(color: SadaColors.primary.withValues(alpha: 0.34), blurRadius: 28),
+            ],
           ),
-          child: const Icon(Icons.graphic_eq_rounded, color: Colors.white, size: 38),
+          child: Icon(Icons.graphic_eq_rounded, color: SadaColors.onPrimary, size: 38),
         ),
         const SizedBox(height: 16),
         Text('صدى', style: SadaText.display(size: 40, height: 1.2)),

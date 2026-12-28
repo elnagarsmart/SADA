@@ -143,9 +143,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             end: Alignment.bottomLeft,
                             colors: [SadaColors.primary, SadaColors.accent],
                           ),
-                          boxShadow: const [BoxShadow(color: Color(0x554B8DFF), blurRadius: 26)],
+                          boxShadow: [
+                            BoxShadow(
+                                color: SadaColors.primary.withValues(alpha: 0.32),
+                                blurRadius: 26),
+                          ],
                         ),
-                        child: const Icon(Icons.graphic_eq_rounded, color: Colors.white, size: 32),
+                        child: Icon(Icons.graphic_eq_rounded,
+                            color: SadaColors.onPrimary, size: 32),
                       ),
                     ),
                     const SizedBox(height: 16),

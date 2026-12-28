@@ -110,6 +110,49 @@ class SadaPalettes {
   );
 }
 
+/// Colours that belong to someone else's brand. They are the only fixed
+/// colours in the app, and they live here so a screen never invents one.
+class SadaBrandColors {
+  const SadaBrandColors._();
+
+  static const Color facebook = Color(0xFF1877F2);
+  static const Color whatsapp = Color(0xFF25D366);
+  static const Color telegram = Color(0xFF2AABEE);
+  static const Color instagram = Color(0xFFE1306C);
+  static const Color tiktok = Color(0xFF111111);
+  static const Color appStore = Color(0xFF0A84FF);
+
+  /// Text and icons drawn on top of a brand colour.
+  static const Color onBrand = Color(0xFFFFFFFF);
+}
+
+/// The twelve gradients a person without a picture gets, by account id. They
+/// are identity, not theme: the same account keeps the same colour in every
+/// theme, and every one of them is picked to sit quietly next to all four
+/// palettes.
+class SadaAvatarPalette {
+  const SadaAvatarPalette._();
+
+  static const List<List<Color>> gradients = [
+    [Color(0xFF8C7BFF), Color(0xFF4FD1E0)],
+    [Color(0xFFFF8A65), Color(0xFFFFC46B)],
+    [Color(0xFF54D6A4), Color(0xFF3AA6C9)],
+    [Color(0xFFE96B9B), Color(0xFF9B6BFF)],
+    [Color(0xFF4B7BEC), Color(0xFF8C7BFF)],
+    [Color(0xFFF2A65A), Color(0xFFE9573F)],
+    [Color(0xFF2BC0A0), Color(0xFF7ADFBB)],
+    [Color(0xFF7F7FD5), Color(0xFF91EAE4)],
+    [Color(0xFFFFB75E), Color(0xFFED8F03)],
+    [Color(0xFF6A8DFF), Color(0xFF2B3A67)],
+    [Color(0xFFB06AB3), Color(0xFF4568DC)],
+    [Color(0xFF11998E), Color(0xFF38EF7D)],
+  ];
+
+  /// The letter on top of a gradient, and the ring around it.
+  static const Color initials = Color(0xFFFFFFFF);
+  static const Color ring = Color(0x22FFFFFF);
+}
+
 /// The three looks Marwan picked. Each one is a whole theme — ground, cards,
 /// one accent, type, corners and spacing — not a recolour of the same screen.
 enum SadaThemeId { clean, night, quran }
@@ -398,9 +441,26 @@ class SadaTheme {
         primary: p.primary,
         onPrimary: p.onPrimary,
         secondary: p.accent,
+        onSecondary: p.onPrimary,
         surface: p.surface,
         onSurface: p.text,
+        onSurfaceVariant: p.muted,
         error: p.danger,
+        onError: p.onPrimary,
+        outline: p.border,
+        outlineVariant: p.border,
+        // Material 3 draws sheets, menus and dialogs from the surface
+        // containers. Left to fromSeed they come out of the seed colour and
+        // land on a screen in a different shade entirely.
+        surfaceContainerLowest: p.background,
+        surfaceContainerLow: p.surfaceSoft,
+        surfaceContainer: p.surface,
+        surfaceContainerHigh: p.surfaceSoft,
+        surfaceContainerHighest: p.surface,
+        inverseSurface: p.text,
+        onInverseSurface: p.background,
+        shadow: p.text,
+        scrim: p.text,
       ),
     );
     return base.copyWith(
@@ -447,6 +507,56 @@ class SadaTheme {
           color: brightness == Brightness.dark ? p.text : p.onPrimary,
         ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radiusSmall)),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: p.surface,
+        modalBackgroundColor: p.surface,
+        surfaceTintColor: Colors.transparent,
+        modalBarrierColor: p.text.withValues(alpha: 0.34),
+        dragHandleColor: p.border,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(radius)),
+        ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: p.surface,
+        surfaceTintColor: Colors.transparent,
+        titleTextStyle: SadaText.display(size: 20, color: p.text),
+        contentTextStyle: SadaText.style(size: 13.5, color: p.text, height: 1.7),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius)),
+      ),
+      cardTheme: CardThemeData(
+        color: p.surface,
+        surfaceTintColor: Colors.transparent,
+        shadowColor: p.text.withValues(alpha: 0.12),
+        elevation: 0,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radiusSmall)),
+      ),
+      iconTheme: IconThemeData(color: p.text),
+      listTileTheme: ListTileThemeData(
+        iconColor: p.muted,
+        textColor: p.text,
+        titleTextStyle: SadaText.style(size: 14, color: p.text),
+        subtitleTextStyle: SadaText.style(size: 11.5, color: p.muted),
+      ),
+      popupMenuTheme: PopupMenuThemeData(
+        color: p.surface,
+        surfaceTintColor: Colors.transparent,
+        textStyle: SadaText.style(size: 13.5, color: p.text),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radiusSmall)),
+      ),
+      tooltipTheme: TooltipThemeData(
+        decoration: BoxDecoration(
+          color: p.text,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        textStyle: SadaText.style(size: 11.5, color: p.background),
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(color: p.primary),
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: p.primary,
+        selectionColor: p.primary.withValues(alpha: 0.22),
+        selectionHandleColor: p.primary,
       ),
       dividerTheme: DividerThemeData(color: p.border.withValues(alpha: 0.6), thickness: 1),
       switchTheme: SwitchThemeData(
