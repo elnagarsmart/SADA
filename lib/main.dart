@@ -92,7 +92,7 @@ class SadaCrashScreen extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Material(
-        color: const Color(0xFF12100D),
+        color: SadaCrashPalette.ground,
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(20),
@@ -101,13 +101,13 @@ class SadaCrashScreen extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const Icon(Icons.error_outline_rounded,
-                    color: Color(0xFFE8C36A), size: 40),
+                    color: SadaCrashPalette.accent, size: 40),
                 const SizedBox(height: 14),
                 const Text(
                   'حصل خطأ في التطبيق',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: Color(0xFFF4EFE6),
+                    color: SadaCrashPalette.title,
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
                   ),
@@ -116,13 +116,13 @@ class SadaCrashScreen extends StatelessWidget {
                 const Text(
                   'ابعت صورة الشاشة دي للمطور — فيها سبب المشكلة.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Color(0xFFB9AE9C), fontSize: 13),
+                  style: TextStyle(color: SadaCrashPalette.body, fontSize: 13),
                 ),
                 const SizedBox(height: 18),
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF1D1A15),
+                    color: SadaCrashPalette.card,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: SingleChildScrollView(
@@ -131,7 +131,7 @@ class SadaCrashScreen extends StatelessWidget {
                       textDirection: TextDirection.ltr,
                       textAlign: TextAlign.left,
                       style: const TextStyle(
-                        color: Color(0xFFE8C36A),
+                        color: SadaCrashPalette.accent,
                         fontSize: 11.5,
                         height: 1.5,
                         fontFamily: 'monospace',

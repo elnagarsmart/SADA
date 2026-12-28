@@ -618,3 +618,18 @@ class _SoftTransitions extends PageTransitionsBuilder {
     );
   }
 }
+
+
+/// The crash card cannot read the chosen theme — it has to draw even when the
+/// theme, the fonts or the services are what broke. These five colours are
+/// fixed on purpose, and they live here because every colour in the app is
+/// declared in this file, not inside a screen.
+class SadaCrashPalette {
+  const SadaCrashPalette._();
+
+  static const Color ground = Color(0xFF12100D);
+  static const Color card = Color(0xFF1D1A15);
+  static const Color title = Color(0xFFF4EFE6);
+  static const Color body = Color(0xFFB9AE9C);
+  static const Color accent = Color(0xFFE8C36A);
+}
