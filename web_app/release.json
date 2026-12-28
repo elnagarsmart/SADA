@@ -3,11 +3,11 @@
   "released_at": "2026-12-28",
   "notes": "لو التطبيق وقع، بقى يقول السبب: شاشة عربية فيها نص الخطأ وأول ٣ أسطر منه، بدل الصفحة الفاضية. وخانة الإيميل بقت تكمّل الدومين بضغطة واحدة (gmail / yahoo / hotmail / outlook) والافتراضي gmail، وتقدر تكتب أي إيميل كامل. وفيها كمان كل اللي فات: التشغيل الفوري وشريط التشغيل بالسحب، إصلاح المشاركة من تطبيق تاني، اختيار أكتر من ملف، التأكد إن الصوت اتخزن قبل ما يقول تم، والخط Tajawal.",
   "apk_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.44/sada-android.apk",
-  "windows_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.31/sada-windows-setup.exe",
+  "windows_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.44/sada-windows-setup.exe",
   "web_url": "https://sada-soot.vercel.app/",
   "version_code": 45,
   "apk_bytes": 59160132,
-  "windows_setup_bytes": 11923765,
-  "windows_portable_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.31/sada-windows-portable.zip",
-  "windows_portable_bytes": 14245469
+  "windows_setup_bytes": 11578099,
+  "windows_portable_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.44/sada-windows-portable.zip",
+  "windows_portable_bytes": 13648056
 }
