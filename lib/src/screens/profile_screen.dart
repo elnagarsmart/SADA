@@ -12,6 +12,7 @@ import '../platform/bytes.dart';
 import '../platform/biometrics.dart';
 import '../theme.dart';
 import '../widgets/theme_picker.dart';
+import 'about_developer_screen.dart';
 import '../widgets/avatar.dart';
 import '../widgets/background.dart';
 import '../errors.dart';
@@ -667,6 +668,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         TextButton(
                           onPressed: () => openUpdateLink('${AppConfig.releaseBaseUrl}/terms/'),
                           child: const Text('الشروط'),
+                        ),
+                        Text('·', style: SadaText.style(size: 13, color: SadaColors.muted)),
+                        TextButton(
+                          onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                                builder: (_) => const AboutDeveloperScreen()),
+                          ),
+                          child: const Text('عن المطور'),
                         ),
                       ],
                     ),
