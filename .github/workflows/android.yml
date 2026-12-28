@@ -105,7 +105,8 @@ jobs:
           SIZE=$(stat -c%s "$APK")
           NOTES=$(python3 -c "import json;print(json.load(open('web_app/release.json'))['notes'])")
           gh release view "v$VERSION" >/dev/null 2>&1 && gh release delete "v$VERSION" --yes || true
-          gh release create "v$VERSION" "$APK#sada-android.apk" \
+          cp "$APK" "$RUNNER_TEMP/sada-android.apk"
+          gh release create "v$VERSION" "$RUNNER_TEMP/sada-android.apk" \
             --title "$VERSION" --notes "$NOTES"
           python3 - "$SIZE" <<'PY2'
           import json, sys
