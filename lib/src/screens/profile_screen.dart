@@ -20,6 +20,7 @@ import '../widgets/background.dart';
 import '../errors.dart';
 import '../services/app_lock.dart';
 import '../services/notify_prefs.dart';
+import '../services/share_poll.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -638,7 +639,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         // Ask for the system permission now, at the moment
                         // notifications are turned on, not later when a share
                         // arrives and nobody can be asked.
-                        if (value) await ensureNotificationPermission();
+                        if (value) {
+                          await ensureNotificationPermission();
+                          await SharePoll.schedule();
+                        } else {
+                          await SharePoll.cancel();
+                        }
                         if (mounted) setState(() {});
                       },
                       contentPadding: EdgeInsets.zero,
