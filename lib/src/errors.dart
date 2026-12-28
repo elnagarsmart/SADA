@@ -13,8 +13,20 @@ String sadaErrorText(Object error, String fallback) {
     return 'الكود غلط أو انتهت صلاحيته. اطلب كود جديد.';
   }
   if (has(['email not confirmed'])) return 'لسه محتاج تأكد بريدك الأول — ابعت الكود واكتبه.';
-  if (has(['rate limit', 'too many', 'over_email_send_rate_limit'])) {
-    return 'حاولت كتير في وقت قصير. استنى شوية وجرب تاني.';
+  // Supabase refuses the request before any mail is sent: «over_email_send_rate_limit
+  // — you can only request this after 54 seconds». That is not a broken button
+  // and it is not a broken inbox, so say exactly that.
+  if (has([
+    'rate limit',
+    'too many',
+    'over_email_send_rate_limit',
+    'email rate limit',
+    'for security purposes',
+    'you can only request this',
+    '429',
+  ])) {
+    return 'الإرسال محدود دلوقتي: السيرفر مش هيبعت إيميل تاني غير بعد شوية. '
+        'استنى دقيقة على الأقل وجرب مرة واحدة، ومتحاولش كذا مرة ورا بعض.';
   }
   if (has(['socketexception', 'failed host lookup', 'clientexception', 'xmlhttprequest', 'network', 'connection'])) {
     return 'مفيش اتصال بالسيرفر. اتأكد من النت وجرب تاني.';

@@ -59,6 +59,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   StreamSubscription<Amplitude>? _ampSub;
   List<double> _levels = List<double>.filled(44, 0.05);
   bool _isRecording = false;
+
+  /// Recording can stop and carry on: the recorder keeps writing one file, and
+  /// the clock only runs while the mic is actually open.
+  bool _paused = false;
+  bool _ampSeen = false;
+  Timer? _ampFallback;
   bool _busy = false;
   bool _loading = true;
   String? _error;
@@ -284,12 +290,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       _timer?.cancel();
       setState(() {
         _isRecording = true;
+        _paused = false;
         _elapsed = Duration.zero;
         _error = null;
       });
-      _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-        if (mounted) setState(() => _elapsed += const Duration(seconds: 1));
-      });
+      _startClock();
       _pulse.repeat();
       _listenToLevels();
     } catch (error) {
@@ -297,105 +302,211 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     }
   }
 
-  /// Amplitude is in dBFS, roughly -50 (silence) to 0 (loud). Browsers and
-  /// some devices refuse the stream, so a failure just leaves the bars flat.
+  void _startClock() {
+    _timer?.cancel();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted || _paused) return;
+      setState(() => _elapsed += const Duration(seconds: 1));
+    });
+  }
+
+  /// Stops and carries on inside the same file: the recorder pauses the stream,
+  /// the clock stops with it, and nothing is re-encoded or split in two.
+  Future<void> _togglePause() async {
+    if (!_isRecording) return;
+    try {
+      if (_paused) {
+        await _recorder.resume();
+        if (!mounted) return;
+        setState(() => _paused = false);
+        _pulse.repeat();
+        _listenToLevels();
+      } else {
+        await _recorder.pause();
+        _timer?.cancel();
+        _ampSub?.cancel();
+        _ampFallback?.cancel();
+        _pulse.stop();
+        _pulse.value = 0;
+        if (!mounted) return;
+        setState(() {
+          _paused = true;
+          _levels = List<double>.filled(44, 0.05);
+        });
+      }
+    } catch (error) {
+      _showMessage(sadaErrorText(error, 'مش قادرين نوقف التسجيل مؤقتًا.'));
+    }
+  }
+
+  /// Amplitude is in dBFS, roughly -50 (silence) to 0 (loud). Some browsers and
+  /// devices never emit the stream, which left the bars frozen at rest; when
+  /// nothing arrives the same numbers are polled instead, so the waveform is
+  /// always the real microphone level.
   void _listenToLevels() {
     _ampSub?.cancel();
+    _ampFallback?.cancel();
+    _ampSeen = false;
     setState(() => _levels = List<double>.filled(44, 0.05));
     try {
       _ampSub = _recorder
           .onAmplitudeChanged(const Duration(milliseconds: 90))
           .listen((amp) {
-        if (!mounted) return;
-        final level = ((amp.current + 48) / 48).clamp(0.0, 1.0);
-        setState(() {
-          _levels = [..._levels.skip(1), level];
-        });
+        _ampSeen = true;
+        _pushLevel(amp.current);
       });
     } catch (_) {
       _ampSub = null;
     }
+    _ampFallback = Timer(const Duration(milliseconds: 1400), () {
+      if (_ampSeen || !_isRecording || _paused) return;
+      _pollLevels();
+    });
+  }
+
+  void _pollLevels() {
+    _ampFallback?.cancel();
+    _ampFallback = Timer.periodic(const Duration(milliseconds: 140), (timer) async {
+      if (!mounted || !_isRecording || _paused) {
+        timer.cancel();
+        return;
+      }
+      try {
+        final amp = await _recorder.getAmplitude();
+        _pushLevel(amp.current);
+      } catch (_) {
+        timer.cancel();
+      }
+    });
+  }
+
+  void _pushLevel(double decibels) {
+    if (!mounted) return;
+    final level = ((decibels + 48) / 48).clamp(0.0, 1.0);
+    setState(() {
+      _levels = [..._levels.skip(1), level];
+    });
   }
 
   Future<void> _stopRecording() async {
     _ampSub?.cancel();
     _ampSub = null;
+    _ampFallback?.cancel();
+    _ampFallback = null;
     _pulse.stop();
     _pulse.value = 0;
     _timer?.cancel();
     setState(() {
       _isRecording = false;
+      _paused = false;
       _levels = List<double>.filled(44, 0.05);
     });
     try {
+      if (_paused) {
+        try {
+          await _recorder.resume();
+        } catch (_) {}
+      }
       final path = await _recorder.stop();
       if (path == null || path.isEmpty) {
         _showMessage('مفيش تسجيل اتحفظ.');
         return;
       }
-      final meta = await _askRecordingMeta();
-      await _upload(path, duration: _elapsed.inMilliseconds / 1000, meta: meta);
+      final draft = await _askRecordingMeta();
+      await _upload(
+        path,
+        duration: _elapsed.inMilliseconds / 1000,
+        meta: draft?.meta,
+        title: draft?.title,
+      );
     } catch (error) {
       _showMessage(sadaErrorText(error, 'مش قادرين نوقف التسجيل.'));
     }
   }
 
-  /// The three facts he asked for: who collected it, who reads it, and when.
-  /// Skipping is a tap away, and the date starts at today.
-  Future<RecordingMeta?> _askRecordingMeta() async {
+  /// The recording's own name first, then the three facts he asked for: who
+  /// collected it, who reads it, and when. Skipping is a tap away, and the name
+  /// starts as a suggestion built from the collector so it is never the date.
+  Future<({String title, RecordingMeta meta})?> _askRecordingMeta() async {
+    final suggested = 'تسجيل ${_stamp()}';
+    final title = TextEditingController(text: suggested);
     final collector = TextEditingController();
     final reader = TextEditingController();
     final now = DateTime.now();
     final date = TextEditingController(
         text: '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}');
+    var titleEdited = false;
     final saved = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('بيانات التسجيل'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text('تقدر تسيبها فاضية وتكتبها بعدين.',
-                style: SadaText.style(size: 11.5, color: SadaColors.muted, height: 1.6)),
-            const SizedBox(height: 12),
-            TextField(
-              controller: collector,
-              decoration: const InputDecoration(labelText: 'اسم الجامع'),
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('اسم التسجيل وبياناته'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: title,
+                  autofocus: true,
+                  onChanged: (_) => titleEdited = true,
+                  decoration: const InputDecoration(labelText: 'اسم التسجيل'),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: collector,
+                  onChanged: (value) {
+                    // Until he types a name himself, the collector names it:
+                    // «تسجيل مروان» reads better than «تسجيل 28-12 14:05».
+                    if (titleEdited) return;
+                    final who = value.trim();
+                    title.text = who.isEmpty ? suggested : 'تسجيل $who';
+                    setDialogState(() {});
+                  },
+                  decoration: const InputDecoration(labelText: 'اسم الجامع'),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: reader,
+                  decoration: const InputDecoration(labelText: 'اسم القارئ'),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: date,
+                  textDirection: TextDirection.ltr,
+                  decoration: const InputDecoration(labelText: 'التاريخ (سنة-شهر-يوم)'),
+                ),
+                const SizedBox(height: 8),
+                Text('تقدر تسيب الباقي فاضي وتكتبه بعدين.',
+                    style: SadaText.style(size: 11.5, color: SadaColors.muted, height: 1.6)),
+              ],
             ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: reader,
-              decoration: const InputDecoration(labelText: 'اسم القارئ'),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('تخطي'),
             ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: date,
-              textDirection: TextDirection.ltr,
-              decoration: const InputDecoration(labelText: 'التاريخ (سنة-شهر-يوم)'),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('حفظ'),
             ),
           ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('تخطي'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('حفظ'),
-          ),
-        ],
       ),
     );
-    if (saved != true) return const RecordingMeta();
-    return RecordingMeta(
-      collector: collector.text,
-      reader: reader.text,
-      recordedOn: date.text,
+    if (saved != true) return null;
+    return (
+      title: title.text.trim(),
+      meta: RecordingMeta(
+        collector: collector.text,
+        reader: reader.text,
+        recordedOn: date.text,
+      ),
     );
   }
 
-  Future<void> _upload(String path, {required double duration, RecordingMeta? meta}) async {
+  Future<void> _upload(String path,
+      {required double duration, RecordingMeta? meta, String? title}) async {
     setState(() => _busy = true);
     try {
       final bytes = await readFileBytes(path);
@@ -408,7 +519,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       final services = SadaScope.of(context);
       final saved = await services.recordings.upload(
         bytes: bytes,
-        title: 'تسجيل ${_stamp()}',
+        title: (title ?? '').trim().isEmpty ? 'تسجيل ${_stamp()}' : title!.trim(),
         originalFilename: 'sada_${DateTime.now().millisecondsSinceEpoch}.$extension',
         mimeType: mime,
         description: (meta ?? const RecordingMeta()).encode(null),
@@ -831,7 +942,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             Text(
               _durationText(_elapsed),
               textDirection: TextDirection.ltr,
-              style: SadaText.display(size: 68, weight: 400, height: 1.08, letterSpacing: 2),
+              style: SadaText.display(
+                size: 68,
+                weight: 400,
+                height: 1.08,
+                letterSpacing: 2,
+                color: _isRecording && _paused ? SadaColors.accent : SadaColors.text,
+              ),
             ),
             const SizedBox(height: 14),
             _waveform(),
@@ -839,11 +956,18 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                _roundAction(
-                  icon: Icons.drive_folder_upload_outlined,
-                  tooltip: 'استيراد ملف صوتي',
-                  onTap: _busy || _isRecording ? null : _import,
-                ),
+                if (_isRecording)
+                  _roundAction(
+                    icon: _paused ? Icons.play_arrow_rounded : Icons.pause_rounded,
+                    tooltip: _paused ? 'استكمال التسجيل' : 'إيقاف مؤقت',
+                    onTap: _busy ? null : _togglePause,
+                  )
+                else
+                  _roundAction(
+                    icon: Icons.drive_folder_upload_outlined,
+                    tooltip: 'استيراد ملف صوتي',
+                    onTap: _busy ? null : _import,
+                  ),
                 const SizedBox(width: 26),
                 GestureDetector(
                   onTap: _busy ? null : _toggleRecording,
@@ -918,7 +1042,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   /// The line above the clock: a quiet dot when idle, a live one while the mic
   /// is open, so the state is readable without reading a sentence.
   Widget _recordStatus() {
-    final color = _isRecording ? SadaColors.danger : SadaColors.muted;
+    final color = !_isRecording
+        ? SadaColors.muted
+        : (_paused ? SadaColors.accent : SadaColors.danger);
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -936,9 +1062,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         ),
         const SizedBox(width: 8),
         Text(
-          _isRecording ? 'بيتسجل دلوقتي' : 'جاهز لتسجيل جديد',
-          style: SadaText.style(
-              size: 12, weight: 500, color: _isRecording ? SadaColors.danger : SadaColors.muted),
+          !_isRecording
+              ? 'جاهز لتسجيل جديد'
+              : (_paused ? 'متوقف مؤقتًا — اضغط الاستكمال' : 'بيتسجل دلوقتي'),
+          style: SadaText.style(size: 12, weight: 500, color: color),
         ),
       ],
     );

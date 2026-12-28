@@ -168,6 +168,24 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
     }
   }
 
+  /// Jump forward or back inside the recording: half a minute back to rehear a
+  /// word, ten seconds forward to skip a pause. It never seeks past the start
+  /// or the end of the file, and it keeps a paused player paused.
+  Future<void> _seekBy(int seconds) async {
+    final total = _totalMs;
+    var target = _position.inMilliseconds + seconds * 1000;
+    if (target < 0) target = 0;
+    if (total > 0 && target > total) target = total;
+    try {
+      await _player.seek(Duration(milliseconds: target));
+      if (!mounted) return;
+      setState(() => _position = Duration(milliseconds: target));
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _error = _readable(error, 'مش قادرين ننقل المكان في التسجيل'));
+    }
+  }
+
   /// True when the storage service answers 404 for this object. A network or
   /// permission problem is not the same thing, so only a clear 404 counts.
   Future<bool> _fileIsGone(String url) async {
@@ -779,6 +797,29 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
                       textDirection: TextDirection.ltr,
                       textAlign: TextAlign.center,
                       style: TextStyle(color: SadaColors.muted, fontSize: 12),
+                    ),
+                    const SizedBox(height: 10),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        for (final step in const [-30, -10, -5, 5, 10, 30])
+                          OutlinedButton(
+                            onPressed: _totalMs == 0 ? null : () => _seekBy(step),
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size(52, 36),
+                              padding: const EdgeInsets.symmetric(horizontal: 10),
+                              foregroundColor: SadaColors.text,
+                              side: BorderSide(color: SadaColors.border),
+                            ),
+                            child: Text(
+                              step > 0 ? '+${step}s' : '${step}s',
+                              textDirection: TextDirection.ltr,
+                              style: SadaText.style(size: 12.5, weight: 600),
+                            ),
+                          ),
+                      ],
                     ),
                     const SizedBox(height: 12),
                     Wrap(
