@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -120,8 +121,23 @@ Widget _page(SadaThemeSet set) {
   );
 }
 
+/// The Material icons are a font too; without it every icon renders as a box.
+Future<void> _loadIcons() async {
+  const path = r'/home/sandbox/flutter/bin/cache/dart-sdk/bin/resources/devtools/assets/fonts/MaterialIcons-Regular.otf';
+  if (path.isEmpty) return;
+  final file = File(path);
+  if (!file.existsSync()) return;
+  final bytes = await file.readAsBytes();
+  final loader = FontLoader('MaterialIcons')
+    ..addFont(Future.value(ByteData.view(bytes.buffer)));
+  await loader.load();
+}
+
 void main() {
-  setUpAll(_loadFonts);
+  setUpAll(() async {
+    await _loadFonts();
+    await _loadIcons();
+  });
 
   for (final set in SadaThemes.all) {
     testWidgets('${set.label}: the page and the share window match', (tester) async {
@@ -130,6 +146,7 @@ void main() {
       addTearDown(tester.view.reset);
 
       await tester.pumpWidget(MaterialApp(
+        debugShowCheckedModeBanner: false,
         theme: SadaTheme.forId(set.id),
         home: Scaffold(
           body: Builder(
