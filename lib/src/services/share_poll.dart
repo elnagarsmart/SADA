@@ -127,16 +127,33 @@ class SharePoll {
 
   static Future<SupabaseClient?> _client() async {
     try {
-      if (!_initialized) {
+      // Inside the running app Supabase is already up: initialising it a second
+      // time throws, and a check that quietly returned null would never show a
+      // share that arrived while the app was closed.
+      if (_initialized) return Supabase.instance.client;
+      try {
+        return Supabase.instance.client;
+      } catch (_) {
         await Supabase.initialize(
           url: AppConfig.supabaseUrl,
           anonKey: AppConfig.supabaseAnonKey,
         );
         _initialized = true;
+        return Supabase.instance.client;
       }
-      return Supabase.instance.client;
     } catch (_) {
       return null;
+    }
+  }
+
+  /// Runs when the app comes back to the front: anything that arrived while it
+  /// was closed is announced once, and the cursor moves past it so the next
+  /// check does not say it again.
+  static Future<void> checkOnOpen() async {
+    try {
+      await check();
+    } finally {
+      await touch();
     }
   }
 

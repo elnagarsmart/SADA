@@ -32,6 +32,7 @@ import 'shared_screen.dart';
 import '../errors.dart';
 import '../open_link.dart';
 import '../services/notifications.dart';
+import '../services/share_poll.dart';
 import '../services/offline_cache.dart';
 import '../services/update_service.dart';
 
@@ -44,7 +45,8 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
+class _HomeScreenState extends State<HomeScreen>
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   final AudioRecorder _recorder = AudioRecorder();
 
   /// A slow ring behind the mic button while it is recording.
@@ -135,10 +137,23 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       unawaited(services.notifications.start(uid));
     }
     _refresh();
+    // Coming back from the background is the one moment a share can have
+    // landed without the app hearing about it: one check runs here, then the
+    // list is refreshed so what was announced is also on screen.
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(SharePoll.checkOnOpen());
+      _refresh();
+    }
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _pulse.dispose();
     _notifications?.cancel();
     _noticeTimer?.cancel();
