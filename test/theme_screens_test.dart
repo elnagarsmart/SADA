@@ -122,25 +122,35 @@ Widget _page(SadaThemeSet set) {
 }
 
 /// The Material icons are a font too; without it every icon renders as a box.
-Future<void> _loadIcons() async {
+Future<bool> _loadIcons() async {
   const path = r'/home/sandbox/flutter/bin/cache/dart-sdk/bin/resources/devtools/assets/fonts/MaterialIcons-Regular.otf';
-  if (path.isEmpty) return;
+  if (path.isEmpty) return false;
   final file = File(path);
-  if (!file.existsSync()) return;
+  if (!file.existsSync()) return false;
   final bytes = await file.readAsBytes();
   final loader = FontLoader('MaterialIcons')
     ..addFont(Future.value(ByteData.view(bytes.buffer)));
   await loader.load();
+  return true;
 }
 
 void main() {
+  var iconsLoaded = false;
   setUpAll(() async {
     await _loadFonts();
-    await _loadIcons();
+    iconsLoaded = await _loadIcons();
   });
 
   for (final set in SadaThemes.all) {
     testWidgets('${set.label}: the page and the share window match', (tester) async {
+      // These goldens are a screenshot tool for the agent, not a CI gate: they
+      // compare pixel for pixel and the icon font lives outside the checkout,
+      // so on a runner without it the picture would differ by a few thousand
+      // pixels of icon shapes and fail a build that is perfectly fine.
+      if (!iconsLoaded) {
+        markTestSkipped('Material icon font not available here');
+        return;
+      }
       tester.view.physicalSize = const Size(1080, 2160);
       tester.view.devicePixelRatio = 3;
       addTearDown(tester.view.reset);
