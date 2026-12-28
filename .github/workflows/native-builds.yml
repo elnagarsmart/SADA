@@ -114,6 +114,13 @@ jobs:
           path: /tmp/webdist
       - name: Point the build at the domain root
         run: sed -i 's|<base href="/SADA/">|<base href="/">|' /tmp/webdist/index.html
+      - name: The download this release.json offers really exists
+        # A version is announced by release.json the moment it is pushed, and
+        # the update banner sends people straight to apk_url. On 28 Dec that
+        # link 404'd for 1.0.38 before the asset was uploaded, so the site keeps
+        # the old release.json until the file behind the link answers.
+        run: python3 tool/check_release_numbers.py --remote
+
       - name: Commit it so the Vercel project serves the current build
         run: |
           git config user.name "sada-bot"
