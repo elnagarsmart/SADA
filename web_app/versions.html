@@ -19,7 +19,8 @@ h2{font-size:clamp(30px,5vw,48px);line-height:1.2;margin:55px 0 12px}.sub{color:
 <h2>إصدارات صدى.</h2>
 <p class="sub">كل إصدار بنرقمه وتاريخه واللي اتغير فيه. التنزيل متاح للإصدار الحالي بس، والقديم بيفضل مكتوب هنا كسجل تغييرات من غير ملفات.</p>
 <section class="grid">
-<article class="card current"><h3>1.0.35</h3><p class="small">28 ديسمبر 2026</p><p>صفحة «عن المطور» جوه التطبيق: مروان هاني النجار — النجار سمارت سيستم، وأزرار لكل حساب (فيسبوك، واتساب، تليجرام، إنستجرام، تيك توك) كل واحد بيفتح حسابه، وزر بيفتح متجر التطبيقات. الواتساب بياخد يوزره ويكبّره وبيقول له دوّره. + كل اللي في 1.0.34 من إصلاح القفل.</p><p class="tag">الإصدار الحالي</p><a class="btn" href="downloads/sada-android.apk" download="SADA.apk">أندرويد APK</a><div class="small" style="margin-top:10px"><a href="downloads/sada-windows-setup.exe" download="SADA-Windows-Setup.exe" style="color:#9bcbf4">ويندوز EXE</a></div></article>
+<article class="card"><h3>1.0.35</h3><p class="small">28 ديسمبر 2026</p><p>صفحة «عن المطور» بأزرار لكل حساب وزر للمتجر، ومعاها إصلاح قفل البصمة من 1.0.34.</p><p class="small">إصدار قديم — للعلم فقط، مفيش تنزيل.</p></article>
+<article class="card current" id="current-card"><h3 id="cur-ver">—</h3><p class="small" id="cur-date"></p><p id="cur-notes"></p><p class="tag">الإصدار الحالي</p><a class="btn" id="cur-apk" href="downloads/sada-android.apk" download="SADA.apk">أندرويد APK</a><div class="small" style="margin-top:10px"><a id="cur-win" href="downloads/sada-windows-setup.exe" download="SADA-Windows-Setup.exe" style="color:#9bcbf4">ويندوز EXE</a></div><p class="small" id="cur-size"></p></article>
 <article class="card"><h3>1.0.34</h3><p class="small">28 ديسمبر 2026</p><p><b>ممنوع أي شاشة تحبس حد برّه حسابه.</b> شاشة قفل البصمة بقى فيها تلات مخارج شغالة دايمًا: «الدخول بكلمة السر»، «مش فاكر كلمة السر؟»، و«تسجيل الخروج» — ومابقاش ممكن تتقفل لو البصمة علّقت. وبعد ٣ محاولات فاشلة القفل بيتشال لوحده. + القفل اختياري من «ملفي» ومش بيتفعّل لوحده. + حفظ كلمة السر في Google بقى بيظهر (autofill) بعد الدخول.</p><p class="small">إصدار قديم — للعلم فقط، مفيش تنزيل.</p></article>
 <article class="card"><h3>1.0.33</h3><p class="small">28 ديسمبر 2026</p><p>صورة البروفايل بقت تتظبط بإيدك: بتفتح في دايرة، تكبّرها وتحرّكها لحد ما وشك يبان، والقص الافتراضي بيبدأ من فوق مش من نص الصورة. وبانر التحديث بقى يظهر على شاشة الدخول قبل ما تسجّل، مش بعد الدخول بس. + إصلاح إذن الإنترنت من 1.0.32.</p><p class="small">إصدار قديم — للعلم فقط، مفيش تنزيل.</p></article>
 <article class="card"><h3>1.0.32</h3><p class="small">28 ديسمبر 2026</p><p><b>إصلاح مهم:</b> نسخة 1.0.31 من أندرويد طلعت من غير إذن الإنترنت، فالتطبيق كان بيقول «مفيش اتصال بالسيرفر» ومش بيسجّل دخول ولا بيعمل حساب. الإذن رجع واتحط صراحةً في المانيفست، وفيه فحص في البناء بيفشل لو الـAPK طلع من غيره. + كل اللي في 1.0.31 (بحث صادق في الأصدقاء، بحث في «وصلت لك»، عدد التسجيلات، نسخ النص).</p><p class="small">إصدار قديم — للعلم فقط، مفيش تنزيل.</p></article>
@@ -58,4 +59,34 @@ h2{font-size:clamp(30px,5vw,48px);line-height:1.2;margin:55px 0 12px}.sub{color:
 </section>
 <div id="status" class="status">الإصدارات بتتسجل هنا مع كل بناء جديد، وملف release.json هو اللي التطبيق بيقراه عشان يعرف إن فيه تحديث.</div>
 <div class="footer">© SADA. مشروع مستقل. <a href="./">التطبيق</a> • <a href="download">التنزيل</a> • <a href="https://github.com/elnagarsmart/SADA">المصدر</a>.</div>
-</main></body></html>
+</main>
+<script>
+// The current card and its download links come from release.json at load time,
+// so the changelog cannot announce one version while another one is served.
+(function () {
+  var months = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  var fmt = function (n) { return Number(n || 0).toLocaleString('en-US'); };
+  fetch('release.json', { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (rel) {
+      if (!rel) return;
+      var set = function (id, text) { var el = document.getElementById(id); if (el) el.textContent = text; };
+      set('cur-ver', rel.version);
+      if (rel.released_at) {
+        var d = new Date(rel.released_at + 'T00:00:00Z');
+        if (!isNaN(d)) set('cur-date', d.getUTCDate() + ' ' + months[d.getUTCMonth()] + ' ' + d.getUTCFullYear());
+      }
+      set('cur-notes', rel.notes || '');
+      var size = [];
+      if (rel.version_code) size.push('versionCode ' + rel.version_code);
+      if (rel.apk_bytes) size.push('حجم الـAPK ' + fmt(rel.apk_bytes) + ' بايت');
+      set('cur-size', size.join(' · '));
+      var apk = document.getElementById('cur-apk');
+      if (apk && rel.apk_url) apk.href = rel.apk_url;
+      var win = document.getElementById('cur-win');
+      if (win && rel.windows_url) win.href = rel.windows_url;
+    })
+    .catch(function () {});
+})();
+</script>
+</body></html>

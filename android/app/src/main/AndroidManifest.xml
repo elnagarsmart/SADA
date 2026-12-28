@@ -5,6 +5,9 @@
          manifest every build flavour merges. -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <!-- Android 13+ drops every notification from an app that never declared
+         this, including the ones the background share check posts. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <application
         android:label="sada"
         android:name="${applicationName}"

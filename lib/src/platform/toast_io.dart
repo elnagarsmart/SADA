@@ -39,6 +39,11 @@ Future<void> _prepare() async {
   }
 }
 
+/// Asks the system for the notification permission now, at the moment someone
+/// turns notifications on, instead of at the moment the first share arrives
+/// (which may be while the app is closed, where nobody can be asked).
+Future<void> ensureNotificationPermission() => _prepare();
+
 /// Shows a share in the system's own notification surface.
 Future<void> showToast({required String title, required String body}) async {
   await _prepare();

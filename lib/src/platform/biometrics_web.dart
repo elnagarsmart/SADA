@@ -1,6 +1,12 @@
 import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
 
+import 'biometric_status.dart';
+
+/// Mirrors the Android implementation so one import serves both: the browser
+/// records why its authenticator refused instead of failing silently.
+String biometricsLastError = '';
+
 /// The browser's own Face ID / Touch ID / Windows Hello, through the small
 /// WebAuthn bridge in web/index.html. It unlocks the session already stored on
 /// this device; the password stays the way back in when no authenticator is
@@ -33,6 +39,24 @@ bool _yes(JSAny? value) {
 }
 
 Future<bool> biometricsSupported() async => _yes(await _call('available'));
+
+/// The browser's authenticator, described the same way the phone is.
+Future<BiometricStatus> biometricsStatus() async {
+  final available = _yes(await _call('available'));
+  if (!available) {
+    return const BiometricStatus(
+      deviceSupported: false,
+      canCheck: false,
+      types: <String>[],
+      error: 'no_authenticator',
+    );
+  }
+  return const BiometricStatus(
+    deviceSupported: true,
+    canCheck: true,
+    types: <String>['platform'],
+  );
+}
 
 Future<bool> biometricsEnrolled(String userId) async =>
     userId.isNotEmpty && _yes(await _call('enrolled', userId));

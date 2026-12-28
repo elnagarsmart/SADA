@@ -35,6 +35,18 @@ jobs:
           printf 'store=%s\nkey=%s\nalias=%s\n' "$KEYSTORE_PASSWORD" "$KEY_PASSWORD" "$KEY_ALIAS" > "$RUNNER_TEMP/keys/passwords.txt"
           chmod 600 "$RUNNER_TEMP/keys/passwords.txt"
 
+      - name: The fingerprint prompt has a FragmentActivity to live in
+        # This is the workflow that builds the released APK, and it never runs
+        # `flutter create`, so it builds the committed MainActivity. 1.0.35
+        # shipped with a plain FlutterActivity there, and local_auth's
+        # BiometricPrompt host was missing, so every fingerprint attempt failed
+        # with "no_fragment_activity" while the app looked fine.
+        run: |
+          f=$(find android/app/src/main -name MainActivity.kt | head -1)
+          echo "checking $f"
+          grep -q "FlutterFragmentActivity" "$f" || {
+            echo "::error::MainActivity must extend FlutterFragmentActivity"; exit 1; }
+
       - name: Dependencies
         run: flutter pub get
 
@@ -64,6 +76,10 @@ jobs:
           "$BT/aapt" dump permissions "$APK" | tee /tmp/perms.txt
           grep -q "android.permission.INTERNET" /tmp/perms.txt || {
             echo "::error::the release APK has no INTERNET permission"; exit 1; }
+          # Android 13+ silently drops every notification from an app without
+          # this, including the background share check's.
+          grep -q "android.permission.POST_NOTIFICATIONS" /tmp/perms.txt || {
+            echo "::error::the release APK has no POST_NOTIFICATIONS permission"; exit 1; }
           "$BT/aapt" dump badging "$APK" | grep "^package:" | tee /tmp/badge.txt
           VERSION=$(sed -n 's/^version: \([0-9.]*\)+.*/\1/p' pubspec.yaml)
           grep -q "versionName='$VERSION'" /tmp/badge.txt || {

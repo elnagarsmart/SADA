@@ -1,8 +1,13 @@
 {
-  "version": "1.0.35",
+  "version": "1.0.36",
   "released_at": "2026-12-28",
-  "notes": "صفحة «عن المطور» بأزرار لكل حساب وزر للمتجر، ومعاها إصلاح قفل البصمة من 1.0.34.",
-  "apk_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.35/sada-android.apk",
+  "notes": "البصمة اتصلحت من أصلها: التطبيق كان بيطلب البصمة من نوع نشاط مش بيسمح بنافذة البصمة، فكل محاولة كانت بترجع فشل من غير سبب ظاهر. اتغيّر لنوع النشاط الصح، وسطر «الدخول بالبصمة» في ملفي بقى بيقول حالة جهازك بالعربي: متسجّلة، ولا مفيش بصمة متسجّلة، ولا الجهاز مش بيدعمها — ولو النظام رفض، بيقول السبب. وإشعارات المشاركات بقت بتتفحص والتطبيق مقفول على أندرويد (كل ربع ساعة تقريبًا، من غير Firebase)، وإذن الإشعارات بقى بيتطلب وقت ما تفتح المفتاح بدل ما يضيع. وصفحة التثبيت وصفحة الإصدارات بقوا ياخدوا رقم الإصدار والحجم من release.json، وفيه فحص في البناء بيفشل لو رقم في أي صفحة اختلف عن الملف.",
+  "apk_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.36/sada-android.apk",
   "windows_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.31/sada-windows-setup.exe",
-  "web_url": "https://sada-soot.vercel.app/"
+  "web_url": "https://sada-soot.vercel.app/",
+  "version_code": 37,
+  "apk_bytes": 58627181,
+  "windows_setup_bytes": 11923765,
+  "windows_portable_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.31/sada-windows-portable.zip",
+  "windows_portable_bytes": 14245469
 }

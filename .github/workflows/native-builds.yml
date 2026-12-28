@@ -22,6 +22,10 @@ jobs:
         with:
           channel: stable
       - run: flutter pub get
+      - name: The site says the same version release.json says
+        # The install page once showed an old version and an old size because
+        # the numbers were typed into the HTML. This is the guard against it.
+        run: python3 tool/check_release_numbers.py
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
       - name: The download release.json offers is really this version

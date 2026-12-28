@@ -42,7 +42,7 @@
     <img src="/icons/Icon-192.png" alt="صدى">
     <div>
       <h1>تثبيت صدى</h1>
-      <div class="meta">آخر إصدار 1.0.24</div>
+      <div class="meta" id="ver-line">آخر إصدار</div>
     </div>
   </header>
   <p class="lead">صدى شغال على أندرويد وويندوز، وعلى الآيفون من المتصفح من غير تثبيت من المتجر.</p>
@@ -57,7 +57,7 @@
       <li>افتح صدى، سجّل بإيميلك، وخلاص.</li>
     </ol>
     <a class="btn" href="/downloads/sada-android.apk" download>تنزيل APK</a>
-    <div class="meta">الإصدار 1.0.24 · versionCode 25 · 58,580,107 بايت</div>
+    <div class="meta" id="apk-line">بيانات الإصدار</div>
     <div class="note">لو عندك نسخة قديمة متثبتة، التحديث بينزل فوقها وبيحافظ على حسابك.</div>
   </section>
 
@@ -69,7 +69,7 @@
       <li><strong>المحمولة:</strong> نزّل ملف الـZIP، فك ضغطه في أي فولدر، وافتح <code>sada.exe</code> من جواه. مش بتثبت حاجة على الجهاز.</li>
     </ol>
     <a class="btn" href="/downloads/sada-windows-setup.exe" download>تنزيل المثبّت</a>
-    <a class="btn alt" href="https://github.com/elnagarsmart/SADA/releases/download/v1.0.24/sada-windows-portable.zip">نسخة محمولة (ZIP)</a>
+    <a class="btn alt" id="portable" href="/downloads/sada-windows-portable.zip">نسخة محمولة (ZIP)</a>
     <div class="note">ويندوز ممكن يعرض تحذير «Windows protected your PC» لأن الملف مش موقّع بشهادة مدفوعة. دوس «More info» وبعدين «Run anyway».</div>
   </section>
 
@@ -94,5 +94,30 @@
 
   <footer>صدى — سجّل صوتك، واحفظ النسخة الأصلية، وشاركها مع اللي تثق فيه.</footer>
 </div>
+
+<script>
+// Every number on this page comes from release.json at load time. A hand-typed
+// version is how this page once showed an old build while the app had moved on,
+// and tool/check_release_numbers.py now fails the build if one comes back.
+(function () {
+  var fmt = function (n) { return Number(n || 0).toLocaleString('en-US'); };
+  fetch('/release.json', { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (rel) {
+      if (!rel) return;
+      var ver = document.getElementById('ver-line');
+      if (ver) ver.textContent = 'آخر إصدار ' + rel.version;
+      var line = document.getElementById('apk-line');
+      if (line) {
+        line.textContent = 'الإصدار ' + rel.version +
+          (rel.version_code ? ' · versionCode ' + rel.version_code : '') +
+          (rel.apk_bytes ? ' · ' + fmt(rel.apk_bytes) + ' بايت' : '');
+      }
+      var portable = document.getElementById('portable');
+      if (portable && rel.windows_portable_url) portable.href = rel.windows_portable_url;
+    })
+    .catch(function () {});
+})();
+</script>
 </body>
 </html>

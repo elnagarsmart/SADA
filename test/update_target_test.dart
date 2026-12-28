@@ -80,13 +80,18 @@ void main() {
     );
     // The versions page lists the newest release first; the card below it is
     // the build people already have installed.
+    // The changelog's current card is filled from release.json at load time,
+    // so every version written into the page by hand is history, and the
+    // newest of them must be older than what release.json announces.
     final listed = RegExp(r'<h3>(\d+\.\d+\.\d+)</h3>')
         .allMatches(File('web_app/versions.html').readAsStringSync())
         .map((match) => match.group(1)!)
         .toList();
-    expect(listed.first, live.version);
-    expect(live.isNewerThan(listed[1]), isTrue,
-        reason: 'an install of ${listed[1]} must be offered ${live.version}');
+    expect(listed, isNotEmpty);
+    expect(listed, isNot(contains(live.version)),
+        reason: 'the current release is rendered from release.json, not typed in');
+    expect(live.isNewerThan(listed.first), isTrue,
+        reason: 'an install of ${listed.first} must be offered ${live.version}');
   });
 
   test('release.json never runs ahead of the source that builds the binaries', () {
@@ -103,5 +108,14 @@ void main() {
         '';
     expect(released, built,
         reason: 'release.json says $released but pubspec builds $built');
+  });
+
+  test('release.json carries the numbers the pages need', () {
+    final map = jsonDecode(File('web_app/release.json').readAsStringSync())
+        as Map<String, dynamic>;
+    expect((map['version_code'] as num?)?.toInt() ?? 0, greaterThan(0),
+        reason: 'version_code is what the install page shows');
+    expect((map['apk_bytes'] as num?)?.toInt() ?? 0, greaterThan(0),
+        reason: 'apk_bytes is the size people see before downloading');
   });
 }
