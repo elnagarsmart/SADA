@@ -88,4 +88,20 @@ void main() {
     expect(live.isNewerThan(listed[1]), isTrue,
         reason: 'an install of ${listed[1]} must be offered ${live.version}');
   });
+
+  test('release.json never runs ahead of the source that builds the binaries', () {
+    // The APK and the installer are built from pubspec.yaml, so a release.json
+    // that names a newer version than pubspec advertises a download that does
+    // not exist yet — the update banner then loops: install, still old, install.
+    final map = jsonDecode(File('web_app/release.json').readAsStringSync())
+        as Map<String, dynamic>;
+    final released = (map['version'] as String?) ?? '';
+    final pubspec = File('pubspec.yaml').readAsStringSync();
+    final built = RegExp(r'^version:\s*([0-9.]+)\+', multiLine: true)
+            .firstMatch(pubspec)
+            ?.group(1) ??
+        '';
+    expect(released, built,
+        reason: 'release.json says $released but pubspec builds $built');
+  });
 }

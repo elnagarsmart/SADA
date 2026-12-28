@@ -24,6 +24,30 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
+      - name: The download release.json offers is really this version
+        # The banner is only honest if the file behind apk_url was built from
+        # this source. On 27 Dec release.json named 1.0.31 while the served APK
+        # was 1.0.29, so every install looped: update, download, still 1.0.29.
+        run: |
+          set -euo pipefail
+          version=$(python3 -c "import json;print(json.load(open('web_app/release.json'))['version'])")
+          url=$(python3 -c "import json;print(json.load(open('web_app/release.json'))['apk_url'])")
+          echo "release.json: $version -> $url"
+          curl -fsSL --retry 3 -o /tmp/served.apk "$url"
+          size=$(stat -c%s /tmp/served.apk)
+          echo "downloaded $size bytes"
+          python3 - "$version" <<'PY'
+          import sys, zipfile
+          want = sys.argv[1].encode()
+          z = zipfile.ZipFile('/tmp/served.apk')
+          names = [n for n in z.namelist() if n.endswith('libapp.so')]
+          if not names:
+              sys.exit('the APK has no libapp.so — it is not a SADA build')
+          blob = z.read(names[0])
+          if want not in blob:
+              sys.exit(f'the served APK was not built with version {want.decode()}')
+          print('served APK carries', want.decode())
+          PY
 
   web:
     name: Web build (test harness)

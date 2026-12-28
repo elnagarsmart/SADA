@@ -2,7 +2,7 @@
   "version": "1.0.31",
   "released_at": "2026-12-28",
   "notes": "البحث في الأصدقاء بقى صادق (صديق بالفعل / قبول الطلب / الطلب اتبعت)، وبحث في «وصلت لك»، وعدد تسجيلاتك بيتكتب صح، وزر «انسخ النص».",
-  "apk_url": "https://sada-soot.vercel.app/downloads/sada-android.apk",
-  "windows_url": "https://sada-soot.vercel.app/downloads/sada-windows-setup.exe",
+  "apk_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.31/sada-android.apk",
+  "windows_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.29/sada-windows-setup.exe",
   "web_url": "https://sada-soot.vercel.app/"
 }
