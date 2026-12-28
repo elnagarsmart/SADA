@@ -277,9 +277,9 @@ class _FriendsScreenState extends State<FriendsScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
-        color: SadaColors.surfaceSoft,
+        color: SadaColors.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: SadaColors.border),
+        boxShadow: SadaColors.shadow,
       ),
       child: ListTile(
         leading: CircleAvatar(

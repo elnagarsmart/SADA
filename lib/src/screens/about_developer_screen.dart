@@ -89,7 +89,7 @@ class AboutDeveloperScreen extends StatelessWidget {
       decoration: BoxDecoration(
         color: SadaColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: SadaColors.border),
+        boxShadow: SadaColors.shadow,
       ),
       child: ListTile(
         onTap: () async {

@@ -518,7 +518,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         decoration: BoxDecoration(
           color: SadaColors.surface,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: SadaColors.border),
+          boxShadow: SadaColors.shadow,
         ),
         child: Row(
           children: [

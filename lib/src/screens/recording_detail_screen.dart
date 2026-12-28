@@ -834,7 +834,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
                 decoration: BoxDecoration(
                   color: SadaColors.surface,
                   borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: SadaColors.border),
+                  boxShadow: SadaColors.shadow,
                 ),
                 child: Column(
                   children: [
