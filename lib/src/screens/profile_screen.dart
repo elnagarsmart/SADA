@@ -1,5 +1,8 @@
 import 'package:file_picker/file_picker.dart';
+import 'dart:ui' as ui;
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/material.dart';
 
 import '../app.dart';
@@ -153,6 +156,90 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  /// Shows the picked picture in a square window the person can pinch and drag,
+  /// starting at the top of the photo so the face is in frame, then hands back
+  /// exactly what the window shows.
+  Future<Uint8List?> _frameAvatar(Uint8List bytes) async {
+    final boundary = GlobalKey();
+    final result = await showDialog<Uint8List?>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) {
+        return Dialog(
+          insetPadding: const EdgeInsets.all(20),
+          backgroundColor: SadaColors.surface,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('ظبّط صورتك', style: SadaText.display(size: 18)),
+                const SizedBox(height: 6),
+                Text('كبّر بإيدك وحرّك الصورة لحد ما وشك يبان في الدايرة.',
+                    textAlign: TextAlign.center,
+                    style: SadaText.style(size: 12, color: SadaColors.muted, height: 1.6)),
+                const SizedBox(height: 14),
+                ClipOval(
+                  child: SizedBox(
+                    width: 260,
+                    height: 260,
+                    child: RepaintBoundary(
+                      key: boundary,
+                      child: InteractiveViewer(
+                        minScale: 1,
+                        maxScale: 4,
+                        child: SizedBox(
+                          width: 260,
+                          height: 260,
+                          child: Image.memory(bytes,
+                              fit: BoxFit.cover, alignment: Alignment.topCenter),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextButton(
+                        onPressed: () => Navigator.of(context).pop(null),
+                        child: const Text('إلغاء'),
+                      ),
+                    ),
+                    Expanded(
+                      child: FilledButton(
+                        onPressed: () async {
+                          final captured = await _captureBoundary(boundary);
+                          if (context.mounted) Navigator.of(context).pop(captured);
+                        },
+                        child: const Text('استخدم الصورة'),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+    return result;
+  }
+
+  Future<Uint8List?> _captureBoundary(GlobalKey key) async {
+    try {
+      final boundary = key.currentContext?.findRenderObject() as RenderRepaintBoundary?;
+      if (boundary == null) return null;
+      final image = await boundary.toImage(pixelRatio: 3);
+      final data = await image.toByteData(format: ui.ImageByteFormat.png);
+      return data?.buffer.asUint8List();
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<void> _pickAvatar() async {
     setState(() {
       _busy = true;
@@ -183,7 +270,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
         }
         return;
       }
-      final extension = (picked.extension ?? 'jpg').toLowerCase() == 'png' ? 'png' : 'jpg';
+      // The person frames the picture before it is saved: the old code cropped
+      // it dead centre, so a portrait photo lost the face and showed the body.
+      final framed = await _frameAvatar(bytes);
+      if (framed == null) {
+        if (mounted) setState(() => _busy = false);
+        return;
+      }
+      bytes = framed;
+      const extension = 'png';
       final services = SadaScope.of(context);
       final path = await services.profiles.uploadAvatar(bytes, extension);
       String? url;
