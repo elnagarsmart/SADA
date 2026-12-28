@@ -25,6 +25,10 @@ jobs:
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
       - name: The download release.json offers is really this version
+        # Runs on tags only: on a normal push the release asset is published a
+        # few minutes later, and failing every push would train people to ignore
+        # the check. The Android build carries the same guard on every build.
+        if: startsWith(github.ref, 'refs/tags/')
         # The banner is only honest if the file behind apk_url was built from
         # this source. On 27 Dec release.json named 1.0.31 while the served APK
         # was 1.0.29, so every install looped: update, download, still 1.0.29.
