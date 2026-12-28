@@ -43,6 +43,18 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
   int _trimStartMs = 0;
   int? _trimEndMs;
   int? _storedSeconds;
+  /// The player keeps one source for the whole visit: pausing and pressing
+  /// play again resumes the file it already has instead of downloading it a
+  /// second time, and the file is fetched in the background as soon as the
+  /// screen opens so the first tap plays straight away.
+  String? _sourceUrl;
+  bool _sourceReady = false;
+  bool _preparing = false;
+  bool? _missingOnServer;
+  /// While a finger is on the seek bar the thumb follows the finger and the
+  /// player is left alone; the seek happens once on release.
+  bool _scrubbing = false;
+  double _scrubMs = 0;
 
   /// The length stored with the recording is the one we wrote when it was
   /// uploaded, so it wins: on web the player can report a partial duration
@@ -86,6 +98,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
       if (mounted) setState(() => _total = value);
     });
     _load();
+    _prepareSource();
   }
 
   @override
@@ -128,6 +141,42 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
     }
   }
 
+  /// Signs the link and hands it to the player before the user asks, so the
+  /// play button is a resume rather than the start of a download.
+  Future<void> _prepareSource() async {
+    if (_preparing || _sourceReady) return;
+    _preparing = true;
+    try {
+      final url = await SadaScope.of(context).recordings.playUrl(widget.recording);
+      if (!mounted) return;
+      _sourceUrl = url;
+      final gone = _missingOnServer ?? await _fileIsGone(url);
+      if (!mounted) return;
+      if (gone) {
+        setState(() {
+          _missingOnServer = true;
+          _audioMissing = true;
+          _error = 'الملف الصوتي للتسجيل ده مش متاح — يبدو إنه اتمسح ومابقاش على السيرفر. النص والبيانات لسه موجودين.';
+        });
+        return;
+      }
+      _missingOnServer = false;
+      // setSourceUrl only buffers; nothing plays until the user says so.
+      await _player.setSourceUrl(url);
+      await _player.setPlaybackRate(_speed);
+      if (_trimStartMs > 0) {
+        await _player.seek(Duration(milliseconds: _trimStartMs));
+      }
+      if (!mounted) return;
+      setState(() => _sourceReady = true);
+    } catch (_) {
+      // A failed warm-up is not an error the user needs: the play button
+      // falls back to loading the file itself and reports what went wrong.
+    } finally {
+      _preparing = false;
+    }
+  }
+
   Future<void> _togglePlay() async {
     try {
       if (_playing) {
@@ -135,21 +184,44 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
         if (mounted) setState(() => _playing = false);
         return;
       }
-      final url = await SadaScope.of(context).recordings.playUrl(widget.recording);
-      // The storage service signs a URL even when the object is gone, so the
-      // file is probed before it is handed to the player: a row whose audio
-      // disappeared should say so, not fail with a vague playback error.
-      if (await _fileIsGone(url)) {
-        if (!mounted) return;
+      if (_missingOnServer == true) {
         setState(() {
           _audioMissing = true;
           _error = 'الملف الصوتي للتسجيل ده مش متاح — يبدو إنه اتمسح ومابقاش على السيرفر. النص والبيانات لسه موجودين.';
         });
         return;
       }
+      if (_sourceReady) {
+        // The file is already buffered: this is the instant path.
+        setState(() => _playing = true);
+        await _player.resume();
+        return;
+      }
+      // Not warm yet: show the spinner and let the warm-up finish the job.
+      if (mounted) setState(() => _preparing = true);
+      await _prepareSource();
+      if (!mounted) return;
+      setState(() => _preparing = false);
+      if (_sourceReady) {
+        setState(() => _playing = true);
+        await _player.resume();
+        return;
+      }
+      if (_missingOnServer == true) return;
+      // The warm-up could not run (offline, expired link): play directly and
+      // let any failure be reported the way it always was.
+      final url = _sourceUrl ??
+          await SadaScope.of(context).recordings.playUrl(widget.recording);
+      if (await _fileIsGone(url)) {
+        if (!mounted) return;
+        setState(() {
+          _missingOnServer = true;
+          _audioMissing = true;
+          _error = 'الملف الصوتي للتسجيل ده مش متاح — يبدو إنه اتمسح ومابقاش على السيرفر. النص والبيانات لسه موجودين.';
+        });
+        return;
+      }
       await _player.play(UrlSource(url));
-      // A new source starts at normal speed and at the beginning of the file,
-      // so the chosen speed and the start marker are applied again.
       await _player.setPlaybackRate(_speed);
       if (_trimStartMs > 0) {
         await _player.seek(Duration(milliseconds: _trimStartMs));
@@ -157,14 +229,32 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
       if (mounted) setState(() => _playing = true);
     } catch (error) {
       if (!mounted) return;
+      setState(() => _preparing = false);
       if (_isMissingFile(error)) {
         setState(() {
+          _missingOnServer = true;
           _audioMissing = true;
           _error = 'الملف الصوتي للتسجيل ده مش متاح — يبدو إنه اتمسح ومابقاش على السيرفر. النص والبيانات لسه موجودين.';
         });
         return;
       }
       setState(() => _error = _readable(error, 'مش قادرين نشغّل التسجيل'));
+    }
+  }
+
+  /// Seeks to a point on the bar. Works while paused too, so the user can
+  /// place the thumb exactly where they want before pressing play.
+  Future<void> _seekTo(int ms) async {
+    final total = _totalMs;
+    var target = ms;
+    if (target < 0) target = 0;
+    if (total > 0 && target > total) target = total;
+    if (mounted) setState(() => _position = Duration(milliseconds: target));
+    try {
+      await _player.seek(Duration(milliseconds: target));
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _error = _readable(error, 'مش قادرين ننقل المكان في التسجيل'));
     }
   }
 
@@ -776,19 +866,47 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
                       )
                     else
                       IconButton.filled(
-                        onPressed: _togglePlay,
+                        onPressed: _preparing && !_playing ? null : _togglePlay,
                         iconSize: 34,
                         padding: const EdgeInsets.all(18),
-                        icon: Icon(_playing ? Icons.pause_rounded : Icons.play_arrow_rounded),
+                        icon: _preparing && !_playing
+                            ? const SizedBox(
+                                width: 26,
+                                height: 26,
+                                child: CircularProgressIndicator(strokeWidth: 2.4),
+                              )
+                            : Icon(_playing
+                                ? Icons.pause_rounded
+                                : Icons.play_arrow_rounded),
                       ),
-                    const SizedBox(height: 12),
-                    LinearProgressIndicator(
-                      value: _totalMs == 0
-                          ? 0
-                          : (_position.inMilliseconds / _totalMs).clamp(0.0, 1.0),
-                      minHeight: 3,
+                    const SizedBox(height: 6),
+                    SliderTheme(
+                      data: SliderTheme.of(context).copyWith(
+                        trackHeight: 4,
+                        thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
+                        overlayShape: const RoundSliderOverlayShape(overlayRadius: 16),
+                      ),
+                      child: Slider(
+                        value: (_scrubbing ? _scrubMs : _position.inMilliseconds.toDouble())
+                            .clamp(0, _totalMs == 0 ? 1 : _totalMs.toDouble()),
+                        max: _totalMs == 0 ? 1 : _totalMs.toDouble(),
+                        onChanged: _totalMs == 0
+                            ? null
+                            : (value) => setState(() {
+                                  _scrubbing = true;
+                                  _scrubMs = value;
+                                }),
+                        onChangeEnd: _totalMs == 0
+                            ? null
+                            : (value) {
+                                setState(() {
+                                  _scrubbing = false;
+                                  _scrubMs = value;
+                                });
+                                _seekTo(value.round());
+                              },
+                      ),
                     ),
-                    const SizedBox(height: 8),
                     Text(
                       '$_positionText / '
                       '${_totalMs == 0 ? (recording.durationText.isEmpty ? '--:--' : recording.durationText) : _format(Duration(milliseconds: _totalMs))}',
