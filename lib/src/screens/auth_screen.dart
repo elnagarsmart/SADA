@@ -569,17 +569,40 @@ class _AuthScreenState extends State<AuthScreen> {
           const SizedBox(height: 12),
           passwordField(_passwordAgain, 'كلمة السر مرة تانية'),
           const SizedBox(height: 16),
-          primary('ابعت الكود على تليجرام', _phoneSignupStart),
-          const SizedBox(height: 6),
-          Text(
-            'الكود بيوصل على بوت صدى في تليجرام. لو رقمك مش مربوط، افتح البوت ودوس «مشاركة رقمي» الأول.',
-            textAlign: TextAlign.center,
-            style: SadaText.style(size: 11.5, color: SadaColors.muted, height: 1.6),
+          // Telegram only lets a bot message someone who pressed Start and
+          // shared their number, once. So it is shown as one tap, said to be
+          // once, with the sending button right under it and an email way out.
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: SadaColors.surfaceSoft,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: SadaColors.border),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text('خطوة واحدة بس، ومرة واحدة', style: SadaText.style(size: 13, weight: 700)),
+                const SizedBox(height: 4),
+                Text(
+                  'افتح البوت ودوس «مشاركة رقمي» مرة واحدة. بعد كده كل كود بيوصلك على تليجرام على طول، من غير ما تفتح البوت تاني.',
+                  style: SadaText.style(size: 11.5, color: SadaColors.muted, height: 1.7),
+                ),
+                const SizedBox(height: 10),
+                FilledButton.icon(
+                  onPressed: () => openUpdateLink(AppConfig.telegramBotUrl),
+                  icon: const Icon(Icons.telegram, size: 18),
+                  label: const Text('افتح تليجرام وشارك رقمي'),
+                ),
+              ],
+            ),
           ),
-          TextButton.icon(
-            onPressed: () => openUpdateLink(AppConfig.telegramBotUrl),
-            icon: const Icon(Icons.telegram, size: 18),
-            label: const Text('افتح بوت صدى على تليجرام'),
+          const SizedBox(height: 12),
+          primary('ابعت الكود على تليجرام', _phoneSignupStart),
+          const SizedBox(height: 2),
+          TextButton(
+            onPressed: _busy ? null : () => setState(() => _byPhone = false),
+            child: const Text('مش عايز تليجرام؟ خد الكود على بريدك'),
           ),
         ];
       }
