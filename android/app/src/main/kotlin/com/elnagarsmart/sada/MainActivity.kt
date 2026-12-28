@@ -21,6 +21,7 @@ import java.io.File
 class MainActivity : FlutterFragmentActivity() {
     private var channel: MethodChannel? = null
     private var pending: MutableList<Map<String, String>> = mutableListOf()
+    private var started = false
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -64,6 +65,12 @@ class MainActivity : FlutterFragmentActivity() {
         takeFrom(intent)
     }
 
+    override fun onResume() {
+        super.onResume()
+        // From here on the app is warm: a share can be pushed to Dart directly.
+        started = true
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
@@ -87,11 +94,14 @@ class MainActivity : FlutterFragmentActivity() {
         intent.action = null
         val files = uris.mapNotNull { copyInto(applicationContext, it) }
         if (files.isEmpty()) return
-        val ch = channel
-        if (ch == null) {
-            pending.addAll(files)
-        } else {
-            ch.invokeMethod("received", files)
+        // A share that launched the app arrives before Dart has set its
+        // handler, so it is always queued and Dart asks for it with "pending".
+        // Only a share into an app that is already running is pushed.
+        pending.addAll(files)
+        if (channel != null && started) {
+            val queued = ArrayList(pending)
+            pending.clear()
+            channel?.invokeMethod("received", queued)
         }
     }
 

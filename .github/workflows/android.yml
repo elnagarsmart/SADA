@@ -7,6 +7,9 @@ on:
     paths-ignore:
       - 'web_app/**'
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -89,6 +92,43 @@ jobs:
         run: |
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$BT/apksigner" verify --print-certs build/app/outputs/flutter-apk/app-release.apk | head -5
+
+      - name: Publish the release and point release.json at it
+        # The release asset and the number the site advertises are published
+        # together here, so release.json can never name a file that is not
+        # there. 1.0.38 was announced before its APK existed and every update
+        # link 404'd.
+        run: |
+          set -euo pipefail
+          VERSION=$(sed -n 's/^version: \([0-9.]*\)+.*/\1/p' pubspec.yaml)
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          SIZE=$(stat -c%s "$APK")
+          NOTES=$(python3 -c "import json;print(json.load(open('web_app/release.json'))['notes'])")
+          gh release view "v$VERSION" >/dev/null 2>&1 && gh release delete "v$VERSION" --yes || true
+          gh release create "v$VERSION" "$APK#sada-android.apk" \
+            --title "$VERSION" --notes "$NOTES"
+          python3 - "$SIZE" <<'PY2'
+          import json, sys
+          from pathlib import Path
+          size = int(sys.argv[1])
+          p = Path('web_app/release.json')
+          data = json.loads(p.read_text(encoding='utf-8'))
+          if data.get('apk_bytes') != size:
+              data['apk_bytes'] = size
+              p.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding='utf-8')
+              print('apk_bytes ->', size)
+          else:
+              print('apk_bytes already', size)
+          PY2
+          if ! git diff --quiet -- web_app/release.json; then
+            git config user.name "sada-bot"
+            git config user.email "bot@users.noreply.github.com"
+            git add web_app/release.json
+            git commit -m "release.json: $VERSION APK is up ($SIZE bytes) [skip ci]"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - uses: actions/upload-artifact@v4
         with:

@@ -606,33 +606,46 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
   Future<void> _import() async {
     try {
+      // Several files at once: a phone recording session is rarely one file.
       final result = await FilePicker.platform.pickFiles(
         type: FileType.audio,
-        allowMultiple: false,
+        allowMultiple: true,
         withData: kIsWeb,
       );
       if (result == null || result.files.isEmpty) return;
-      final picked = result.files.single;
-      Uint8List? bytes = picked.bytes;
-      if (bytes == null && picked.path != null) {
-        bytes = await readFileBytes(picked.path!);
-      }
-      if (bytes == null) {
-        _showMessage('مش قادرين نوصل للملف ده.');
-        return;
-      }
-      final name = picked.name.replaceFirst(RegExp(r'\.[^.]+$'), '');
       setState(() => _busy = true);
       final services = SadaScope.of(context);
-      final seconds = await _durationOf(picked.path);
-      await services.recordings.upload(
-        bytes: bytes,
-        title: name.isEmpty ? 'ملف صوتي' : name,
-        originalFilename: picked.name,
-        mimeType: picked.extension == null ? 'audio/mpeg' : 'audio/${picked.extension}',
-        durationSeconds: seconds,
-      );
-      _showMessage('الملف اتضاف لتسجيلاتك.');
+      var added = 0;
+      var failed = 0;
+      for (final picked in result.files) {
+        Uint8List? bytes = picked.bytes;
+        if (bytes == null && picked.path != null) {
+          bytes = await readFileBytes(picked.path!);
+        }
+        if (bytes == null || bytes.isEmpty) {
+          failed++;
+          continue;
+        }
+        final name = picked.name.replaceFirst(RegExp(r'\.[^.]+$'), '');
+        final seconds = await _durationOf(picked.path);
+        try {
+          await services.recordings.upload(
+            bytes: bytes,
+            title: name.isEmpty ? 'ملف صوتي' : name,
+            originalFilename: picked.name,
+            mimeType: picked.extension == null ? 'audio/mpeg' : 'audio/${picked.extension}',
+            durationSeconds: seconds,
+          );
+          added++;
+        } catch (_) {
+          failed++;
+        }
+      }
+      _showMessage(failed == 0
+          ? (added == 1 ? 'الملف اتضاف لتسجيلاتك.' : 'اتضاف $added ملفات لتسجيلاتك.')
+          : (added == 0
+              ? 'الملفات ماتضافتش. جرّب تاني.'
+              : 'اتضاف $added وفشل $failed. جرّب اللي فشل تاني.'));
       await _refresh();
     } catch (error) {
       _showMessage(_readable(error, 'مش قادرين نستورد الملف'));
