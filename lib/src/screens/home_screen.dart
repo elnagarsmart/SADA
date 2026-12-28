@@ -12,11 +12,13 @@ import '../app.dart';
 import '../audio_settings.dart';
 import '../models.dart';
 import '../platform/bytes.dart';
+import '../platform/incoming_audio.dart';
 import '../theme.dart';
 import '../widgets/skeleton.dart';
 import '../widgets/avatar.dart';
 import '../widgets/background.dart';
 import '../widgets/glass.dart';
+import '../widgets/share_sheet.dart';
 import '../widgets/ios_hint.dart';
 import '../widgets/motion.dart';
 import '../widgets/page_body.dart';
@@ -63,6 +65,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   /// Recording can stop and carry on: the recorder keeps writing one file, and
   /// the clock only runs while the mic is actually open.
   bool _paused = false;
+
+  /// Selecting several recordings to share at once. A long press starts it, so
+  /// nothing about the list changes for someone who only wants to play one.
+  bool _selecting = false;
+  final Set<String> _selected = <String>{};
   bool _ampSeen = false;
   Timer? _ampFallback;
   bool _busy = false;
@@ -112,6 +119,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     // Shares can land while he is looking at the list; check quietly so a new
     // one shows up without him refreshing the screen.
     _sharePoll = Timer.periodic(const Duration(seconds: 40), (_) => _pollShares());
+    // Audio shared into SADA from another app lands here: the save dialog opens
+    // with the file's own name, and the file goes through the same upload as a
+    // recording made in the app.
+    listenForIncomingAudio(_acceptIncoming);
+    unawaited(_takeIncomingOnOpen());
     // Shares that land while the app is open arrive as notifications: Realtime
     // when it is on, the poll below as the safety net.
     final services = SadaScope.of(context);
@@ -263,6 +275,27 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       );
     } catch (_) {
       // A quiet background check: if it fails, the next one tries again.
+    }
+  }
+
+  Future<void> _takeIncomingOnOpen() async {
+    final files = await takeIncomingAudio();
+    if (files.isNotEmpty && mounted) await _acceptIncoming(files);
+  }
+
+  /// One dialog for the whole batch: a share of five files is one decision, not
+  /// five dialogs. The first file's name is the suggestion, and every file is
+  /// saved as «الاسم» or «الاسم ٢» when there are several.
+  Future<void> _acceptIncoming(List<IncomingAudio> files) async {
+    if (files.isEmpty || !mounted) return;
+    final draft = await _askRecordingMeta(suggestedName: files.first.suggestedTitle);
+    if (draft == null) return;
+    for (var index = 0; index < files.length; index++) {
+      final file = files[index];
+      final title = files.length == 1
+          ? draft.title
+          : '${draft.title.isEmpty ? file.suggestedTitle : draft.title} ${index + 1}';
+      await _upload(file.path, duration: 0, meta: draft.meta, title: title);
     }
   }
 
@@ -427,8 +460,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   /// The recording's own name first, then the three facts he asked for: who
   /// collected it, who reads it, and when. Skipping is a tap away, and the name
   /// starts as a suggestion built from the collector so it is never the date.
-  Future<({String title, RecordingMeta meta})?> _askRecordingMeta() async {
-    final suggested = 'تسجيل ${_stamp()}';
+  Future<({String title, RecordingMeta meta})?> _askRecordingMeta({String? suggestedName}) async {
+    final fallback = (suggestedName ?? '').trim();
+    final suggested = fallback.isEmpty ? 'تسجيل ${_stamp()}' : fallback;
     final title = TextEditingController(text: suggested);
     final collector = TextEditingController();
     final reader = TextEditingController();
@@ -693,6 +727,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         Reveal(index: i, child: rawSections[i]),
     ];
     return Scaffold(
+      bottomNavigationBar: _selecting ? _selectionBar() : null,
       body: SadaBackground(
         child: SafeArea(
           child: PageBody(
@@ -1160,6 +1195,102 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     );
   }
 
+  /// The bar at the bottom while selecting: how many are picked, and the one
+  /// button that shares them all.
+  Widget _selectionBar() {
+    final count = _selected.length;
+    return SafeArea(
+      top: false,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+        decoration: BoxDecoration(
+          color: SadaColors.surface,
+          border: Border(top: BorderSide(color: SadaColors.border)),
+          boxShadow: SadaColors.shadow,
+        ),
+        child: Row(
+          children: [
+            Text(
+              count == 0
+                  ? 'اختار تسجيلات'
+                  : (count == 1 ? 'تسجيل واحد مختار' : '$count تسجيلات مختارة'),
+              style: SadaText.style(size: 13, weight: 600),
+            ),
+            const Spacer(),
+            TextButton(
+              onPressed: () => setState(() {
+                _selecting = false;
+                _selected.clear();
+              }),
+              child: const Text('إلغاء'),
+            ),
+            const SizedBox(width: 6),
+            FilledButton.icon(
+              onPressed: count == 0 || _busy ? null : _shareSelected,
+              icon: const Icon(Icons.ios_share_rounded, size: 18),
+              label: const Text('شارك المختار'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Sharing several recordings is one decision: one friend, one set of
+  /// permissions, and every file goes through the same call a single share
+  /// uses, so nothing about consent or RLS changes.
+  Future<void> _shareSelected() async {
+    if (_selected.isEmpty) return;
+    final services = SadaScope.of(context);
+    List<FriendEntry> friends;
+    try {
+      friends = (await services.friends.load()).where((entry) => entry.isAccepted).toList();
+    } catch (error) {
+      _showMessage(sadaErrorText(error, 'مش قادرين نحمّل الأصدقاء دلوقتي.'));
+      return;
+    }
+    if (!mounted) return;
+    if (friends.isEmpty) {
+      _showMessage('ضيف صديق الأول عشان تقدر تشارك.');
+      return;
+    }
+    final choice = await showModalBottomSheet<ShareChoice>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => ShareSheet(friends: friends),
+    );
+    if (choice == null || !mounted) return;
+    final ids = _selected.toList();
+    final recordings = _mine.where((item) => ids.contains(item.id)).toList();
+    setState(() => _busy = true);
+    var shared = 0;
+    var skipped = 0;
+    for (final recording in recordings) {
+      try {
+        await services.shares.share(
+          recording: recording,
+          recipientId: choice.friendId,
+          canDownload: choice.canDownload,
+          canViewTranscript: choice.canViewTranscript,
+          canReshare: choice.canReshare,
+        );
+        shared++;
+      } catch (_) {
+        skipped++;
+      }
+    }
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _selecting = false;
+      _selected.clear();
+    });
+    _showMessage(shared == 1
+        ? 'اتشارك تسجيل واحد.'
+        : 'اتشارك $shared تسجيل${skipped > 0 ? ' — $skipped كان متشارك قبل كده' : ''}.');
+    await _refresh();
+  }
+
   Widget _mineSection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1176,6 +1307,16 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       ? '${_mine.length} ملف'
                       : '${_visibleMine.length} من ${_mine.length}',
                   style: SadaText.style(size: 11.5, color: SadaColors.muted)),
+              if (_mine.length > 1)
+                IconButton(
+                  tooltip: _selecting ? 'إلغاء التحديد' : 'حدد تسجيلات للمشاركة',
+                  icon: Icon(_selecting ? Icons.close_rounded : Icons.checklist_rounded,
+                      size: 20),
+                  onPressed: () => setState(() {
+                    _selecting = !_selecting;
+                    _selected.clear();
+                  }),
+                ),
               if (_mine.length > 1)
                 PopupMenuButton<_SortMode>(
                   tooltip: 'ترتيب',
@@ -1277,26 +1418,45 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   }
 
   Widget _tile(Recording recording, {required bool incoming}) {
+    final selectable = !incoming && !recording.isPendingShare && recording.isMine;
+    final picked = _selected.contains(recording.id);
     return HoverLift(
       child: Container(
       margin: const EdgeInsets.fromLTRB(18, 4, 18, 6),
       decoration: BoxDecoration(
-        color: SadaColors.surfaceSoft,
+        color: picked ? SadaColors.primary.withValues(alpha: 0.08) : SadaColors.surfaceSoft,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: SadaColors.border),
+        border: Border.all(color: picked ? SadaColors.primary : SadaColors.border),
       ),
       child: ListTile(
-        onTap: recording.isPendingShare
-            ? () => Navigator.of(context).push(
-                  SadaPageRoute(builder: (_) => const SharedScreen()),
-                )
-            : () => _open(recording),
-        leading: CircleAvatar(
-          backgroundColor: (incoming ? SadaColors.accent : SadaColors.primary)
-              .withValues(alpha: 0.14),
-          child: Icon(incoming ? Icons.download_rounded : Icons.play_arrow_rounded,
-              color: incoming ? SadaColors.accent : SadaColors.primary, size: 20),
-        ),
+        onLongPress: selectable
+            ? () => setState(() {
+                  _selecting = true;
+                  if (!_selected.add(recording.id)) _selected.remove(recording.id);
+                })
+            : null,
+        onTap: _selecting && selectable
+            ? () => setState(() {
+                  if (!_selected.add(recording.id)) _selected.remove(recording.id);
+                })
+            : recording.isPendingShare
+                ? () => Navigator.of(context).push(
+                      SadaPageRoute(builder: (_) => const SharedScreen()),
+                    )
+                : () => _open(recording),
+        leading: _selecting && selectable
+            ? Icon(
+                picked
+                    ? Icons.check_circle_rounded
+                    : Icons.radio_button_unchecked_rounded,
+                color: picked ? SadaColors.primary : SadaColors.muted,
+              )
+            : CircleAvatar(
+                backgroundColor: (incoming ? SadaColors.accent : SadaColors.primary)
+                    .withValues(alpha: 0.14),
+                child: Icon(incoming ? Icons.download_rounded : Icons.play_arrow_rounded,
+                    color: incoming ? SadaColors.accent : SadaColors.primary, size: 20),
+              ),
         title: Text(recording.title,
             maxLines: 1, overflow: TextOverflow.ellipsis, style: SadaText.style(size: 14)),
         subtitle: Text(
