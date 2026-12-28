@@ -1,11 +1,13 @@
 import 'dart:typed_data';
 
+import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 
 import '../models.dart';
 import '../storage/audio_files.dart';
 import '../storage/storage.dart';
+import '../storage/storage_failure.dart';
 
 class RecordingsService {
   RecordingsService(this._client);
@@ -158,6 +160,15 @@ class RecordingsService {
         storagePath = stored;
         await _client.from('recordings').update({'storage_path': stored}).eq('id', id);
         saved['storage_path'] = stored;
+      }
+      // The upload call can return before the object is really there. A
+      // recording that cannot be fetched back is not saved, and saying it is
+      // leaves a row with no sound — which is exactly what people saw as
+      // «الملف الأصلي مش موجود».
+      final probe = await _audio.listenUrl(id, path: storagePath);
+      final response = await http.get(Uri.parse(probe));
+      if (response.statusCode != 200 || response.bodyBytes.isEmpty) {
+        throw StorageFailure('upload_not_stored', status: response.statusCode);
       }
     } catch (error) {
       try {

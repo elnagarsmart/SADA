@@ -22,6 +22,8 @@ class StorageFailure implements Exception {
         return 'ملف التسجيل مش موجود على السيرفر.';
       case 'network':
         return 'مفيش اتصال بالسيرفر، جرب تاني.';
+      case 'upload_not_stored':
+        return 'التسجيل ماتحفظش على السيرفر. جرّب تاني — ومتسيبش الشاشة غير لما يقولك اتحفظ.';
     }
     switch (status) {
       case 401:

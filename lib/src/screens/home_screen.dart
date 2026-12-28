@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
@@ -295,7 +296,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       final title = files.length == 1
           ? draft.title
           : '${draft.title.isEmpty ? file.suggestedTitle : draft.title} ${index + 1}';
-      await _upload(file.path, duration: 0, meta: draft.meta, title: title);
+      final seconds = await _durationOf(file.path);
+      await _upload(file.path, duration: seconds.toDouble(), meta: draft.meta, title: title);
     }
   }
 
@@ -474,6 +476,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
+          // The keyboard on a small phone must not push «حفظ» off the screen.
+          scrollable: true,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
           title: const Text('اسم التسجيل وبياناته'),
           content: SingleChildScrollView(
             child: Column(
@@ -574,6 +579,31 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     }
   }
 
+  /// How long the file really is, read from the file. An import or a file
+  /// shared in from another app used to be saved with a duration of zero, so it
+  /// showed 00:00 and looked empty even when the audio was fine.
+  Future<int> _durationOf(String? path) async {
+    if (path == null || path.isEmpty) return 0;
+    final player = AudioPlayer();
+    try {
+      await player.setSourceDeviceFile(path);
+      final total = await player.getDuration();
+      return ((total?.inMilliseconds ?? 0) / 1000).round();
+    } catch (_) {
+      try {
+        await player.setSourceUrl(path);
+        final total = await player.getDuration();
+        return ((total?.inMilliseconds ?? 0) / 1000).round();
+      } catch (_) {
+        return 0;
+      }
+    } finally {
+      try {
+        await player.dispose();
+      } catch (_) {}
+    }
+  }
+
   Future<void> _import() async {
     try {
       final result = await FilePicker.platform.pickFiles(
@@ -594,11 +624,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       final name = picked.name.replaceFirst(RegExp(r'\.[^.]+$'), '');
       setState(() => _busy = true);
       final services = SadaScope.of(context);
+      final seconds = await _durationOf(picked.path);
       await services.recordings.upload(
         bytes: bytes,
         title: name.isEmpty ? 'ملف صوتي' : name,
         originalFilename: picked.name,
         mimeType: picked.extension == null ? 'audio/mpeg' : 'audio/${picked.extension}',
+        durationSeconds: seconds,
       );
       _showMessage('الملف اتضاف لتسجيلاتك.');
       await _refresh();

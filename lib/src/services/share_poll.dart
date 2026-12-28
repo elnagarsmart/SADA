@@ -57,6 +57,17 @@ class SharePoll {
         existingWorkPolicy: ExistingPeriodicWorkPolicy.keep,
         constraints: Constraints(networkType: NetworkType.connected),
       );
+      // Proves the schedule is in place: if this notification never appears,
+      // the phone is blocking notifications, not the background check.
+      final prefs = await SharedPreferences.getInstance();
+      final told = prefs.getBool('sada_poll_scheduled_notice') ?? false;
+      if (!told) {
+        await showToast(
+          title: 'صدى بيشتغل في الخلفية',
+          body: 'هنتحقق من المشاركات الجديدة كل ربع ساعة والتطبيق مقفول.',
+        );
+        await prefs.setBool('sada_poll_scheduled_notice', true);
+      }
     } catch (_) {
       // No background checks on this device; everything else still works.
     }

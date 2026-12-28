@@ -143,7 +143,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
         if (!mounted) return;
         setState(() {
           _audioMissing = true;
-          _error = 'الملف الأصلي للتسجيل ده مش موجود على السيرفر.';
+          _error = 'الملف الصوتي للتسجيل ده مش متاح — يبدو إنه اتمسح ومابقاش على السيرفر. النص والبيانات لسه موجودين.';
         });
         return;
       }
@@ -160,7 +160,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
       if (_isMissingFile(error)) {
         setState(() {
           _audioMissing = true;
-          _error = 'الملف الأصلي للتسجيل ده مش موجود على السيرفر.';
+          _error = 'الملف الصوتي للتسجيل ده مش متاح — يبدو إنه اتمسح ومابقاش على السيرفر. النص والبيانات لسه موجودين.';
         });
         return;
       }
@@ -768,7 +768,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
                               size: 34, color: SadaColors.muted),
                           const SizedBox(height: 8),
                           Text(
-                            'الملف الأصلي للتسجيل ده مش موجود على السيرفر.',
+                            'الملف الصوتي للتسجيل ده مش متاح — يبدو إنه اتمسح ومابقاش على السيرفر. النص والبيانات لسه موجودين.',
                             textAlign: TextAlign.center,
                             style: SadaText.style(size: 12.5, color: SadaColors.muted),
                           ),

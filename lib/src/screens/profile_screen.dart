@@ -9,6 +9,7 @@ import '../app.dart';
 import '../config.dart';
 import '../open_link.dart';
 import '../platform/bytes.dart';
+import '../platform/background_permission.dart';
 import '../platform/biometric_status.dart';
 import '../platform/biometrics.dart';
 import '../platform/toast.dart';
@@ -41,6 +42,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   bool _bioSupported = false;
   bool _bioOn = false;
   BiometricStatus _bioStatus = const BiometricStatus.unknown();
+  bool _backgroundOk = true;
   int _recordingCount = 0;
   int _totalSeconds = 0;
 
@@ -80,6 +82,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         _recordingCount = 0;
         _totalSeconds = 0;
       }
+      final background = await backgroundAllowed();
       final status = await biometricsStatus();
       final supported = status.ready;
       final uid = services.uid;
@@ -93,6 +96,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         _bioSupported = supported;
         _bioStatus = status;
         _bioOn = bioOn;
+        _backgroundOk = background;
       });
     } catch (error) {
       if (!mounted) return;
@@ -462,6 +466,34 @@ class _ProfileScreenState extends State<ProfileScreen> {
     });
   }
 
+  /// Shows a notification right now, so the person can see whether the phone
+  /// shows SADA's notifications at all.
+  Future<void> _testNotification() async {
+    await ensureNotificationPermission();
+    await showToast(
+      title: 'صدى — تجربة',
+      body: 'لو شفت الرسالة دي يبقى إشعارات صدى شغالة على الجهاز.',
+    );
+    if (!mounted) return;
+    setState(() => _notice = 'بعتنا إشعار تجربة دلوقتي — شوف شريط الإشعارات.');
+  }
+
+  /// Opens the system's own battery question; the switch above stays the
+  /// person's choice for whether SADA checks in the background at all.
+  Future<void> _allowBackground() async {
+    final opened = await requestBackgroundAllowed();
+    final allowed = await backgroundAllowed();
+    if (!mounted) return;
+    setState(() {
+      _backgroundOk = allowed;
+      _notice = allowed
+          ? 'تمام — صدى مسموح له يشتغل في الخلفية.'
+          : (opened
+              ? 'اختار «السماح» في الشاشة اللي فتحت عشان يشتغل في الخلفية.'
+              : 'مش قادرين نفتح إعدادات البطارية على الجهاز ده. افتحها من إعدادات التطبيق.');
+    });
+  }
+
   /// Arabic counts read wrong with one blanket word: 0 تسجيل، 1 تسجيل،
   /// 2 تسجيلين، 3-10 تسجيلات، وفوق كده تسجيل.
   String _countLabel(int count) {
@@ -653,6 +685,37 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       subtitle: Text('نبّهك أول ما حد يشاركك تسجيل.',
                           style: SadaText.style(size: 11.5, color: SadaColors.muted)),
                     ),
+                    // Two separate questions, so a missing notification can be
+                    // told apart from a background check that never ran.
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: _busy ? null : _testNotification,
+                            icon: const Icon(Icons.notifications_active_outlined, size: 18),
+                            label: const Text('جرّب الإشعار'),
+                          ),
+                        ),
+                        if (!_backgroundOk) ...[
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              onPressed: _busy ? null : _allowBackground,
+                              icon: const Icon(Icons.battery_saver_outlined, size: 18),
+                              label: const Text('اسمح بالعمل في الخلفية'),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    if (!_backgroundOk)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Text(
+                          'الموبايل بيمنع صدى من الفحص والتطبيق مقفول. دوس «اسمح بالعمل في الخلفية» واختار «السماح».',
+                          style: SadaText.style(size: 11, color: SadaColors.muted, height: 1.6),
+                        ),
+                      ),
                     const SizedBox(height: 24),
                     const ThemePicker(),
                     const SizedBox(height: 24),

@@ -14,13 +14,12 @@ import 'package:sada/src/widgets/share_sheet.dart';
 ///   flutter test --update-goldens test/theme_screens_test.dart
 Future<void> _loadFonts() async {
   final families = {
-    'IBMPlexSansArabic': [
-      'assets/fonts/IBMPlexSansArabic-Regular.ttf',
-      'assets/fonts/IBMPlexSansArabic-Medium.ttf',
-      'assets/fonts/IBMPlexSansArabic-SemiBold.ttf',
-      'assets/fonts/IBMPlexSansArabic-Bold.ttf',
+    'Tajawal': [
+      'assets/fonts/Tajawal-Regular.ttf',
+      'assets/fonts/Tajawal-Medium.ttf',
+      'assets/fonts/Tajawal-Bold.ttf',
+      'assets/fonts/Tajawal-ExtraBold.ttf',
     ],
-    'Amiri': ['assets/fonts/Amiri-Regular.ttf', 'assets/fonts/Amiri-Bold.ttf'],
   };
   for (final entry in families.entries) {
     final loader = FontLoader(entry.key);

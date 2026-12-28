@@ -35,6 +35,32 @@ class MainActivity : FlutterFragmentActivity() {
                 }
             }
         }
+        // Samsung and Xiaomi stop background work for apps that were swiped
+        // away unless the person exempts them. This opens the system's own
+        // question instead of describing a path through Settings.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, SYSTEM_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "requestIgnoreBatteryOptimizations" -> {
+                        try {
+                            val intent = Intent(
+                                android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                                Uri.parse("package:$packageName"),
+                            )
+                            startActivity(intent)
+                            result.success(true)
+                        } catch (error: Exception) {
+                            result.success(false)
+                        }
+                    }
+                    "isIgnoringBatteryOptimizations" -> {
+                        val power = getSystemService(android.content.Context.POWER_SERVICE)
+                            as android.os.PowerManager
+                        result.success(power.isIgnoringBatteryOptimizations(packageName))
+                    }
+                    else -> result.notImplemented()
+                }
+            }
         takeFrom(intent)
     }
 
@@ -102,5 +128,6 @@ class MainActivity : FlutterFragmentActivity() {
 
     companion object {
         private const val CHANNEL = "sada/share"
+        private const val SYSTEM_CHANNEL = "sada/system"
     }
 }

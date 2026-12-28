@@ -275,15 +275,14 @@ class SadaColors {
   static Border? get hairline => _palette == SadaPalettes.dark ? null : null;
 }
 
-/// Two families, one job each: Amiri carries the voice (screen titles, the app
-/// name, big numbers, empty-state headings) and IBM Plex Sans Arabic carries
-/// everything you read or tap. Amiri is never set below 18px, where it turns
-/// thin and hard to read.
+/// One family for everything: Tajawal. Marwan asked for a single font across
+/// the whole app, so titles, body, buttons and numbers all come from it — a
+/// second family is how the app started looking like two apps.
 class SadaText {
   const SadaText._();
 
-  static const String family = 'IBMPlexSansArabic';
-  static const String displayFamily = 'Amiri';
+  static const String family = 'Tajawal';
+  static const String displayFamily = 'Tajawal';
   static const double minDisplaySize = 18;
 
   static FontWeight _weight(double weight) {
@@ -311,8 +310,8 @@ class SadaText {
     );
   }
 
-  /// Display text in Amiri. Anything under [minDisplaySize] is raised to it so
-  /// a heading never looks thin.
+  /// Display text: the same family, heavier and larger. Anything under
+  /// [minDisplaySize] is raised to it so a heading never looks thin.
   static TextStyle display({
     required double size,
     double weight = 700,
@@ -321,7 +320,7 @@ class SadaText {
     double? letterSpacing,
   }) {
     return TextStyle(
-      fontFamily: SadaThemes.current.amiriDisplay ? displayFamily : family,
+      fontFamily: displayFamily,
       fontSize: size < minDisplaySize ? minDisplaySize : size,
       fontWeight: weight >= 700 ? FontWeight.w700 : FontWeight.w400,
       height: height,
