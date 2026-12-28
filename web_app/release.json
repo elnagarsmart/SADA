@@ -1,8 +1,8 @@
 {
-  "version": "1.0.33",
+  "version": "1.0.34",
   "released_at": "2026-12-28",
-  "notes": "صورة البروفايل تتظبط بإيدك (تكبير وتحريك) والقص بيبدأ من الوش، وبانر التحديث بقى على شاشة الدخول، ومعاهم إصلاح إذن الإنترنت من 1.0.32.",
-  "apk_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.33/sada-android.apk",
+  "notes": "إصلاح شاشة قفل البصمة اللي كانت بتحبس المستخدم: مخارج شغالة دايمًا (كلمة السر، نسيت كلمة السر، خروج)، ومهلة للبصمة، والقفل بيتشال بعد ٣ محاولات فاشلة. + حفظ كلمة السر في جوجل.",
+  "apk_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.34/sada-android.apk",
   "windows_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.31/sada-windows-setup.exe",
   "web_url": "https://sada-soot.vercel.app/"
 }

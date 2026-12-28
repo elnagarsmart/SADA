@@ -19,6 +19,10 @@ enum _Mode { code, password, signup, reset }
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key});
 
+  /// Set by the lock screen's «مش فاكر كلمة السر؟» so the person lands on the
+  /// reset flow instead of having to find it themselves.
+  static bool openInReset = false;
+
   @override
   State<AuthScreen> createState() => _AuthScreenState();
 }
@@ -46,6 +50,10 @@ class _AuthScreenState extends State<AuthScreen> {
   @override
   void initState() {
     super.initState();
+    if (AuthScreen.openInReset) {
+      AuthScreen.openInReset = false;
+      _mode = _Mode.reset;
+    }
     _checkUpdate();
   }
 
@@ -149,6 +157,9 @@ class _AuthScreenState extends State<AuthScreen> {
       return;
     }
     await auth.verifyEmailCode(_email.text, _code.text);
+    // A successful sign-in is the moment to hand the credentials to the
+    // password manager, so they are offered to be saved.
+    TextInput.finishAutofillContext();
   });
 
   Future<void> _phoneSignupStart() async {
@@ -207,7 +218,10 @@ class _AuthScreenState extends State<AuthScreen> {
     final identifier = looksLikePhone
         ? 'p${raw.replaceAll(RegExp(r'[^0-9]'), '')}@phone.sada.app'
         : raw;
-    return _run(() => SadaScope.of(context).auth.signInWithPassword(identifier, _password.text));
+    return _run(() async {
+      await SadaScope.of(context).auth.signInWithPassword(identifier, _password.text);
+      TextInput.finishAutofillContext();
+    });
   }
 
   Future<void> _requestReset() => _run(() async {
@@ -283,7 +297,8 @@ class _AuthScreenState extends State<AuthScreen> {
                     const SizedBox(height: 26),
                     GlassCard(
                       padding: const EdgeInsets.all(22),
-                      child: Column(
+                      child: AutofillGroup(
+                        child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           if (_mode != _Mode.reset) _modeSwitch(),
@@ -304,6 +319,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                     size: 12.5, color: SadaColors.danger, height: 1.6)),
                           ],
                         ],
+                        ),
                       ),
                     ),
                   ],
@@ -399,6 +415,7 @@ class _AuthScreenState extends State<AuthScreen> {
   List<Widget> _fields() {
     final emailField = TextField(
       controller: _email,
+      autofillHints: const [AutofillHints.email],
       keyboardType: TextInputType.emailAddress,
       textDirection: TextDirection.ltr,
       decoration: const InputDecoration(
@@ -425,6 +442,7 @@ class _AuthScreenState extends State<AuthScreen> {
         controller: controller,
         obscureText: _obscure,
         textDirection: TextDirection.ltr,
+        autofillHints: const [AutofillHints.password],
         decoration: InputDecoration(
           labelText: label,
           prefixIcon: const Icon(Icons.lock_outline_rounded),

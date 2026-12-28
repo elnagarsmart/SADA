@@ -211,6 +211,7 @@ class _AppLockGateState extends State<_AppLockGate> {
   bool _checking = true;
   bool _locked = false;
   bool _asking = false;
+  int _failed = 0;
 
   @override
   void initState() {
@@ -244,16 +245,43 @@ class _AppLockGateState extends State<_AppLockGate> {
   Future<void> _ask() async {
     if (_asking) return;
     setState(() => _asking = true);
-    final ok = await biometricsPrompt('افتح صدى ببصمتك أو بوجهك', userId: widget.uid);
+    bool ok = false;
+    try {
+      // A prompt that never comes back used to leave every button on this
+      // screen disabled — that is how the app locked a person out of their own
+      // account. It can never block for longer than this again.
+      ok = await biometricsPrompt('افتح صدى ببصمتك أو بوجهك', userId: widget.uid)
+          .timeout(const Duration(seconds: 25), onTimeout: () => false);
+    } catch (_) {
+      ok = false;
+    }
     if (!mounted) return;
     setState(() {
       _asking = false;
-      if (ok) _locked = false;
+      if (ok) {
+        _locked = false;
+      } else {
+        _failed++;
+      }
     });
+    // Three failed tries and the lock gives up on this device: the account is
+    // never worth losing over a fingerprint sensor.
+    if (!ok && _failed >= 3) {
+      await AppLock.setEnabled(widget.uid, false);
+      if (mounted) setState(() => _locked = false);
+    }
   }
 
-  Future<void> _usePassword() async {
-    await SadaScope.of(context).auth.signOut();
+  /// Every exit from this screen goes through here, and none of them can be
+  /// blocked by a prompt that is still running.
+  Future<void> _leave({bool toReset = false}) async {
+    if (toReset) AuthScreen.openInReset = true;
+    try {
+      await SadaScope.of(context).auth.signOut();
+    } catch (_) {
+      // Even a failed sign-out must not keep the screen shut.
+      if (mounted) setState(() => _locked = false);
+    }
   }
 
   @override
@@ -296,10 +324,18 @@ class _AppLockGateState extends State<_AppLockGate> {
                     icon: const Icon(Icons.fingerprint_rounded),
                     label: Text(_asking ? 'بنفتح...' : 'افتح بالبصمة'),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 10),
                   TextButton(
-                    onPressed: _asking ? null : _usePassword,
-                    child: const Text('الدخول بكلمة السر بدل كده'),
+                    onPressed: () => _leave(),
+                    child: const Text('الدخول بكلمة السر'),
+                  ),
+                  TextButton(
+                    onPressed: () => _leave(toReset: true),
+                    child: const Text('مش فاكر كلمة السر؟'),
+                  ),
+                  TextButton(
+                    onPressed: () => _leave(),
+                    child: const Text('تسجيل الخروج'),
                   ),
                 ],
               ),
