@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -12,7 +14,42 @@ import 'src/services/notify_prefs.dart';
 import 'src/theme.dart';
 
 Future<void> main() async {
+  // A release build has no red error screen: an exception while the first
+  // frame is built leaves a blank grey page and no way to know why. These
+  // three hooks turn that blank page into a readable Arabic card that says
+  // what broke, so one screenshot is enough to fix it.
+  runZonedGuarded(_start, (error, stack) {
+    debugPrint('SADA zone error: $error\n$stack');
+  });
+}
+
+Future<void> _start() async {
   WidgetsFlutterBinding.ensureInitialized();
+  ErrorWidget.builder = (details) => SadaCrashScreen(
+        message: details.exceptionAsString(),
+        stack: details.stack?.toString() ?? '',
+      );
+  FlutterError.onError = (details) {
+    FlutterError.presentError(details);
+    debugPrint('SADA error: ${details.exceptionAsString()}\n${details.stack}');
+    // Keep the last failure where the crash screen can show it even when the
+    // widget that threw was thrown away by the framework.
+    SadaCrashScreen.lastError = details.exceptionAsString();
+  };
+  try {
+    await _boot();
+  } catch (error, stack) {
+    // A failure before runApp is the one case the error widget cannot cover:
+    // nothing has been mounted yet, so the screen would stay blank forever.
+    debugPrint('SADA boot error: $error\n$stack');
+    runApp(MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: SadaCrashScreen(message: '$error', stack: '$stack'),
+    ));
+  }
+}
+
+Future<void> _boot() async {
   var configured = false;
   if (AppConfig.isConfigured) {
     await Supabase.initialize(
@@ -33,6 +70,82 @@ Future<void> main() async {
   await SadaThemeMode.load();
   await NotifyPrefs.load();
   runApp(SadaApp(configured: configured));
+}
+
+/// What a person sees instead of a blank page: the exception in one line and
+/// the first three lines of the stack, on the app's own colours.
+class SadaCrashScreen extends StatelessWidget {
+  const SadaCrashScreen({super.key, required this.message, required this.stack});
+
+  static String? lastError;
+
+  final String message;
+  final String stack;
+
+  @override
+  Widget build(BuildContext context) {
+    final lines = stack
+        .split('\n')
+        .where((line) => line.trim().isNotEmpty)
+        .take(3)
+        .join('\n');
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Material(
+        color: const Color(0xFF12100D),
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.error_outline_rounded,
+                    color: Color(0xFFE8C36A), size: 40),
+                const SizedBox(height: 14),
+                const Text(
+                  'حصل خطأ في التطبيق',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Color(0xFFF4EFE6),
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                const Text(
+                  'ابعت صورة الشاشة دي للمطور — فيها سبب المشكلة.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Color(0xFFB9AE9C), fontSize: 13),
+                ),
+                const SizedBox(height: 18),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF1D1A15),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: SingleChildScrollView(
+                    child: Text(
+                      lines.isEmpty ? message : '$message\n\n$lines',
+                      textDirection: TextDirection.ltr,
+                      textAlign: TextAlign.left,
+                      style: const TextStyle(
+                        color: Color(0xFFE8C36A),
+                        fontSize: 11.5,
+                        height: 1.5,
+                        fontFamily: 'monospace',
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class SadaApp extends StatefulWidget {

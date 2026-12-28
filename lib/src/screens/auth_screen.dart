@@ -44,8 +44,11 @@ class _AuthScreenState extends State<AuthScreen> {
   /// already ends with something else (typed by hand).
   String? get _emailDomain {
     final text = _email.text.trim();
+    // Nothing typed yet: Gmail is the default the chips show as chosen, which
+    // is also what the app would complete the address with.
+    if (text.isEmpty) return 'gmail.com';
     final at = text.indexOf('@');
-    if (at <= 0) return null;
+    if (at <= 0) return 'gmail.com';
     final domain = text.substring(at + 1).toLowerCase();
     return _emailDomains.contains(domain) ? domain : null;
   }
