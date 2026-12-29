@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  pages: write
   id-token: write
 
 
@@ -93,6 +94,10 @@ jobs:
           path: build/web
           if-no-files-found: error
           retention-days: 30
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/app-foundation'
+        with:
+          path: build/web
 
   publish-vercel:
     name: Refresh the committed web build for Vercel
@@ -133,6 +138,40 @@ jobs:
           fi
           git commit -m "Refresh the committed web build for Vercel [skip ci]"
           git push origin "HEAD:${GITHUB_REF_NAME}"
+
+  deploy-pages:
+    name: Publish web build
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/app-foundation'
+    needs: web
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  surfaces:
+    name: Every download surface serves the released version
+    # A surface that serves an older build is a failed release: 1.0.35 stayed
+    # downloadable from /downloads for days while release.json said 1.0.44.
+    if: github.ref == 'refs/heads/main'
+    needs: [publish-vercel]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare the live site with release.json
+        run: |
+          set -u
+          for attempt in 1 2 3 4 5 6; do
+            if python3 tool/check_surfaces.py; then
+              exit 0
+            fi
+            echo "surfaces not in step yet — Vercel may still be deploying ($attempt/6)"
+            sleep 30
+          done
+          echo "::error::the live site still serves something other than release.json"
+          exit 1
 
   android:
     name: Android APK
@@ -308,3 +347,20 @@ jobs:
             rel/sada-windows-portable.zip
           generate_release_notes: false
           make_latest: true
+      - name: Write the new release into the versions list
+        # The versions page reads this file from its own host: asking GitHub
+        # from the browser showed three versions on a busy day, because the
+        # request was rate limited and the page said nothing about it.
+        run: |
+          set -euo pipefail
+          python3 tool/refresh_versions.py
+          git config user.name "sada-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git fetch origin "${GITHUB_REF_NAME}"
+          if git diff --quiet -- web_app/versions.json; then
+            echo "versions.json already lists this release"
+            exit 0
+          fi
+          git add web_app/versions.json
+          git commit -m "versions: list ${GITHUB_REF_NAME} on the versions page [skip ci]"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

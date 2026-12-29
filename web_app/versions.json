@@ -1,122 +1,685 @@
 [
   {
+    "version": "1.0.44",
+    "tag_name": "v1.0.44",
+    "published_at": "2026-12-28T21:31:54Z",
+    "body": "لو التطبيق وقع، بقى يقول السبب: شاشة عربية فيها نص الخطأ وأول ٣ أسطر منه، بدل الصفحة الفاضية. وخانة الإيميل بقت تكمّل الدومين بضغطة واحدة (gmail / yahoo / hotmail / outlook) والافتراضي gmail، وتقدر تكتب أي إيميل كامل. وفيها كمان كل اللي فات: التشغيل الفوري وشريط التشغيل بالسحب، إصلاح المشاركة من تطبيق تاني، اختيار أكتر من ملف، التأكد إن الصوت اتخزن قبل ما يقول تم، والخط Tajawal.",
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "sada-android.apk",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.44/sada-android.apk",
+        "size": 59160132
+      },
+      {
+        "name": "sada-windows-portable.zip",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.44/sada-windows-portable.zip",
+        "size": 13648056
+      },
+      {
+        "name": "sada-windows-setup.exe",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.44/sada-windows-setup.exe",
+        "size": 11578099
+      }
+    ]
+  },
+  {
+    "version": "1.0.43",
+    "tag_name": "v1.0.43",
+    "published_at": "2026-12-28T20:59:08Z",
+    "body": "المشاركة من برّه: بقى تقدر تبعت ملف صوتي لصدى من أي تطبيق تاني — مسجل التليفون، مدير الملفات، واتساب — من «مشاركة» أو «فتح بواسطة». التطبيق بيستقبل الملف، وبيفتح شاشة الحفظ باسم مقترح من اسم الملف نفسه، وبيرفعه زي أي تسجيل. ولو بعت أكتر من ملف مع بعض، بيتحفظوا كلهم مرة واحدة بأسماء مرقّمة. وكمان المشاركة جوه التطبيق بقت تقبل أكتر من تسجيل: من «تسجيلاتي» دوس «حدد» (أو اضغط مطوّل على أي تسجيل)، اختار اللي عايزه، وزر «شارك المختار» بيشاركهم كلهم مع نفس الصديق ونفس الصلاحيات.",
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "sada-android.apk",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.43/sada-android.apk",
+        "size": 59160088
+      }
+    ]
+  },
+  {
+    "version": "1.0.42",
+    "tag_name": "v1.0.42",
+    "published_at": "2026-12-28T20:41:26Z",
+    "body": "المشاركة من تطبيق تاني اتصلحت من أصلها: الملف اللي بيفتح التطبيق من «مشاركة» كان بيوصل قبل ما التطبيق يبقى جاهز يسمعه، فيضيع. بقى بيتحفظ ويستنى لحد ما التطبيق يفتح وياخده. واختيار أكتر من ملف صوتي من داخل التطبيق بقى شغال (كان مسموح بملف واحد بس)، وبيحاول يرفع كل ملف لوحده ويقولك اترفع كام وفشل كام. وكمان النسخة اللي بتتبني هي اللي بتنشر نفسها وبتحدّث رقم الحجم في release.json، فمابقاش ممكن رقم إصدار يشاور على ملف مش موجود.",
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "sada-android.apk",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.42/sada-android.apk",
+        "size": 59160088
+      }
+    ]
+  },
+  {
+    "version": "1.0.40",
+    "tag_name": "v1.0.40",
+    "published_at": "2026-12-28T16:05:25Z",
+    "body": "المشاركة من برّه: بقى تقدر تبعت ملف صوتي لصدى من أي تطبيق تاني — مسجل التليفون، مدير الملفات، واتساب — من «مشاركة» أو «فتح بواسطة». التطبيق بيستقبل الملف، وبيفتح شاشة الحفظ باسم مقترح من اسم الملف نفسه، وبيرفعه زي أي تسجيل. ولو بعت أكتر من ملف مع بعض، بيتحفظوا كلهم مرة واحدة بأسماء مرقّمة. وكمان المشاركة جوه التطبيق بقت تقبل أكتر من تسجيل: من «تسجيلاتي» دوس «حدد» (أو اضغط مطوّل على أي تسجيل)، اختار اللي عايزه، وزر «شارك المختار» بيشاركهم كلهم مع نفس الصديق ونفس الصلاحيات.\n",
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "sada-android.apk",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.40/sada-android.apk",
+        "size": 59543307
+      },
+      {
+        "name": "sada-windows-portable.zip",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.40/sada-windows-portable.zip",
+        "size": 14333062
+      },
+      {
+        "name": "sada-windows-setup.exe",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.40/sada-windows-setup.exe",
+        "size": 11979559
+      }
+    ]
+  },
+  {
+    "version": "1.0.39",
+    "tag_name": "v1.0.39",
+    "published_at": "2026-12-28T12:32:52Z",
+    "body": "تأكيد الرقم على تليجرام بقى أوضح وأقصر: كارت واحد بيقول «خطوة واحدة بس، ومرة واحدة» وزر «افتح تليجرام وشارك رقمي»، وتحته على طول زر «ابعت الكود على تليجرام»، وتحته لينك «مش عايز تليجرام؟ خد الكود على بريدك» — فالبديل بالإيميل ظاهر في نفس الشاشة مش مخفي في تاب تاني. وبعد أول مشاركة للرقم، كل كود بعدها بيتبعت على تليجرام على طول من غير ما يفتح البوت.\n",
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "sada-android.apk",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.39/sada-android.apk",
+        "size": 59404400
+      }
+    ]
+  },
+  {
+    "version": "1.0.38",
+    "tag_name": "v1.0.38",
+    "published_at": "2026-12-28T12:23:16Z",
+    "body": "شاشة التسجيل والتشغيل: التسجيل بقى يتوقف ويكمّل من نفس المكان (زرار إيقاف مؤقت واستكمال، والوقت بيقف مع الإيقاف ويكمّل مع الاستكمال، والملف بيفضل ملف واحد). ولو الصوت بيطلع بمستويات حقيقية من المايك — والموجة بقت بتتحرك بالمستويات دي على كل الأجهزة، ولو الجهاز مش بيبعت المستويات بيتقري كل ١٤٠ مللي بدل ما تفضل واقفة. والتسجيل بقى له اسم: أول ما تخلص تسجيل بتكتب اسمه في نفس نافذة البيانات، والاسم المقترح بيتغيّر لوحده لاسم الجامع بدل التاريخ. وفي مشغل التسجيل أزرار تنقل −٣٠ و−١٠ و−٥ و+٥ و+١٠ و+٣٠ ثانية. وكمان رسالة «الإرسال محدود» في استعادة كلمة السر بقت تقول السبب الحقيقي بدل رسالة عامة.\n",
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "sada-android.apk",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.38/sada-android.apk",
+        "size": 59117132
+      }
+    ]
+  },
+  {
+    "version": "1.0.37",
+    "tag_name": "v1.0.37",
+    "published_at": "2026-12-28T11:40:48Z",
+    "body": "التصميم بقى واحد في كل حاجة: النوافذ اللي بتطلع من تحت والأطباق (dialog) وشريط الرسائل السريعة وكروت القوائم كلها بقت تاخد ألوانها من الثيم اللي مختاره — كانت نافذة «مشاركة التسجيل» متلوّنة كحلي غامق ثابت، فكانت تطلع غامقة فوق صفحة فاتحة. اتشالت كل الألوان الثابتة من الشاشات (مفيش Color ثابت برّه ملف الثيم) واتحط اختبار بيفشل البناء لو رجع أي لون ثابت، واختبار تاني بيرسم نافذة المشاركة بالثيمات التلاتة ويتأكد إن لونها من الثيم. ومعاها إصلاح البصمة (MainActivity بقت FragmentActivity، وسطر «الدخول بالبصمة» بقى يقول حالة جهازك وسبب الرفض بالعربي)، وإنذار إذن الإشعارات بقى بيتطلب وقت ما تفتح المفتاح، وصفحة التثبيت وصفحة الإصدارات بقوا ياخدوا الرقم والحجم من release.json مع فحص في البناء.\n",
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "sada-android.apk",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.37/sada-android.apk",
+        "size": 59117136
+      }
+    ]
+  },
+  {
+    "version": "1.0.35",
+    "tag_name": "v1.0.35",
+    "published_at": "2026-12-28T05:16:35Z",
+    "body": "## صدى 1.0.35\n\n- **صفحة «عن المطور»** جوه التطبيق (من «ملفي»): مروان هاني النجار — النجار سمارت سيستم.\n- أزرار لكل حساب، كل واحد بيفتح حسابه: فيسبوك، تليجرام، إنستجرام، تيك توك.\n- **واتساب**: اليوزر `marwan.hany.el_nagar` — الزرار بينسخه ويقول له دوّره في واتساب (لأن wa.me محتاج رقم مش يوزر).\n- زر «كل تطبيقات النجار سمارت سيستم» بيفتح المتجر.\n\nAPK: 58,627,181 بايت، versionCode 36، وINTERNET موجود.\n",
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "sada-android.apk",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.35/sada-android.apk",
+        "size": 58627181
+      }
+    ]
+  },
+  {
+    "version": "1.0.34",
+    "tag_name": "v1.0.34",
+    "published_at": "2026-12-28T04:59:10Z",
+    "body": "## صدى 1.0.34 — القفل مايحبسكش برّه حسابك\n\n**المشكلة:** شاشة قفل البصمة كانت بتعطّل كل الأزرار طول ما البصمة بتسأل. لو النظام مارجّعش رد، الشاشة بتفضل مقفولة ومفيش مخرج.\n\n**الإصلاح:**\n- تلات مخارج شغالة دايمًا: «الدخول بكلمة السر»، «مش فاكر كلمة السر؟» (بيفتح الاستعادة على طول)، «تسجيل الخروج».\n- مهلة ٢٥ ثانية للبصمة، وبعدها الشاشة ترجع ترد.\n- بعد ٣ محاولات فاشلة القفل بيتشال من الجهاز لوحده.\n- حفظ كلمة السر في Google بقى بيظهر بعد الدخول الناجح (autofill).\n\nAPK: 58,561,101 بايت، versionCode 35، وINTERNET موجود.\n",
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "sada-android.apk",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.34/sada-android.apk",
+        "size": 58561101
+      }
+    ]
+  },
+  {
+    "version": "1.0.33",
+    "tag_name": "v1.0.33",
+    "published_at": "2026-12-28T04:37:15Z",
+    "body": "## صدى 1.0.33\n\n- **صورة البروفايل**: بقت تفتح في دايرة تقدر تكبّرها وتحرّكها بإيدك لحد ما وشك يبان، والقص الافتراضي بيبدأ من فوق (الوش) مش من نص الصورة.\n- **بانر التحديث على شاشة الدخول**: بقى يظهر قبل ما تسجّل، مش بعد الدخول بس.\n- ومعاهم إصلاح إذن الإنترنت اللي كان في 1.0.32.\n\nAPK: 58,479,181 بايت، versionCode 34، وفيه `android.permission.INTERNET` (متأكد بـaapt).\n",
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "sada-android.apk",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.33/sada-android.apk",
+        "size": 58907787
+      },
+      {
+        "name": "sada-windows-portable.zip",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.33/sada-windows-portable.zip",
+        "size": 14275544
+      },
+      {
+        "name": "sada-windows-setup.exe",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.33/sada-windows-setup.exe",
+        "size": 11945559
+      }
+    ]
+  },
+  {
+    "version": "1.0.32",
+    "tag_name": "v1.0.32",
+    "published_at": "2026-12-28T04:20:21Z",
+    "body": "## صدى 1.0.32 — إصلاح عاجل\n\n**المشكلة:** نسخة أندرويد 1.0.31 طلعت من غير إذن `android.permission.INTERNET`، فأندرويد كان بيرفض أي اتصال، والتطبيق كان بيقول «مفيش اتصال بالسيرفر» ومش بيسجّل دخول ولا بيعمل حساب على أي جهاز نزّل 1.0.31.\n\n**الإصلاح:**\n- الإذن بقى مكتوب صراحةً في `AndroidManifest.xml`.\n- خطوة في البناء بتفشل لو الـAPK الناتج مفيهوش الإذن، وبتتأكد كمان إن `versionName` مطابق لـ`pubspec`.\n- ومعاهم كل اللي في 1.0.31: بحث صادق في الأصدقاء، بحث في «وصلت لك»، عدد التسجيلات بيتكتب صح، وزر «انسخ النص».\n\nAPK: 58,266,189 بايت، versionCode 33، والـINTERNET موجود فيه (متأكد بـaapt).\n",
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "sada-android.apk",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.32/sada-android.apk",
+        "size": 58694795
+      },
+      {
+        "name": "sada-windows-portable.zip",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.32/sada-windows-portable.zip",
+        "size": 14245482
+      },
+      {
+        "name": "sada-windows-setup.exe",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.32/sada-windows-setup.exe",
+        "size": 11923008
+      }
+    ]
+  },
+  {
+    "version": "1.0.31",
+    "tag_name": "v1.0.31",
+    "published_at": "2026-12-27T23:12:20Z",
+    "body": "## صدى 1.0.31\n\n- **البحث في الأصدقاء بقى صادق**: اللي صديق بالفعل مابيتعرضش عليه «إضافة» تاني، واللي له طلب وصلك بيظهر جنبه «قبول الطلب»، واللي بعتله طلب بيقول «الطلب اتبعت».\n- **بحث في «وصلت لك»** بالاسم أو اسم الجامع أو القارئ.\n- **عدد تسجيلاتك بيتكتب صح** في «ملفي»: تسجيلين، تسجيلات.\n- **زر «انسخ النص»** في تفاصيل التسجيل.\n\nالموقع والمتجر لسه على 1.0.29 لحد ما حد النشر اليومي في Vercel يرجع، وبعدها نشر واحد بيودّيهم 1.0.31.\n",
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "sada-android.apk",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.31/sada-android.apk",
+        "size": 58694795
+      },
+      {
+        "name": "sada-windows-portable.zip",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.31/sada-windows-portable.zip",
+        "size": 14245469
+      },
+      {
+        "name": "sada-windows-setup.exe",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.31/sada-windows-setup.exe",
+        "size": 11923765
+      }
+    ]
+  },
+  {
+    "version": "1.0.30",
+    "tag_name": "v1.0.30",
+    "published_at": "2026-12-27T22:57:18Z",
+    "body": "## صدى 1.0.30\n\n- **بحث في «وصلت لك»**: خانة بحث فوق القائمة بتدوّر بالاسم أو اسم الجامع أو القارئ.\n- **عدد تسجيلاتك بيتكتب صح**: «تسجيلين» و«تسجيلات» بدل «تسجيل» في كل الحالات.\n- **زر «انسخ النص»** في تفاصيل التسجيل بينسخ التفريغ كله بالتايمات.\n\nملاحظة: الموقع والمتجر لسه بيقولوا 1.0.29 لأن Vercel وصل لحد النشر اليومي (١٠٠ نشر في اليوم). الملفات جوه الريبو جاهزة، وأول ما النشر يرجع هيبقى الظاهر 1.0.30.\n",
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "sada-android.apk",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.30/sada-android.apk",
+        "size": 58266121
+      }
+    ]
+  },
+  {
+    "version": "1.0.29",
+    "tag_name": "v1.0.29",
+    "published_at": "2026-12-27T22:28:17Z",
+    "body": "## صدى 1.0.29\n\n- **عدد تسجيلاتك في «ملفي»**: سطرين صغيرين بيوروك كام تسجيل عندك وإجمالي اللي سجلته (مثال «2 س 05 د»).\n- **زر «انسخ النص»**: بينسخ التفريغ كله بالتايمات مرة واحدة، جاهز تبعته أو تحطه في مستند.\n- ومعاهم كل اللي في 1.0.28: رسائل أوضح بصوت واحد، وتغيير الشكل بيتبدل في لحظة، ورقم النسخة مصدره واحد.\n",
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "sada-android.apk",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.29/sada-android.apk",
+        "size": 58694795
+      },
+      {
+        "name": "sada-windows-portable.zip",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.29/sada-windows-portable.zip",
+        "size": 14238998
+      },
+      {
+        "name": "sada-windows-setup.exe",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.29/sada-windows-setup.exe",
+        "size": 11920336
+      }
+    ]
+  },
+  {
+    "version": "1.0.28",
+    "tag_name": "v1.0.28",
+    "published_at": "2026-12-27T21:59:27Z",
+    "body": "## صدى 1.0.28\n\n- **الرسائل بقت بصوت واحد**: كل جملة خطأ بتقول إيه اللي حصل وإيه اللي تعمله بعدها، بدل «تعذر …» الرسمية. اتغيّر أكتر من ٤٠ نص في كل الشاشات.\n- **تغيير الشكل بقى يتبدل في لحظة**: قبل كده كان النص يفضل بلون الشكل القديم لحظة على الخلفية الجديدة.\n- **رقم النسخة بقى مصدره واحد**: الـAPK بيتاخد من `pubspec.yaml`، فمستحيل يتنزّل إصدار مرقّم غلط (ده اللي حصل في 1.0.23).\n- أيقونات واضحة في التلات ثيمات + التسجيل برقم الموبايل بكود على تليجرام (زي 1.0.27).\n",
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "sada-android.apk",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.28/sada-android.apk",
+        "size": 58678411
+      },
+      {
+        "name": "sada-windows-portable.zip",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.28/sada-windows-portable.zip",
+        "size": 14238290
+      },
+      {
+        "name": "sada-windows-setup.exe",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.28/sada-windows-setup.exe",
+        "size": 11920849
+      }
+    ]
+  },
+  {
+    "version": "1.0.27",
+    "tag_name": "v1.0.27",
+    "published_at": "2026-12-27T21:17:48Z",
+    "body": "",
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "sada-android.apk",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.27/sada-android.apk",
+        "size": 58678411
+      },
+      {
+        "name": "sada-windows-portable.zip",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.27/sada-windows-portable.zip",
+        "size": 14237886
+      },
+      {
+        "name": "sada-windows-setup.exe",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.27/sada-windows-setup.exe",
+        "size": 11919676
+      }
+    ]
+  },
+  {
+    "version": "1.0.26",
+    "tag_name": "v1.0.26",
+    "published_at": "2026-12-27T20:58:17Z",
+    "body": "",
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "sada-android.apk",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.26/sada-android.apk",
+        "size": 58678411
+      },
+      {
+        "name": "sada-windows-portable.zip",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.26/sada-windows-portable.zip",
+        "size": 14237884
+      },
+      {
+        "name": "sada-windows-setup.exe",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.26/sada-windows-setup.exe",
+        "size": 11923886
+      }
+    ]
+  },
+  {
+    "version": "1.0.25",
+    "tag_name": "v1.0.25",
+    "published_at": "2026-12-27T20:31:01Z",
+    "body": "",
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "sada-android.apk",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.25/sada-android.apk",
+        "size": 58678411
+      },
+      {
+        "name": "sada-windows-portable.zip",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.25/sada-windows-portable.zip",
+        "size": 14234082
+      },
+      {
+        "name": "sada-windows-setup.exe",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.25/sada-windows-setup.exe",
+        "size": 11916878
+      }
+    ]
+  },
+  {
+    "version": "1.0.24",
+    "tag_name": "v1.0.24",
+    "published_at": "2026-12-27T18:31:15Z",
+    "body": "",
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "sada-android.apk",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.24/sada-android.apk",
+        "size": 58645643
+      },
+      {
+        "name": "sada-windows-portable.zip",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.24/sada-windows-portable.zip",
+        "size": 14223976
+      },
+      {
+        "name": "sada-windows-setup.exe",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.24/sada-windows-setup.exe",
+        "size": 11912261
+      }
+    ]
+  },
+  {
     "version": "1.0.23",
-    "date": "27 ديسمبر 2026",
-    "notes": "إصلاح إن المتصفح يفضل شغال على نسخة قديمة: الملفات اللي بتحدد البيلد بقت بتجيب من الشبكة الأول، وكاش الـservice worker بيتمسح مع كل إصدار. وكمان بانر «فيه تحديث جديد — تحديث الآن» جوه التطبيق، وسطر الإصدار بقى ظاهر دايماً في شاشة «ملفي»."
+    "tag_name": "v1.0.23",
+    "published_at": "2026-12-27T11:12:16Z",
+    "body": "",
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "sada-android.apk",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.23/sada-android.apk",
+        "size": 58530955
+      },
+      {
+        "name": "sada-windows-setup.exe",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.23/sada-windows-setup.exe",
+        "size": 11904386
+      }
+    ]
   },
   {
     "version": "1.0.22",
-    "date": "27 ديسمبر 2026",
-    "notes": "التأكيد بكود من الرسالة: بعد ما تعمل حساب جديد بقى فيه شاشة تكتب فيها الكود اللي وصلك على بريدك، واللينك لسه شغال. وفي التسجيل بقى فيه خانة لرقم الموبايل (اختياري)."
+    "tag_name": "v1.0.22",
+    "published_at": "2026-12-27T07:15:03Z",
+    "body": "التأكيد بكود من الرسالة: شاشة كود بعد إنشاء الحساب، واللينك لسه شغال. وخانة رقم موبايل اختيارية في التسجيل.",
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "SADA-1.0.22.apk",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.22/SADA-1.0.22.apk",
+        "size": 58084549
+      },
+      {
+        "name": "sada-android.apk",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.22/sada-android.apk",
+        "size": 58514571
+      },
+      {
+        "name": "sada-windows-setup.exe",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.22/sada-windows-setup.exe",
+        "size": 11903920
+      }
+    ]
   },
   {
     "version": "1.0.21",
-    "date": "27 ديسمبر 2026",
-    "notes": "الأربع أزرار اللي تحت الهيدر (الأصدقاء، المجموعات، وارد المشاركات، ملفي) بقت تفتح لما تدوس عليها. من 1.0.15 كانت مش بتستجيب للضغط خالص."
+    "tag_name": "v1.0.21",
+    "published_at": "2026-12-27T05:14:03Z",
+    "body": "",
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "sada-android.apk",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.21/sada-android.apk",
+        "size": 58514571
+      },
+      {
+        "name": "sada-windows-setup.exe",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.21/sada-windows-setup.exe",
+        "size": 11903785
+      }
+    ]
   },
   {
     "version": "1.0.20",
-    "date": "27 ديسمبر 2026",
-    "notes": "الموقع بقى يعرف نوع جهازك أول ما يفتح: آيفون يوريك خطوات التثبيت من سفاري من غير زرار تحميل، أندرويد زرار تنزيل التطبيق واضح، والكمبيوتر يفتح الموقع ومثبّت ويندوز كاختيار تاني. ونفس التوجيه في صفحة التنزيل، ولينك sada-soot.vercel.app ظاهر في المتجر."
+    "tag_name": "v1.0.20",
+    "published_at": "2026-12-27T04:50:40Z",
+    "body": "",
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "sada-android.apk",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.20/sada-android.apk",
+        "size": 58514571
+      },
+      {
+        "name": "sada-windows-setup.exe",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.20/sada-windows-setup.exe",
+        "size": 11902049
+      }
+    ]
   },
   {
     "version": "1.0.19",
-    "date": "27 ديسمبر 2026",
-    "notes": "مجموعات: تعمل مجموعة وتشارك فيها تسجيلاتك الجديدة تلقائيًا، اقتراحات أسماء بدل الاسم المأخوذ، 12 صورة رمزية جاهزة، كلمة سر 6 أرقام على الأقل، وتفاصيل التسجيل (الجامع والقارئ والتاريخ) بتظهر في المقطع والمشاركة."
+    "tag_name": "v1.0.19",
+    "published_at": "2026-12-27T04:09:01Z",
+    "body": "",
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "sada-android.apk",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.19/sada-android.apk",
+        "size": 58514571
+      },
+      {
+        "name": "sada-windows-setup.exe",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.19/sada-windows-setup.exe",
+        "size": 11901134
+      }
+    ]
   },
   {
     "version": "1.0.18",
-    "date": "27 ديسمبر 2026",
-    "notes": "أول ما تدخل أول مرة: شاشة ترحيب جديدة، واسم المستخدم بيتأكد إنه متاح وانت بتكتبه. وصفحة الإصدارات بقت صادقة: مفيش زرار تنزيل لأي نسخة ملفاتها مش محفوظة."
+    "tag_name": "v1.0.18",
+    "published_at": "2026-12-26T22:14:57Z",
+    "body": "",
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "sada-android.apk",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.18/sada-android.apk",
+        "size": 58072203
+      },
+      {
+        "name": "sada-windows-setup.exe",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.18/sada-windows-setup.exe",
+        "size": 11868502
+      }
+    ]
   },
   {
     "version": "1.0.17",
-    "date": "27 ديسمبر 2026",
-    "notes": "تحسينات على الرئيسية: تحية حسب الوقت، نبضة حوالين زرار التسجيل وهو شغال، ودخول متدرج للعناصر مع رفع خفيف للكارت تحت الماوس على الويب."
+    "tag_name": "v1.0.17",
+    "published_at": "2026-12-26T22:03:39Z",
+    "body": "",
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "sada-android.apk",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.17/sada-android.apk",
+        "size": 58055819
+      },
+      {
+        "name": "sada-windows-setup.exe",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.17/sada-windows-setup.exe",
+        "size": 11868874
+      }
+    ]
   },
   {
     "version": "1.0.16",
-    "date": "26 ديسمبر 2026",
-    "notes": "حساب جديد من شاشة الدخول ببريد وكلمة سر، دخول ببصمة الجهاز على الموبايل وببصمة المتصفح على الويب، خلفية متحركة وزجاج أنعم وانتقالات بين الشاشات، كارت التحديث بيظهر مرة واحدة لكل نسخة ومش بيرجع بعد ما تقفله، كل النسخ القديمة بقت متاحة للتنزيل من صفحة الإصدارات، وتثبيت على الآيفون من سفاري ببصمة الوش."
+    "tag_name": "v1.0.16",
+    "published_at": "2026-12-26T21:45:02Z",
+    "body": "",
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "sada-android.apk",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.16/sada-android.apk",
+        "size": 58055819
+      },
+      {
+        "name": "sada-windows-setup.exe",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.16/sada-windows-setup.exe",
+        "size": 11863610
+      }
+    ]
   },
   {
     "version": "1.0.15",
-    "date": "26 ديسمبر 2026",
-    "notes": "زرار «حساب جديد» في شاشة الدخول، كارت التحديث بيظهر مرة واحدة لكل نسخة، خلفية متحركة وزجاج أنعم، وكل النسخ القديمة بقت متاحة للتنزيل من صفحة الإصدارات."
+    "tag_name": "v1.0.15",
+    "published_at": "2026-12-26T21:43:10Z",
+    "body": "",
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "sada-android.apk",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.15/sada-android.apk",
+        "size": 58039435
+      },
+      {
+        "name": "sada-windows-setup.exe",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.15/sada-windows-setup.exe",
+        "size": 11865429
+      }
+    ]
   },
   {
     "version": "1.0.14",
-    "date": "26 ديسمبر 2026",
-    "notes": "شاشة التسجيل: موجة صوت هادية وقت الانتظار وبتتحرك مع صوتك أثناء التسجيل، وتايمر أكبر، والدخول بالبصمة أو الوش اختياري من ملفك على أندرويد وويندوز، وكارت طلب المشاركة المعلّق بقى من غير مدة وهمية."
+    "tag_name": "v1.0.14",
+    "published_at": "2026-12-26T21:25:03Z",
+    "body": "موجة صوت هادية وقت الانتظار في شاشة التسجيل.",
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "sada-android.apk",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.14/sada-android.apk",
+        "size": 58023051
+      },
+      {
+        "name": "sada-windows-setup.exe",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.14/sada-windows-setup.exe",
+        "size": 11857726
+      }
+    ]
   },
   {
     "version": "1.0.13",
-    "date": "26 ديسمبر 2026",
-    "notes": "الدخول بالبصمة أو الوش (اختياري من ملفك، على أندرويد وويندوز)، شاشة تسجيل جديدة بتايمر أكبر وموجة صوت حقيقية من الميكروفون، وكارت طلب المشاركة المعلّق بقى من غير مدة وهمية 00:00."
+    "tag_name": "v1.0.13",
+    "published_at": "2026-12-26T21:24:57Z",
+    "body": "الدخول بالبصمة، شاشة تسجيل جديدة بموجة صوت حقيقية، كارت الطلب المعلق بدون 00:00.",
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "sada-android.apk",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.13/sada-android.apk",
+        "size": 58023051
+      },
+      {
+        "name": "sada-windows-setup.exe",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.13/sada-windows-setup.exe",
+        "size": 11862469
+      }
+    ]
   },
   {
     "version": "1.0.12",
-    "date": "26 ديسمبر 2026",
-    "notes": "دخول بكلمة السر جنب الكود، و«نسيت كلمة السر» بكود على الجيميل وإعادة تعيين، وزرار «تغيير كلمة السر» في ملفك، والتنزيل بقى شغال على الويب كمان."
-  },
-  {
-    "version": "1.0.11",
-    "date": "26 ديسمبر 2026",
-    "notes": "التطبيق بقى بيتكلم عربي في نصوص النظام كمان: زرار الرجوع وقوايم النسخ واللصق وتواريخ النظام بقت عربي بدل الإنجليزي."
-  },
-  {
-    "version": "1.0.10",
-    "date": "26 ديسمبر 2026",
-    "notes": "شاشة التسجيل بقى فيها أزرار بالكلام: مشاركة، تغيير الاسم، صورة الغلاف، تنزيل، حذف — بدل خمس أيقونات من غير كلام. وأزرار قبول ورفض الأصدقاء وإزالتهم بقت بالكلام، والأيقونات المكررة اتشالت من رأس الرئيسية."
-  },
-  {
-    "version": "1.0.9",
-    "date": "25 ديسمبر 2026",
-    "notes": "الأصدقاء بقوا ظاهرين في الرئيسية: أزرار مسمّاة «الأصدقاء» و«وارد المشاركات» و«ملفي» بدل أيقونات صغيرة في الكورنر، وعدّاد على زرار الأصدقاء بيوري عدد طلبات الصداقة المستنية للرد."
-  },
-  {
-    "version": "1.0.8",
-    "date": "24 ديسمبر 2026",
-    "notes": "زر «فرّغ التسجيل» في شاشة التسجيل (لسه محتاج تفعيل خدمة التفريغ عشان يشتغل)، ووسم «تفريغ آلي» على المقاطع، ورسالة واضحة لو الملف الأصلي للتسجيل مش موجود على السيرفر بدل زرار تشغيل بيضرب خطأ."
-  },
-  {
-    "version": "1.0.7",
-    "date": "24 ديسمبر 2026",
-    "notes": "إشعارات المشاركة: لما حد يشاركك تسجيل بيوصلك إشعار في التطبيق، وإشعار من النظام على أندرويد وويندوز وهو شغال."
-  },
-  {
-    "version": "1.0.6",
-    "date": "24 ديسمبر 2026",
-    "notes": "حذف الحساب من شاشة حسابك: بكتابة اسم المستخدم للتأكيد، وبيمسح تسجيلاتك وملفاتها ونصوصها ومشاركاتك، ومش بيسيب أي حاجة لحد تاني."
-  },
-  {
-    "version": "1.0.5",
-    "date": "24 ديسمبر 2026",
-    "notes": "المقطع: تحدد بداية ونهاية المقطع من شاشة التسجيل، والتشغيل بيبدأ من البداية ويقف عند النهاية. الملف الأصلي بيفضل زي ما هو، والتنزيل بيجيب الأصل كامل."
-  },
-  {
-    "version": "1.0.4",
-    "date": "24 ديسمبر 2026",
-    "notes": "من غير نت: التطبيق بيفتح ويوريك آخر نسخة من تسجيلاتك محفوظة على الجهاز، مع تنبيه واضح إن مفيش اتصال وزرار إعادة المحاولة. التشغيل والتنزيل محتاجين نت."
-  },
-  {
-    "version": "1.0.3",
-    "date": "24 ديسمبر 2026",
-    "notes": "صورة غلاف للتسجيل: من شاشة التسجيل اختار «صورة الغلاف» وحدد صورة من جهازك، وهتظهر فوق زرار التشغيل. الصورة خاصة بنفس صلاحيات التسجيل."
-  },
-  {
-    "version": "1.0.2",
-    "date": "24 ديسمبر 2026",
-    "notes": "سرعة التشغيل في شاشة التسجيل: 0.5× و1× و1.5× و2×. اختر السرعة والتسجيل بيكمل عليها، والسرعة بترجع مع كل تشغيل جديد."
-  },
-  {
-    "version": "1.0.1",
-    "date": "24 ديسمبر 2026",
-    "notes": "التحديث بقى بينزّل الملف المناسب لجهازك: أندرويد بياخد APK وويندوز بياخد ملف التثبيت، والويب بيعمل تحديث لنفسه."
+    "tag_name": "v1.0.12",
+    "published_at": "2026-12-26T21:24:39Z",
+    "body": "دخول بكلمة السر، نسيت كلمة السر بكود، تغيير كلمة السر، تنزيل على الويب.",
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "sada-android.apk",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.12/sada-android.apk",
+        "size": 57477209
+      },
+      {
+        "name": "sada-windows-setup.exe",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.12/sada-windows-setup.exe",
+        "size": 11809062
+      }
+    ]
   },
   {
     "version": "1.0.0",
-    "date": "23 ديسمبر 2026",
-    "notes": "أول إصدار موقّع بمفتاح إصدار ثابت، فالتحديثات هتتثبت فوق بعضها. تسجيل ومشاركة، قبول ورفض، تنزيل، نص، وفحص تحديث يومي."
+    "tag_name": "v1.0.0",
+    "published_at": "2026-12-22T06:09:03Z",
+    "body": "**Full Changelog**: https://github.com/elnagarsmart/SADA/commits/v1.0.0\n\n**Full Changelog**: https://github.com/elnagarsmart/SADA/commits/v1.0.0\n\n**Full Changelog**: https://github.com/elnagarsmart/SADA/commits/v1.0.0\n\n**Full Changelog**: https://github.com/elnagarsmart/SADA/commits/v1.0.0\n\n**Full Changelog**: https://github.com/elnagarsmart/SADA/commits/v1.0.0\n\n**Full Changelog**: https://github.com/elnagarsmart/SADA/commits/v1.0.0\n\n**Full Changelog**: https://github.com/elnagarsmart/SADA/commits/v1.0.0\n\n**Full Changelog**: https://github.com/elnagarsmart/SADA/commits/v1.0.0\n\n**Full Changelog**: https://github.com/elnagarsmart/SADA/commits/v1.0.0\n\n**Full Changelog**: https://github.com/elnagarsmart/SADA/commits/v1.0.0\n\n**Full Changelog**: https://github.com/elnagarsmart/SADA/commits/v1.0.0\n\n**Full Changelog**: https://github.com/elnagarsmart/SADA/commits/v1.0.0\n\n**Full Changelog**: https://github.com/elnagarsmart/SADA/commits/v1.0.0\n\n**Full Changelog**: https://github.com/elnagarsmart/SADA/commits/v1.0.0\n\n**Full Changelog**: https://github.com/elnagarsmart/SADA/commits/v1.0.0\n\n**Full Changelog**: https://github.com/elnagarsmart/SADA/commits/v1.0.0\n\n**Full Changelog**: https://github.com/elnagarsmart/SADA/commits/v1.0.0\n\n**Full Changelog**: https://github.com/elnagarsmart/SADA/commits/v1.0.0\n\n**Full Changelog**: https://github.com/elnagarsmart/SADA/commits/v1.0.0\n\n**Full Changelog**: https://github.com/elnagarsmart/SADA/commits/v1.0.0\n\n**Full Changelog**: https://github.com/elnagarsmart/SADA/commits/v1.0.0\n\n**Full Changelog**: https://github.com/elnagarsmart/SADA/commits/v1.0.0\n\n**Full Changelog**: https://github.com/elnagarsmart/SADA/commits/v1.0.0\n\n**Full Changelog**: https://github.com/elnagarsmart/SADA/commits/v1.0.0\n\n**Full Changelog**: https://github.com/elnagarsmart/SADA/commits/v1.0.0\n\n**Full Changelog**: https://github.com/elnagarsmart/SADA/commits/v1.0.0\n\n**Full Changelog**: https://github.com/elnagarsmart/SADA/commits/v1.0.0\n\n**Full Changelog**: https://github.com/elnagarsmart/SADA/commits/v1.0.0\n\n**Full Changelog**: https://github.com/elnagarsmart/SADA/commits/v1.0.0\n\n**Full Changelog**: https://github.com/elnagarsmart/SADA/commits/v1.0.0\n\n**Full Changelog**: https://github.com/elnagarsmart/SADA/commits/v1.0.0\n\n**Full Changelog**: https://github.com/elnagarsmart/SADA/commits/v1.0.0\n\n**Full Changelog**: https://github.com/elnagarsmart/SADA/commits/v1.0.0\n\n**Full Changelog**: https://github.com/elnagarsmart/SADA/commits/v1.0.0\n\n**Full Changelog**: https://github.com/elnagarsmart/SADA/commits/v1.0.0\n\n**Full Changelog**: https://github.com/elnagarsmart/SADA/commits/v1.0.0\n\n**Full Changelog**: https://github.com/elnagarsmart/SADA/commits/v1.0.0\n\n**Full Changelog**: https://github.com/elnagarsmart/SADA/commits/v1.0.0\n\n**Full Changelog**: https://github.com/elnagarsmart/SADA/commits/v1.0.0\n\n**Full Changelog**: https://github.com/elnagarsmart/SADA/commits/v1.0.0\n\n**Full Changelog**: https://github.com/elnagarsmart/SADA/commits/v1.0.0\n\n**Full Changelog**: https://github.com/elnagarsmart/SADA/commits/v1.0.0\n\n**Full Changelog**: https://github.com/elnagarsmart/SADA/commits/v1.0.0",
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "app-release.apk",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.0/app-release.apk",
+        "size": 58023051
+      },
+      {
+        "name": "artifact.tar",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.0/artifact.tar",
+        "size": 45271040
+      },
+      {
+        "name": "favicon.png",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.0/favicon.png",
+        "size": 826
+      },
+      {
+        "name": "flutter.js",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.0/flutter.js",
+        "size": 13169
+      },
+      {
+        "name": "flutter.js.map",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.0/flutter.js.map",
+        "size": 58794
+      },
+      {
+        "name": "flutter_bootstrap.js",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.0/flutter_bootstrap.js",
+        "size": 14127
+      },
+      {
+        "name": "flutter_service_worker.js",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.0/flutter_service_worker.js",
+        "size": 784
+      },
+      {
+        "name": "index.html",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.0/index.html",
+        "size": 3799
+      },
+      {
+        "name": "main.dart.js",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.0/main.dart.js",
+        "size": 3761479
+      },
+      {
+        "name": "manifest.json",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.0/manifest.json",
+        "size": 946
+      },
+      {
+        "name": "SADA-Windows-Setup.exe",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.0/SADA-Windows-Setup.exe",
+        "size": 11857726
+      },
+      {
+        "name": "sw.js",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.0/sw.js",
+        "size": 1564
+      },
+      {
+        "name": "version.json",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.0/version.json",
+        "size": 80
+      }
+    ]
   }
 ]

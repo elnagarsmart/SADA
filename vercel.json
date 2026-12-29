@@ -4,5 +4,18 @@
   "framework": null,
   "buildCommand": null,
   "installCommand": null,
-  "outputDirectory": "web_app"
+  "outputDirectory": "web_app",
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "sada-soot-alnagarsmartsystem-8350.vercel.app"
+        }
+      ],
+      "destination": "https://sada-soot.vercel.app/$1",
+      "permanent": true
+    }
+  ]
 }
