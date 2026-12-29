@@ -9,6 +9,7 @@ import 'package:http/http.dart' as http;
 import 'package:sada/src/services/recordings_service.dart';
 import 'package:sada/src/storage/audio_files.dart';
 import 'package:sada/src/storage/audio_length.dart';
+import 'package:sada/src/storage/b2_audio.dart';
 import 'package:sada/src/storage/storage.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -22,6 +23,25 @@ const _anon =
 /// Storage that pretends to upload and returns a path with nothing behind it:
 /// the shape of the 1.0.40 failure, where the row was kept and the audio was
 /// not there.
+/// Answers the first PUT with a 403, the way an expired signed link does, and
+/// lets the second one through to the real bucket.
+class _ExpiredLinkOnce extends http.BaseClient {
+  _ExpiredLinkOnce(this._inner);
+  final http.Client _inner;
+  int puts = 0;
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    if (request.method == 'PUT') {
+      puts++;
+      if (puts == 1) {
+        return http.StreamedResponse(Stream.value(Uint8List(0)), 403);
+      }
+    }
+    return _inner.send(request);
+  }
+}
+
 class _UploadThatNeverLands implements AudioFiles {
   _UploadThatNeverLands(this._real);
   final AudioFiles _real;
@@ -92,6 +112,28 @@ void main() {
     expect(saved.storagePath.endsWith('audio.m4a'), isTrue);
 
     final url = await service.playUrl(saved);
+    final response = await http.get(Uri.parse(url));
+    expect(response.statusCode, 200);
+    expect(response.bodyBytes.length, bytes.length);
+  });
+
+  test('a rejected link is replaced and the file still lands', () async {
+    final flaky = _ExpiredLinkOnce(http.Client());
+    final audio = B2AudioFiles(client, httpClient: flaky);
+    final guarded = RecordingsService(client, audio: (_) => audio);
+    final saved = await guarded.upload(
+      bytes: bytes,
+      title: 'اختبار رابط منتهي',
+      originalFilename: 'منتهي.m4a',
+      mimeType: 'audio/mp4',
+      durationSeconds: 4,
+    );
+    addTearDown(() async {
+      await guarded.delete(saved);
+    });
+    expect(flaky.puts, 2, reason: 'the first link was rejected and a new one used');
+    expect(saved.fileSize, bytes.length);
+    final url = await guarded.playUrl(saved);
     final response = await http.get(Uri.parse(url));
     expect(response.statusCode, 200);
     expect(response.bodyBytes.length, bytes.length);

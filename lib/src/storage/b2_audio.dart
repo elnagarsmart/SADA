@@ -65,35 +65,66 @@ class B2AudioFiles implements AudioFiles {
     required String filename,
     required String contentType,
   }) async {
-    final ticket = await _call({
+    Map<String, dynamic> ticket = await _call({
       'action': 'upload',
       'recording_id': recordingId,
       'filename': filename,
       'content_type': contentType,
     });
-    final url = (ticket['url'] as String?)?.trim();
-    if (url == null || url.isEmpty) {
-      throw StorageFailure('upload_url_missing');
-    }
-    final headers = <String, String>{};
-    final raw = ticket['headers'];
-    if (raw is Map) {
-      raw.forEach((key, value) {
-        if (key != null && value != null) headers['$key'] = '$value';
-      });
-    }
-    if (!headers.keys.any((key) => key.toLowerCase() == 'content-type')) {
-      headers['Content-Type'] = contentType;
+
+    // A signed link lives fifteen minutes. A long recording on a slow uplink can
+    // outlive it, and B2 answers that with a 403 that looks like a permissions
+    // problem. A fresh link and one more try costs nothing; the queue above
+    // retries the whole thing if this still fails.
+    http.Response? put;
+    Object? lastError;
+    for (var attempt = 0; attempt < 2; attempt++) {
+      final url = (ticket['url'] as String?)?.trim();
+      if (url == null || url.isEmpty) {
+        throw StorageFailure('upload_url_missing');
+      }
+      final headers = <String, String>{};
+      final raw = ticket['headers'];
+      if (raw is Map) {
+        raw.forEach((key, value) {
+          if (key != null && value != null) headers['$key'] = '$value';
+        });
+      }
+      if (!headers.keys.any((key) => key.toLowerCase() == 'content-type')) {
+        headers['Content-Type'] = contentType;
+      }
+      try {
+        put = await _http.put(Uri.parse(url), headers: headers, body: bytes);
+        lastError = null;
+      } catch (error) {
+        put = null;
+        lastError = error;
+      }
+      final status = put?.statusCode;
+      final retryable = put == null || status == 400 || status == 403 || status == 408 || (status != null && status >= 500);
+      if (!retryable) break;
+      if (attempt == 1) break;
+      // Ask for a new link before the second try.
+      try {
+        ticket = await _call({
+          'action': 'upload',
+          'recording_id': recordingId,
+          'filename': filename,
+          'content_type': contentType,
+        });
+      } catch (_) {
+        break;
+      }
     }
 
-    http.Response put;
-    try {
-      put = await _http.put(Uri.parse(url), headers: headers, body: bytes);
-    } catch (_) {
+    if (put == null) {
       throw StorageFailure('network');
     }
     if (put.statusCode < 200 || put.statusCode >= 300) {
       throw StorageFailure('upload_failed', status: put.statusCode);
+    }
+    if (lastError != null) {
+      throw StorageFailure('network');
     }
 
     final stored = (ticket['storage_path'] as String?)?.trim();
