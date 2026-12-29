@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 
 /// An audio file another app handed to SADA: the phone's recorder, a file
@@ -42,7 +43,8 @@ List<IncomingAudio> _parse(Object? raw) {
 /// Files that arrived while the app was not listening (a cold start from the
 /// share sheet). The platform hands them over once.
 Future<List<IncomingAudio>> takeIncomingAudio() async {
-  if (!Platform.isAndroid) return const [];
+  // dart:io answers nothing in a browser, and asking it throws.
+  if (kIsWeb || !Platform.isAndroid) return const [];
   try {
     return _parse(await _channel.invokeMethod<Object?>('pending'));
   } catch (_) {
@@ -52,7 +54,7 @@ Future<List<IncomingAudio>> takeIncomingAudio() async {
 
 /// Files that arrive while the app is already open.
 void listenForIncomingAudio(void Function(List<IncomingAudio> files) onFiles) {
-  if (!Platform.isAndroid) return;
+  if (kIsWeb || !Platform.isAndroid) return;
   _channel.setMethodCallHandler((call) async {
     if (call.method == 'received') {
       final files = _parse(call.arguments);

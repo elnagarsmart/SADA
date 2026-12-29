@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:ui' show DartPluginRegistrant;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -47,7 +48,8 @@ class SharePoll {
   /// Asked once after sign-in. A refusal (older Android, restricted profile) is
   /// not an error: the app keeps its in-app notifications.
   static Future<void> schedule() async {
-    if (!Platform.isAndroid) return;
+    // The web has no WorkManager, and asking dart:io there throws.
+    if (kIsWeb || !Platform.isAndroid) return;
     try {
       await Workmanager().initialize(sharePollDispatcher);
       await Workmanager().registerPeriodicTask(
@@ -74,7 +76,7 @@ class SharePoll {
   }
 
   static Future<void> cancel() async {
-    if (!Platform.isAndroid) return;
+    if (kIsWeb || !Platform.isAndroid) return;
     try {
       await Workmanager().cancelByUniqueName(sharePollUnique);
     } catch (_) {}
