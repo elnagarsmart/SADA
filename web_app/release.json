@@ -1,13 +1,13 @@
 {
   "version": "1.0.45",
-  "released_at": "2026-12-28",
-  "notes": "لو التطبيق وقع، بقى يقول السبب: شاشة عربية فيها نص الخطأ وأول ٣ أسطر منه، بدل الصفحة الفاضية. وخانة الإيميل بقت تكمّل الدومين بضغطة واحدة (gmail / yahoo / hotmail / outlook) والافتراضي gmail، وتقدر تكتب أي إيميل كامل. وفيها كمان كل اللي فات: التشغيل الفوري وشريط التشغيل بالسحب، إصلاح المشاركة من تطبيق تاني، اختيار أكتر من ملف، التأكد إن الصوت اتخزن قبل ما يقول تم، والخط Tajawal.",
+  "released_at": "2026-12-29",
+  "notes": "التسجيل بقى محفوظ على جهازك الأول، وبيترفع في طابور بيكمّل لو الشاشة قفلت أو التطبيق اتقفل، وبيحاول تلقائيًا ويقول سبب الفشل بدل ما يختفي. والملفات الكبيرة بتترفع على أجزاء. وفي شاشة «استعادة من السيرفر» بتسأل السيرفر عن كل تسجيل وبتعرض الصوت الموجود وتنزّله تاني. والمشاركة بقت لأكتر من شخص مرة واحدة، والتسجيل اللي صوته مش موجود بقى بيقول كده بوضوح.",
   "apk_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.45/sada-android.apk",
   "windows_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.45/sada-windows-setup.exe",
   "web_url": "https://sada-soot.vercel.app/",
   "version_code": 46,
-  "apk_bytes": 59160132,
-  "windows_setup_bytes": 11578099,
-  "windows_portable_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.44/sada-windows-portable.zip",
-  "windows_portable_bytes": 13648056
+  "apk_bytes": 59444771,
+  "windows_setup_bytes": 11603194,
+  "windows_portable_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.45/sada-windows-portable.zip",
+  "windows_portable_bytes": 13685066
 }
