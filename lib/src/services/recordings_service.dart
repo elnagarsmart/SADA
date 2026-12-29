@@ -127,7 +127,15 @@ class RecordingsService {
   }) async {
     final uid = _uid;
     final id = _uuid.v4();
-    final safeName = originalFilename.replaceAll(RegExp(r'[^\w.\-]'), '_');
+    // An Arabic name is all non-word characters to this pattern, so
+    // «الاثنين ١٧.٢٠مغرب.m4a» became a key of nothing but underscores. The
+    // key stays plain and stable; the name he typed is kept in
+    // original_filename and shown from there.
+    final cleaned = originalFilename
+        .replaceAll(RegExp(r'[^\w.\-]'), '_')
+        .replaceAll(RegExp(r'_{2,}'), '_')
+        .replaceAll(RegExp(r'^[_.]+'), '');
+    final safeName = cleaned.length < 5 ? 'audio.m4a' : cleaned;
     var storagePath = '$uid/$id/$safeName';
 
     final trimmed = title.trim();

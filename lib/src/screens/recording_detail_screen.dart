@@ -462,33 +462,48 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
       );
       return;
     }
-    final result = await showModalBottomSheet<ShareChoice>(
+    final choices = await showModalBottomSheet<List<ShareChoice>>(
       context: context,
+      isScrollControlled: true,
       builder: (context) => ShareSheet(friends: friends),
     );
-    if (result == null) return;
+    if (choices == null || choices.isEmpty) return;
     setState(() => _busy = true);
+    // One share per person, and one summary at the end: telling him "تمت
+    // المشاركة" three times for one press is noise, and stopping at the first
+    // person who already had it would leave the rest unshared.
+    var shared = 0;
+    var already = 0;
+    final failed = <String>[];
     try {
-      await services.shares.share(
-        recording: widget.recording,
-        recipientId: result.friendId,
-        canDownload: result.canDownload,
-        canViewTranscript: result.canViewTranscript,
-        canReshare: result.canReshare,
-      );
+      for (final choice in choices) {
+        try {
+          await services.shares.share(
+            recording: widget.recording,
+            recipientId: choice.friendId,
+            canDownload: choice.canDownload,
+            canViewTranscript: choice.canViewTranscript,
+            canReshare: choice.canReshare,
+          );
+          shared++;
+        } on AlreadySharedException {
+          already++;
+        } catch (_) {
+          failed.add(choice.friendId);
+        }
+      }
       await _load();
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تمت المشاركة.')));
-    } on AlreadySharedException {
-      if (!mounted) return;
-      await _load();
-      if (!mounted) return;
+      final parts = <String>[];
+      if (shared > 0) parts.add('اتشارك مع $shared');
+      if (already > 0) parts.add('$already كان متشارك بالفعل');
+      if (failed.isNotEmpty) parts.add('${failed.length} ماتشاركش');
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('متشارك معاه بالفعل — الصلاحيات ظاهرة تحت.')),
+        SnackBar(content: Text(parts.isEmpty ? 'مفيش حاجة اتشاركت.' : '${parts.join(' · ')}.')),
       );
-    } catch (error) {
-      if (!mounted) return;
-      setState(() => _error = sadaErrorText(error, 'مش قادرين نعمل المشاركة.'));
+      if (failed.isNotEmpty) {
+        setState(() => _error = 'مشاركة ${failed.length} من الأصدقاء ماتمّتش — جرب تاني.');
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
