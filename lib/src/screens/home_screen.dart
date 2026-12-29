@@ -151,6 +151,17 @@ class _HomeScreenState extends State<HomeScreen>
     // Anything the server has not confirmed yet is tried again on open, so a
     // closed app or a dead battery costs time, not the recording.
     unawaited(_drainQueue());
+    // A link can open a screen directly: `?screen=restore` lands on the server
+    // check, which is what a person needs after a reinstall.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final screen = Uri.base.queryParameters['screen'];
+      if (screen == 'restore') {
+        Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => const RestoreScreen()),
+        );
+      }
+    });
     // Coming back from the background is the one moment a share can have
     // landed without the app hearing about it: one check runs here, then the
     // list is refreshed so what was announced is also on screen.
