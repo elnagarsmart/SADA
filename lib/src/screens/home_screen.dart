@@ -16,6 +16,8 @@ import '../platform/bytes.dart';
 import '../platform/incoming_audio.dart';
 import '../storage/audio_length.dart';
 import '../storage/audio_probe.dart';
+import '../services/upload_worker.dart';
+import '../storage/upload_queue.dart';
 import '../theme.dart';
 import '../widgets/skeleton.dart';
 import '../widgets/avatar.dart';
@@ -63,6 +65,9 @@ class _HomeScreenState extends State<HomeScreen>
   Duration _elapsed = Duration.zero;
   /// Recordings whose row exists but whose audio never reached storage.
   final Set<String> _missingAudio = {};
+  /// Recordings the server has not confirmed yet, oldest first.
+  final UploadQueue _queue = UploadQueue();
+  List<UploadTask> _owed = const [];
 
   /// Live microphone levels, one per bar, newest last. Silence sits near zero.
   StreamSubscription<Amplitude>? _ampSub;
@@ -141,6 +146,9 @@ class _HomeScreenState extends State<HomeScreen>
       unawaited(services.notifications.start(uid));
     }
     _refresh();
+    // Anything the server has not confirmed yet is tried again on open, so a
+    // closed app or a dead battery costs time, not the recording.
+    unawaited(_drainQueue());
     // Coming back from the background is the one moment a share can have
     // landed without the app hearing about it: one check runs here, then the
     // list is refreshed so what was announced is also on screen.
@@ -603,24 +611,39 @@ class _HomeScreenState extends State<HomeScreen>
       }
       final mime = AudioSettings.mimeType;
       final extension = AudioSettings.fileExtension;
-      final services = SadaScope.of(context);
       // The file's own length wins over the timer: an import or a paused
       // recording has no honest stopwatch behind it.
       final fromHeader = m4aDurationSeconds(bytes);
-      final saved = await services.recordings.upload(
-        bytes: bytes,
+      final task = UploadTask(
+        id: '${DateTime.now().microsecondsSinceEpoch}',
+        path: path,
         title: (title ?? '').trim().isEmpty ? 'تسجيل ${_stamp()}' : title!.trim(),
         originalFilename: 'sada_${DateTime.now().millisecondsSinceEpoch}.$extension',
         mimeType: mime,
-        description: (meta ?? const RecordingMeta()).encode(null),
         durationSeconds: fromHeader ?? duration.round(),
+        description: (meta ?? const RecordingMeta()).encode(null),
+        createdAt: DateTime.now(),
       );
-      _showMessage('التسجيل اتحفظ في حسابك.');
-      try {
-        final reached = await services.groups.shareToGroups(saved.id);
-        if (reached > 0) _showMessage('اتبعت لـ $reached من مجموعاتك.');
-      } catch (_) {
-        // The recording is saved either way; a failed group send is not fatal.
+      // The file stays where it is until the server answers with its own bytes:
+      // a save that has not arrived is not a save.
+      await _queue.add(task);
+      // Android finishes it even if the screen goes dark or the app is closed.
+      unawaited(UploadWorker.schedule());
+      final after = await _queue.run(task, _sendQueued);
+      await _loadOwed();
+      if (after.state == UploadState.uploaded) {
+        await _queue.discardLocalFileIfSettled(after);
+        _showMessage('التسجيل اتحفظ في حسابك.');
+        try {
+          final services = SadaScope.of(context);
+          final reached =
+              await services.groups.shareToGroups(after.recordingId ?? '');
+          if (reached > 0) _showMessage('اتبعت لـ $reached من مجموعاتك.');
+        } catch (_) {
+          // The recording is saved either way; a failed group send is not fatal.
+        }
+      } else {
+        _showMessage('التسجيل محفوظ على جهازك، ${after.statusText}.');
       }
       await _refresh();
     } catch (error) {
@@ -628,6 +651,56 @@ class _HomeScreenState extends State<HomeScreen>
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  /// Sends one queued recording and returns the row id the server gave it.
+  Future<String> _sendQueued(UploadTask task) async {
+    final services = SadaScope.of(context);
+    final bytes = await readFileBytes(task.path);
+    if (bytes.isEmpty) {
+      throw StateError('empty_file');
+    }
+    final saved = await services.recordings.upload(
+      bytes: bytes,
+      title: task.title,
+      originalFilename: task.originalFilename,
+      mimeType: task.mimeType,
+      description: task.description,
+      durationSeconds: task.durationSeconds,
+    );
+    return saved.id;
+  }
+
+  Future<void> _loadOwed() async {
+    final owed = await _queue.outstanding();
+    if (!mounted) return;
+    setState(() => _owed = owed);
+  }
+
+  /// Tries everything still owed once more, with the queue's own pauses.
+  Future<void> _drainQueue() async {
+    await _loadOwed();
+    if (_owed.isEmpty) return;
+    final owed = _owed.where((task) => task.attempts < UploadQueue.maxAttempts).toList();
+    if (owed.isEmpty) return;
+    try {
+      final results = await _queue.drain(_sendQueued, maxTasks: 5);
+      for (final task in results) {
+        await _queue.discardLocalFileIfSettled(task);
+      }
+    } catch (_) {
+      // A drain that cannot run is not a lost recording: the queue keeps it.
+    }
+    await _loadOwed();
+    if (mounted) await _refresh(quiet: true);
+  }
+
+  Future<void> _retryOwed() async {
+    final owed = await _queue.outstanding();
+    for (final task in owed) {
+      await _queue.update(task.id, (old) => old.copyWith(attempts: 0, state: UploadState.pending));
+    }
+    await _drainQueue();
   }
 
   /// How long the file really is, read from the file. An import or a file
@@ -1475,6 +1548,36 @@ class _HomeScreenState extends State<HomeScreen>
                   borderRadius: BorderRadius.circular(14),
                   borderSide: BorderSide.none,
                 ),
+              ),
+            ),
+          ),
+        if (_owed.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 4, 18, 8),
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+              decoration: BoxDecoration(
+                color: SadaColors.accent.withValues(alpha: 0.10),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: SadaColors.accent.withValues(alpha: 0.35)),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.cloud_upload_outlined, size: 20, color: SadaColors.accent),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      _owed.length == 1
+                          ? 'فيه تسجيل على جهازك لسه ما اترفعش (${_owed.first.statusText}).'
+                          : 'فيه ${_owed.length} تسجيلات على جهازك لسه ما اترفعوش.',
+                      style: SadaText.style(size: 12.5, color: SadaColors.text, height: 1.6),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: _busy ? null : _retryOwed,
+                    child: const Text('حاول تاني'),
+                  ),
+                ],
               ),
             ),
           ),
