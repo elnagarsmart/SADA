@@ -9,6 +9,7 @@ import 'package:workmanager/workmanager.dart';
 import '../config.dart';
 import '../storage/upload_queue.dart';
 import 'recordings_service.dart';
+import 'upload_log.dart';
 
 /// Finishes uploads that were still owed when the app left the screen.
 ///
@@ -91,7 +92,7 @@ class UploadWorker {
     if (client == null) return 0;
     if (client.auth.currentUser == null) return 0;
 
-    final queue = UploadQueue();
+    final queue = UploadQueue(onAttempt: (task) => UploadLog(client).record(task));
     final owed = await queue.outstanding();
     if (owed.isEmpty) return 0;
 

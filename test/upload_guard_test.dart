@@ -48,9 +48,11 @@ class _SlowLink extends http.BaseClient {
   _SlowLink(this._inner, this.bytesPerSecond);
   final http.Client _inner;
   final int bytesPerSecond;
+  int puts = 0;
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    if (request.method == 'PUT') puts++;
     final length = request.contentLength ?? 0;
     if (length > 0) {
       final seconds = length / bytesPerSecond;
@@ -184,8 +186,10 @@ void main() {
     final response = await http.get(Uri.parse(url));
     expect(response.statusCode, 200);
     expect(response.bodyBytes.length, big.length);
-    // The upload itself was throttled, so it cannot have been instant.
-    expect(watch.elapsed.inSeconds, greaterThan(20));
+    // Twelve megabytes over five megabytes a part: three parts, not one link
+    // that can expire halfway.
+    expect(slow.puts, greaterThanOrEqualTo(3));
+    expect(watch.elapsed.inSeconds, greaterThan(5));
   }, timeout: const Timeout(Duration(minutes: 3)));
 
   test('an upload that never lands leaves no row behind', () async {

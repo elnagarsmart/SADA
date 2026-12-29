@@ -65,6 +65,16 @@ class B2AudioFiles implements AudioFiles {
     required String filename,
     required String contentType,
   }) async {
+    if (bytes.length > multipartThreshold) {
+      return _uploadMultipart(
+        recordingId: recordingId,
+        path: path,
+        bytes: bytes,
+        filename: filename,
+        contentType: contentType,
+      );
+    }
+
     Map<String, dynamic> ticket = await _call({
       'action': 'upload',
       'recording_id': recordingId,
@@ -129,6 +139,79 @@ class B2AudioFiles implements AudioFiles {
 
     final stored = (ticket['storage_path'] as String?)?.trim();
     return stored == null || stored.isEmpty ? path : stored;
+  }
+
+  /// Anything past five megabytes goes up in parts.
+  ///
+  /// One link for a twelve megabyte file on a slow phone is one link that can
+  /// expire halfway, and a failure at ninety percent means starting again. Each
+  /// part gets its own short-lived link, and a part that fails is retried on its
+  /// own.
+  static const int multipartThreshold = 5 * 1024 * 1024;
+
+  Future<String> _uploadMultipart({
+    required String recordingId,
+    required String path,
+    required Uint8List bytes,
+    required String filename,
+    required String contentType,
+  }) async {
+    final started = await _call({
+      'action': 'mpu_start',
+      'recording_id': recordingId,
+      'filename': filename,
+      'content_type': contentType,
+    });
+    final uploadId = (started['upload_id'] as String?)?.trim();
+    final key = (started['storage_path'] as String?)?.trim();
+    final partSize = (started['part_size'] as num?)?.toInt() ?? multipartThreshold;
+    if (uploadId == null || uploadId.isEmpty || key == null || key.isEmpty) {
+      throw StorageFailure('mpu_start_failed');
+    }
+
+    final parts = <Map<String, dynamic>>[];
+    var offset = 0;
+    var number = 1;
+    while (offset < bytes.length) {
+      final end = (offset + partSize) > bytes.length ? bytes.length : offset + partSize;
+      final chunk = Uint8List.sublistView(bytes, offset, end);
+      String? etag;
+      for (var attempt = 0; attempt < 3 && etag == null; attempt++) {
+        try {
+          final signed = await _call({
+            'action': 'mpu_part',
+            'recording_id': recordingId,
+            'upload_id': uploadId,
+            'part_number': number,
+            'storage_path': key,
+          });
+          final url = (signed['url'] as String?)?.trim();
+          if (url == null || url.isEmpty) throw StorageFailure('upload_url_missing');
+          final response = await _http.put(Uri.parse(url), body: chunk);
+          if (response.statusCode < 200 || response.statusCode >= 300) {
+            throw StorageFailure('upload_failed', status: response.statusCode);
+          }
+          final header = response.headers['etag'] ?? response.headers['ETag'];
+          if (header == null || header.isEmpty) throw StorageFailure('part_etag_missing');
+          etag = header;
+        } catch (error) {
+          if (attempt == 2) rethrow;
+          await Future<void>.delayed(Duration(seconds: 1 + attempt * 2));
+        }
+      }
+      parts.add({'number': number, 'etag': etag});
+      offset = end;
+      number++;
+    }
+
+    await _call({
+      'action': 'mpu_complete',
+      'recording_id': recordingId,
+      'upload_id': uploadId,
+      'storage_path': key,
+      'parts': parts,
+    });
+    return key;
   }
 
   @override
