@@ -151,6 +151,28 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v4
 
+  surfaces:
+    name: Every download surface serves the released version
+    # A surface that serves an older build is a failed release: 1.0.35 stayed
+    # downloadable from /downloads for days while release.json said 1.0.44.
+    if: github.ref == 'refs/heads/main'
+    needs: [publish-vercel]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare the live site with release.json
+        run: |
+          set -u
+          for attempt in 1 2 3 4 5 6; do
+            if python3 tool/check_surfaces.py; then
+              exit 0
+            fi
+            echo "surfaces not in step yet — Vercel may still be deploying ($attempt/6)"
+            sleep 30
+          done
+          echo "::error::the live site still serves something other than release.json"
+          exit 1
+
   android:
     name: Android APK
     runs-on: ubuntu-latest
