@@ -631,7 +631,7 @@ class _HomeScreenState extends State<HomeScreen>
       // a save that has not arrived is not a save.
       await _queue.add(task);
       // Android finishes it even if the screen goes dark or the app is closed.
-      unawaited(UploadWorker.schedule());
+      unawaited(scheduleUploadDrain());
       final after = await _queue.run(task, _sendQueued);
       await _loadOwed();
       if (after.state == UploadState.uploaded) {
