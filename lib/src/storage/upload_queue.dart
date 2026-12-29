@@ -128,10 +128,15 @@ class UploadTask {
 /// leaves the work where it was: the recording is still on disk and the queue
 /// still remembers it was owed.
 class UploadQueue {
-  UploadQueue({SharedPreferences? prefs}) : _prefsOverride = prefs;
+  UploadQueue({SharedPreferences? prefs, this.onAttempt}) : _prefsOverride = prefs;
 
   static const String _key = 'sada.upload_queue.v1';
   final SharedPreferences? _prefsOverride;
+
+  /// Called after every try, so the attempt can also be written where the
+  /// person running the service can read it. A failure here never affects the
+  /// upload: the device copy above is the record of last resort.
+  final Future<void> Function(UploadTask task)? onAttempt;
 
   Future<SharedPreferences> get _prefs async =>
       _prefsOverride ?? await SharedPreferences.getInstance();
@@ -210,6 +215,7 @@ class UploadQueue {
       );
       await update(task.id, (_) => current);
       await _log(current, 'uploaded');
+      await onAttempt?.call(current);
       return current;
     } catch (error) {
       final code = _codeOf(error);
@@ -220,6 +226,7 @@ class UploadQueue {
       );
       await update(task.id, (_) => current);
       await _log(current, 'failed');
+      await onAttempt?.call(current);
       return current;
     }
   }

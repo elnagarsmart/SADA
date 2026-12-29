@@ -45,6 +45,10 @@ class SadaServices {
   late final ShareService shares;
   late final GroupsService groups;
   final SupabaseClient _client;
+
+  /// The client the services speak through, for the few callers that need it
+  /// directly (the upload log writes its own small rows).
+  SupabaseClient get client => _client;
 }
 
 class SadaScope extends InheritedWidget {

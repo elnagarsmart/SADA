@@ -16,6 +16,7 @@ import '../platform/bytes.dart';
 import '../platform/incoming_audio.dart';
 import '../storage/audio_length.dart';
 import '../storage/audio_probe.dart';
+import '../services/upload_log.dart';
 import '../services/upload_worker.dart';
 import '../storage/upload_queue.dart';
 import '../theme.dart';
@@ -32,6 +33,7 @@ import 'friends_screen.dart';
 import 'groups_screen.dart';
 import 'profile_screen.dart';
 import 'recording_detail_screen.dart';
+import 'restore_screen.dart';
 import 'shared_screen.dart';
 import '../errors.dart';
 import '../open_link.dart';
@@ -66,7 +68,7 @@ class _HomeScreenState extends State<HomeScreen>
   /// Recordings whose row exists but whose audio never reached storage.
   final Set<String> _missingAudio = {};
   /// Recordings the server has not confirmed yet, oldest first.
-  final UploadQueue _queue = UploadQueue();
+  late final UploadQueue _queue = UploadQueue(onAttempt: _recordAttempt);
   List<UploadTask> _owed = const [];
 
   /// Live microphone levels, one per bar, newest last. Silence sits near zero.
@@ -651,6 +653,14 @@ class _HomeScreenState extends State<HomeScreen>
       _showMessage(_readable(error, 'مش قادرين نرفع التسجيل'));
     } finally {
       if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _recordAttempt(UploadTask task) async {
+    try {
+      await UploadLog(SadaScope.of(context).client).record(task);
+    } catch (_) {
+      // The queue's own log already has the line.
     }
   }
 
@@ -1600,6 +1610,14 @@ class _HomeScreenState extends State<HomeScreen>
                       textAlign: TextAlign.center,
                       style: SadaText.style(
                           size: 12.5, color: SadaColors.muted, height: 1.7)),
+                  const SizedBox(height: 10),
+                  TextButton.icon(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const RestoreScreen()),
+                    ),
+                    icon: const Icon(Icons.cloud_sync_rounded, size: 18),
+                    label: const Text('استعادة من السيرفر'),
+                  ),
                 ],
               ),
             ),

@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/material.dart';
 
 import '../app.dart';
+import 'restore_screen.dart';
 import '../config.dart';
 import '../open_link.dart';
 import '../platform/bytes.dart';
@@ -719,6 +720,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     const SizedBox(height: 24),
                     const ThemePicker(),
                     const SizedBox(height: 24),
+                    OutlinedButton.icon(
+                      onPressed: _busy
+                          ? null
+                          : () => Navigator.of(context).push(
+                                MaterialPageRoute(builder: (_) => const RestoreScreen()),
+                              ),
+                      icon: const Icon(Icons.cloud_sync_rounded),
+                      label: const Text('استعادة من السيرفر'),
+                    ),
+                    const SizedBox(height: 6),
                     OutlinedButton.icon(
                       onPressed: _busy ? null : _changePassword,
                       icon: const Icon(Icons.lock_reset_rounded),
