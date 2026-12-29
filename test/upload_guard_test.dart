@@ -42,6 +42,24 @@ class _ExpiredLinkOnce extends http.BaseClient {
   }
 }
 
+/// A link as slow as a phone on a bad day: every request is held back so the
+/// transfer takes real time, the way twelve megabytes do over mobile data.
+class _SlowLink extends http.BaseClient {
+  _SlowLink(this._inner, this.bytesPerSecond);
+  final http.Client _inner;
+  final int bytesPerSecond;
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    final length = request.contentLength ?? 0;
+    if (length > 0) {
+      final seconds = length / bytesPerSecond;
+      await Future<void>.delayed(Duration(milliseconds: (seconds * 1000).round()));
+    }
+    return _inner.send(request);
+  }
+}
+
 class _UploadThatNeverLands implements AudioFiles {
   _UploadThatNeverLands(this._real);
   final AudioFiles _real;
@@ -138,6 +156,37 @@ void main() {
     expect(response.statusCode, 200);
     expect(response.bodyBytes.length, bytes.length);
   });
+
+  test('twelve megabytes over a slow link still lands', () async {
+    final big = Uint8List(12 * 1024 * 1024);
+    for (var i = 0; i < big.length; i += 4096) {
+      big[i] = i % 251;
+    }
+    // 300 KB/s: twelve megabytes take about forty seconds, well past a phone's
+    // patience and long enough that a stale link would have shown up.
+    final slow = _SlowLink(http.Client(), 300 * 1024);
+    final audio = B2AudioFiles(client, httpClient: slow);
+    final guarded = RecordingsService(client, audio: (_) => audio);
+    final watch = Stopwatch()..start();
+    final saved = await guarded.upload(
+      bytes: big,
+      title: 'اختبار نت بطيء',
+      originalFilename: 'بطيء.m4a',
+      mimeType: 'audio/mp4',
+      durationSeconds: 720,
+    );
+    addTearDown(() async {
+      await guarded.delete(saved);
+    });
+    watch.stop();
+    expect(saved.fileSize, big.length);
+    final url = await guarded.playUrl(saved);
+    final response = await http.get(Uri.parse(url));
+    expect(response.statusCode, 200);
+    expect(response.bodyBytes.length, big.length);
+    // The upload itself was throttled, so it cannot have been instant.
+    expect(watch.elapsed.inSeconds, greaterThan(20));
+  }, timeout: const Timeout(Duration(minutes: 3)));
 
   test('an upload that never lands leaves no row behind', () async {
     final sabotaged = RecordingsService(
