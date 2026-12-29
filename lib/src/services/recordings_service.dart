@@ -10,12 +10,17 @@ import '../storage/storage.dart';
 import '../storage/storage_failure.dart';
 
 class RecordingsService {
-  RecordingsService(this._client);
+  RecordingsService(this._client, {AudioFiles Function(SupabaseClient)? audio})
+      : _audioOverride = audio;
 
   final SupabaseClient _client;
+
+  /// Lets a test hand in a storage that fails on purpose, so the guard that
+  /// refuses to keep a row without its audio can be exercised for real.
+  final AudioFiles Function(SupabaseClient)? _audioOverride;
   static const Uuid _uuid = Uuid();
 
-  AudioFiles get _audio => Storage.audio(_client);
+  AudioFiles get _audio => _audioOverride?.call(_client) ?? Storage.audio(_client);
 
   String get _uid {
     final user = _client.auth.currentUser;
@@ -161,7 +166,9 @@ class RecordingsService {
         recordingId: id,
         path: storagePath,
         bytes: bytes,
-        filename: originalFilename,
+        // The key, not the display name: the server sanitises what it is given,
+        // and an Arabic name reaches it as a row of underscores.
+        filename: safeName,
         contentType: mimeType,
       );
       if (stored.isNotEmpty && stored != storagePath) {

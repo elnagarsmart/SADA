@@ -10,6 +10,7 @@ import '../models.dart';
 import '../platform/bytes.dart';
 import '../services/share_service.dart';
 import '../services/transcript_service.dart';
+import '../storage/audio_probe.dart';
 import '../storage/storage_failure.dart';
 import '../theme.dart';
 import '../widgets/share_sheet.dart';
@@ -278,17 +279,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
 
   /// True when the storage service answers 404 for this object. A network or
   /// permission problem is not the same thing, so only a clear 404 counts.
-  Future<bool> _fileIsGone(String url) async {
-    try {
-      final response = await http.get(
-        Uri.parse(url),
-        headers: const {'Range': 'bytes=0-0'},
-      );
-      return response.statusCode == 404;
-    } catch (_) {
-      return false;
-    }
-  }
+  Future<bool> _fileIsGone(String url) => audioMissingAt(url);
 
   /// A recording row can outlive its file (an upload that never finished, a
   /// bucket cleanup). That is not a network problem and not the person's fault.
@@ -869,13 +860,33 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
                     if (_audioMissing)
                       Column(
                         children: [
-                          Icon(Icons.cloud_off_rounded,
-                              size: 34, color: SadaColors.muted),
-                          const SizedBox(height: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: SadaColors.muted.withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.cloud_off_rounded, size: 16, color: SadaColors.muted),
+                                const SizedBox(width: 6),
+                                Text('الصوت مش موجود',
+                                    style: SadaText.style(size: 12, color: SadaColors.muted)),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 10),
                           Text(
-                            'الملف الصوتي للتسجيل ده مش متاح — يبدو إنه اتمسح ومابقاش على السيرفر. النص والبيانات لسه موجودين.',
+                            'التسجيل ده محفوظ في حسابك لكن الصوت بتاعه ما وصلش وقت الرفع، فمفيش حاجة تتشغل. البيانات والنص لسه موجودين.',
                             textAlign: TextAlign.center,
                             style: SadaText.style(size: 12.5, color: SadaColors.muted),
+                          ),
+                          const SizedBox(height: 12),
+                          OutlinedButton.icon(
+                            onPressed: _busy ? null : _delete,
+                            icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                            label: const Text('امسح التسجيل'),
                           ),
                         ],
                       )

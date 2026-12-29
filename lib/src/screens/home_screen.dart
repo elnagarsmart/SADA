@@ -14,6 +14,8 @@ import '../audio_settings.dart';
 import '../models.dart';
 import '../platform/bytes.dart';
 import '../platform/incoming_audio.dart';
+import '../storage/audio_length.dart';
+import '../storage/audio_probe.dart';
 import '../theme.dart';
 import '../widgets/skeleton.dart';
 import '../widgets/avatar.dart';
@@ -59,6 +61,8 @@ class _HomeScreenState extends State<HomeScreen>
   final List<Recording> _incoming = [];
   Timer? _timer;
   Duration _elapsed = Duration.zero;
+  /// Recordings whose row exists but whose audio never reached storage.
+  final Set<String> _missingAudio = {};
 
   /// Live microphone levels, one per bar, newest last. Silence sits near zero.
   StreamSubscription<Amplitude>? _ampSub;
@@ -201,6 +205,7 @@ class _HomeScreenState extends State<HomeScreen>
         _error = null;
         _offline = false;
       });
+      unawaited(_probeMissingAudio(mine));
     } catch (error) {
       // No connection: show the last list this device loaded instead of an
       // error screen, and say plainly that it is a saved copy.
@@ -232,6 +237,30 @@ class _HomeScreenState extends State<HomeScreen>
       }
     } finally {
       if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  /// A row can outlive its file. Only rows with no duration are worth asking
+  /// about, so an ordinary list costs no extra request, and a probe that fails
+  /// leaves the row alone: silence is not a verdict that the audio is gone.
+  Future<void> _probeMissingAudio(List<Recording> mine) async {
+    final candidates = mine
+        .where((r) => r.isMine && !r.isPendingShare && (r.durationSeconds ?? 0) == 0)
+        .toList();
+    if (candidates.isEmpty) return;
+    final services = SadaScope.of(context);
+    for (final recording in candidates) {
+      if (!mounted) return;
+      if (_missingAudio.contains(recording.id)) continue;
+      try {
+        final url = await services.recordings.playUrl(recording);
+        if (await audioMissingAt(url)) {
+          if (!mounted) return;
+          setState(() => _missingAudio.add(recording.id));
+        }
+      } catch (_) {
+        // Leave it: a failed probe is not proof that the audio is missing.
+      }
     }
   }
 
@@ -462,10 +491,14 @@ class _HomeScreenState extends State<HomeScreen>
         _showMessage('مفيش تسجيل اتحفظ.');
         return;
       }
+      // The file's own length, not the timer: the timer counts how long the
+      // screen was recording, and a stopwatch is not the audio.
+      final fromFile = await _durationOf(path);
+      final seconds = fromFile > 0 ? fromFile.toDouble() : _elapsed.inMilliseconds / 1000;
       final draft = await _askRecordingMeta();
       await _upload(
         path,
-        duration: _elapsed.inMilliseconds / 1000,
+        duration: seconds,
         meta: draft?.meta,
         title: draft?.title,
       );
@@ -571,13 +604,16 @@ class _HomeScreenState extends State<HomeScreen>
       final mime = AudioSettings.mimeType;
       final extension = AudioSettings.fileExtension;
       final services = SadaScope.of(context);
+      // The file's own length wins over the timer: an import or a paused
+      // recording has no honest stopwatch behind it.
+      final fromHeader = m4aDurationSeconds(bytes);
       final saved = await services.recordings.upload(
         bytes: bytes,
         title: (title ?? '').trim().isEmpty ? 'تسجيل ${_stamp()}' : title!.trim(),
         originalFilename: 'sada_${DateTime.now().millisecondsSinceEpoch}.$extension',
         mimeType: mime,
         description: (meta ?? const RecordingMeta()).encode(null),
-        durationSeconds: duration.round(),
+        durationSeconds: fromHeader ?? duration.round(),
       );
       _showMessage('التسجيل اتحفظ في حسابك.');
       try {
@@ -1512,19 +1548,31 @@ class _HomeScreenState extends State<HomeScreen>
                 color: picked ? SadaColors.primary : SadaColors.muted,
               )
             : CircleAvatar(
-                backgroundColor: (incoming ? SadaColors.accent : SadaColors.primary)
+                backgroundColor: (_missingAudio.contains(recording.id)
+                        ? SadaColors.muted
+                        : (incoming ? SadaColors.accent : SadaColors.primary))
                     .withValues(alpha: 0.14),
-                child: Icon(incoming ? Icons.download_rounded : Icons.play_arrow_rounded,
-                    color: incoming ? SadaColors.accent : SadaColors.primary, size: 20),
+                child: Icon(
+                    _missingAudio.contains(recording.id)
+                        ? Icons.cloud_off_rounded
+                        : (incoming ? Icons.download_rounded : Icons.play_arrow_rounded),
+                    color: _missingAudio.contains(recording.id)
+                        ? SadaColors.muted
+                        : (incoming ? SadaColors.accent : SadaColors.primary),
+                    size: 20),
               ),
         title: Text(recording.title,
             maxLines: 1, overflow: TextOverflow.ellipsis, style: SadaText.style(size: 14)),
         subtitle: Text(
           recording.isPendingShare
               ? 'طلب مشاركة • اضغط للمراجعة'
-              : [recording.durationText, recording.sizeText]
-                  .where((value) => value.isNotEmpty)
-                  .join(' • '),
+              : _missingAudio.contains(recording.id)
+                  ? ['الصوت مش موجود', recording.sizeText]
+                      .where((value) => value.isNotEmpty)
+                      .join(' • ')
+                  : [recording.durationText, recording.sizeText]
+                      .where((value) => value.isNotEmpty)
+                      .join(' • '),
           style: SadaText.style(size: 11.5, color: SadaColors.muted),
         ),
         trailing: const Icon(Icons.chevron_left_rounded),

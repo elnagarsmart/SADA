@@ -1,0 +1,6 @@
+# The upload guard talks to the real project on purpose, so it stays out of the
+# ordinary suite: run it with
+#   flutter test -t live --run-skipped --dart-define=SUPABASE_URL=...
+tags:
+  live:
+    skip: "live project test; run with -t live --run-skipped"
