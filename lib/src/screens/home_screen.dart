@@ -621,6 +621,7 @@ class _HomeScreenState extends State<HomeScreen>
         originalFilename: 'sada_${DateTime.now().millisecondsSinceEpoch}.$extension',
         mimeType: mime,
         durationSeconds: fromHeader ?? duration.round(),
+        sizeBytes: bytes.length,
         description: (meta ?? const RecordingMeta()).encode(null),
         createdAt: DateTime.now(),
       );

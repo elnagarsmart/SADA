@@ -20,6 +20,7 @@ class UploadTask {
     required this.mimeType,
     required this.durationSeconds,
     required this.createdAt,
+    this.sizeBytes = 0,
     this.description,
     this.state = UploadState.pending,
     this.attempts = 0,
@@ -34,6 +35,10 @@ class UploadTask {
   final String mimeType;
   final int durationSeconds;
   final DateTime createdAt;
+
+  /// How many bytes the file is on the device: a size in the log is the one
+  /// fact that tells a truncated upload from a refused one.
+  final int sizeBytes;
   final String? description;
   final UploadState state;
   final int attempts;
@@ -59,6 +64,7 @@ class UploadTask {
         mimeType: mimeType,
         durationSeconds: durationSeconds,
         createdAt: createdAt,
+        sizeBytes: sizeBytes,
         description: description,
         state: state ?? this.state,
         attempts: attempts ?? this.attempts,
@@ -73,6 +79,7 @@ class UploadTask {
         'original_filename': originalFilename,
         'mime_type': mimeType,
         'duration_seconds': durationSeconds,
+        'size_bytes': sizeBytes,
         'created_at': createdAt.toUtc().toIso8601String(),
         if (description != null) 'description': description,
         'state': state.name,
@@ -88,6 +95,7 @@ class UploadTask {
         originalFilename: map['original_filename'] as String? ?? 'audio.m4a',
         mimeType: map['mime_type'] as String? ?? 'audio/mp4',
         durationSeconds: (map['duration_seconds'] as num?)?.toInt() ?? 0,
+        sizeBytes: (map['size_bytes'] as num?)?.toInt() ?? 0,
         createdAt:
             DateTime.tryParse(map['created_at'] as String? ?? '')?.toLocal() ?? DateTime.now(),
         description: map['description'] as String?,
@@ -201,6 +209,7 @@ class UploadQueue {
         attempts: current.attempts + 1,
       );
       await update(task.id, (_) => current);
+      await _log(current, 'uploaded');
       return current;
     } catch (error) {
       final code = _codeOf(error);
@@ -210,6 +219,7 @@ class UploadQueue {
         errorCode: code,
       );
       await update(task.id, (_) => current);
+      await _log(current, 'failed');
       return current;
     }
   }
@@ -234,6 +244,51 @@ class UploadQueue {
       results.add(current);
     }
     return results;
+  }
+
+  static const String _logKey = 'sada.upload_attempts.v1';
+  static const int _logLimit = 120;
+
+  /// One line per try, kept on the device: the code, the size, the attempt
+  /// number and when. A failure nobody can read is a failure nobody can fix.
+  Future<void> _log(UploadTask task, String state) async {
+    try {
+      final prefs = await _prefs;
+      final raw = prefs.getString(_logKey);
+      final list = raw == null || raw.isEmpty ? <dynamic>[] : (jsonDecode(raw) as List);
+      list.add({
+        'at': DateTime.now().toUtc().toIso8601String(),
+        'task': task.id,
+        'title': task.title,
+        'size': task.sizeBytes,
+        'seconds': task.durationSeconds,
+        'attempt': task.attempts,
+        'state': state,
+        if (task.errorCode != null) 'code': task.errorCode,
+      });
+      while (list.length > _logLimit) {
+        list.removeAt(0);
+      }
+      await prefs.setString(_logKey, jsonEncode(list));
+    } catch (_) {
+      // A log that cannot be written must not break the upload.
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> attemptLog() async {
+    try {
+      final prefs = await _prefs;
+      final raw = prefs.getString(_logKey);
+      if (raw == null || raw.isEmpty) return [];
+      final list = jsonDecode(raw);
+      if (list is! List) return [];
+      return [
+        for (final item in list)
+          if (item is Map) Map<String, dynamic>.from(item),
+      ];
+    } catch (_) {
+      return [];
+    }
   }
 
   static String _codeOf(Object error) {
