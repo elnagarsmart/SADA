@@ -72,8 +72,16 @@ h2{font-size:clamp(30px,5vw,48px);line-height:1.2;margin:55px 0 12px}.sub{color:
   // a version can never be missing from this page: 1.0.42, 1.0.43 and 1.0.44
   // were all absent while the list was written by hand.
   var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]; }); };
-  fetch('https://api.github.com/repos/elnagarsmart/SADA/releases?per_page=40', { cache: 'no-store' })
+  // The list lives on this host, written from the releases at publish time.
+  // Asking GitHub from the browser showed three versions on a busy day: the
+  // request was rate limited and the page kept quiet about it.
+  fetch('versions.json', { cache: 'no-store' })
     .then(function (r) { return r.ok ? r.json() : []; })
+    .then(function (list) {
+      if (Array.isArray(list) && list.length) return list;
+      return fetch('https://api.github.com/repos/elnagarsmart/SADA/releases?per_page=100', { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : []; });
+    })
     .then(function (list) {
       var box = document.getElementById('older');
       if (!box || !Array.isArray(list)) return;

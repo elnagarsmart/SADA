@@ -347,3 +347,20 @@ jobs:
             rel/sada-windows-portable.zip
           generate_release_notes: false
           make_latest: true
+      - name: Write the new release into the versions list
+        # The versions page reads this file from its own host: asking GitHub
+        # from the browser showed three versions on a busy day, because the
+        # request was rate limited and the page said nothing about it.
+        run: |
+          set -euo pipefail
+          python3 tool/refresh_versions.py
+          git config user.name "sada-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git fetch origin "${GITHUB_REF_NAME}"
+          if git diff --quiet -- web_app/versions.json; then
+            echo "versions.json already lists this release"
+            exit 0
+          fi
+          git add web_app/versions.json
+          git commit -m "versions: list ${GITHUB_REF_NAME} on the versions page [skip ci]"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
