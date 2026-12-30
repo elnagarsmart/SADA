@@ -474,6 +474,8 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
       title: recording.title,
       durationSeconds: recording.durationSeconds ?? 0,
       sharedWithThem: _shares.isNotEmpty,
+      segmentStartMs: _trimStartMs,
+      segmentEndMs: _trimEndMs,
     );
     await openUpdateLink(WhatsAppShare.link(message));
   }
@@ -771,7 +773,9 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
   Widget _metaCard(Recording recording) {
     final meta = recording.meta;
     final notes = recording.notes.trim();
-    if (meta.isEmpty && notes.isEmpty) {
+    final segment =
+        WhatsAppShare.segmentLabel(recording.trimStartMs, recording.trimEndMs);
+    if (meta.isEmpty && notes.isEmpty && segment == null) {
       return const SizedBox.shrink();
     }
     Widget chip(String label, String value) => Container(
@@ -799,6 +803,13 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
         if (notes.isNotEmpty) ...[
           const SizedBox(height: 8),
           Text(notes, style: SadaText.style(size: 12, color: SadaColors.muted, height: 1.7)),
+        ],
+        if (segment != null) ...[
+          const SizedBox(height: 8),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: chip('المقطع', segment),
+          ),
         ],
         if (recording.isMine) ...[
           const SizedBox(height: 6),

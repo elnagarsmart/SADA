@@ -22,9 +22,20 @@ class WhatsAppShare {
     required String title,
     required int durationSeconds,
     bool sharedWithThem = false,
+    int segmentStartMs = 0,
+    int? segmentEndMs,
   }) {
     final clean = title.trim().isEmpty ? 'تسجيل جديد' : title.trim();
-    final lines = <String>['🎧 $clean — ${duration(durationSeconds)}'];
+    final segment = segmentLabel(segmentStartMs, segmentEndMs);
+    // A shared recording is heard as the segment the owner saved, so the
+    // length in the message is the segment's, not the whole file's.
+    final length = segment == null
+        ? duration(durationSeconds)
+        : duration(((segmentEndMs ?? durationSeconds * 1000) - segmentStartMs) ~/ 1000);
+    final lines = <String>['🎧 $clean — $length'];
+    if (segment != null) {
+      lines.add('هتسمع مقطع محدد: $segment');
+    }
     if (sharedWithThem) {
       lines.add('شاركتها معاك على صدى، هتلاقيها في «وارد المشاركات».');
     } else {
@@ -32,6 +43,15 @@ class WhatsAppShare {
           'وسجّل دخولك — ولو عايز أشاركها معاك، قولّي وأنا أبعتلك.');
     }
     return lines.join('\n');
+  }
+
+  /// `0:12 – 0:38` for a saved segment, or null when the whole recording is
+  /// what gets shared.
+  static String? segmentLabel(int startMs, int? endMs) {
+    if (startMs <= 0 && endMs == null) return null;
+    final from = duration((startMs / 1000).round());
+    final to = endMs == null ? 'الآخر' : duration((endMs / 1000).round());
+    return '$from – $to';
   }
 
   /// A wa.me link with the message already written. `https://wa.me/?text=…`
