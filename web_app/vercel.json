@@ -1,1 +1,7 @@
-{ "version": 2, "public": true }
+{
+  "version": 2,
+  "public": true,
+  "rewrites": [
+    { "source": "/s/:token", "destination": "/s/token.html" }
+  ]
+}

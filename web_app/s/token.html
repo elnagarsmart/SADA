@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d1c">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<title>تسجيل مشترك — صدى</title>
+<style>
+:root{--ink:#f6f7ff;--muted:#aab4d2;--line:#ffffff1f;--card:#ffffff0b;--brand:#9282ff;--ok:#5fe0a8;--warn:#ffcf6b;--danger:#ff8f9a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(circle at 12% 3%,#27305c 0,transparent 42%),linear-gradient(150deg,#090d1c,#10152c 55%,#080b16);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,"Noto Sans Arabic",sans-serif;line-height:1.9;padding:20px}
+main{width:min(560px,100%);background:var(--card);border:1px solid var(--line);border-radius:26px;padding:26px 22px 22px}
+h1{font-size:20px;margin:0 0 4px;font-weight:700;word-break:break-word}
+.meta{color:var(--muted);font-size:13px;margin:0 0 18px}
+audio{width:100%;margin:6px 0 14px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+button,.btn{appearance:none;border:1px solid var(--line);background:#ffffff12;color:var(--ink);border-radius:14px;padding:11px 16px;font:inherit;font-size:14px;cursor:pointer;text-decoration:none}
+button.primary{background:linear-gradient(135deg,#a18bff,#49c9e8);border:0;color:#0b1020;font-weight:700}
+.seg{color:var(--warn);font-size:13px;margin:0 0 10px}
+.note{color:var(--muted);font-size:12.5px;margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.state{color:var(--muted);font-size:14px}
+.state.bad{color:var(--danger)}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.mark{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,#a18bff,#49c9e8);color:#0b1020;font-weight:800}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><div class="mark">ص</div><div><strong>صدى</strong><div class="meta" style="margin:0">تسجيل مشترك معاك</div></div></div>
+  <div id="state" class="state">بنجيب التسجيل…</div>
+  <div id="body" hidden>
+    <h1 id="title"></h1>
+    <p class="meta" id="sub"></p>
+    <p class="seg" id="seg" hidden></p>
+    <audio id="player" controls preload="metadata"></audio>
+    <div class="row">
+      <button class="primary" id="play">شغّل</button>
+      <a class="btn" id="download" hidden download>نزّل الملف</a>
+      <button class="btn" id="reshare" hidden>شاركها</button>
+    </div>
+    <p class="note">اللينك ده بيفتح للتسجيل ده بس، وصاحبه يقدر يلغيه في أي وقت. مش بيتفهرس في محركات البحث.</p>
+  </div>
+</main>
+<script>
+(function () {
+  var parts = location.pathname.split('/').filter(Boolean);
+  var token = parts.length > 1 && parts[0] === 's' ? parts[1] : '';
+  var state = document.getElementById('state');
+  var body = document.getElementById('body');
+
+  function fail(text) {
+    state.textContent = text;
+    state.className = 'state bad';
+  }
+
+  if (!/^[A-Za-z0-9_-]{16,128}$/.test(token)) {
+    fail('اللينك مش صحيح.');
+    return;
+  }
+
+  var base = 'https://egdzitjhjtbloovqhxta.supabase.co/functions/v1/share-link';
+  fetch(base + '?token=' + encodeURIComponent(token), { cache: 'no-store' })
+    .then(function (r) { return r.json().then(function (data) { return { ok: r.ok, data: data }; }); })
+    .then(function (result) {
+      var data = result.data || {};
+      if (!result.ok) {
+        fail(data.error === 'expired' ? 'اللينك ده انتهت مدته.'
+          : data.error === 'revoked' ? 'صاحب التسجيل لغى اللينك ده.'
+          : 'التسجيل مش متاح.');
+        return;
+      }
+      state.hidden = true;
+      body.hidden = false;
+      document.title = (data.title || 'تسجيل') + ' — صدى';
+      document.getElementById('title').textContent = data.title || 'تسجيل';
+      var mins = Math.floor((data.duration_seconds || 0) / 60);
+      var secs = String((data.duration_seconds || 0) % 60).padStart(2, '0');
+      document.getElementById('sub').textContent = mins + ':' + secs + ' دقيقة';
+
+      var start = (data.trim_start_ms || 0) / 1000;
+      var end = data.trim_end_ms ? data.trim_end_ms / 1000 : null;
+      if (start > 0 || end) {
+        var seg = document.getElementById('seg');
+        seg.hidden = false;
+        seg.textContent = 'التسجيل متشارك كمقطع محدد' +
+          (end ? ' — من ' + fmt(start) + ' لـ ' + fmt(end) : ' — من ' + fmt(start) + ' للآخر');
+      }
+
+      var player = document.getElementById('player');
+      player.src = data.audio_url;
+      if (start > 0) player.currentTime = start;
+      player.addEventListener('timeupdate', function () {
+        if (end && player.currentTime >= end) { player.pause(); }
+      });
+      document.getElementById('play').addEventListener('click', function () {
+        if (player.paused) { player.play(); this.textContent = 'وقّف'; }
+        else { player.pause(); this.textContent = 'شغّل'; }
+      });
+      player.addEventListener('play', function () { document.getElementById('play').textContent = 'وقّف'; });
+      player.addEventListener('pause', function () { document.getElementById('play').textContent = 'شغّل'; });
+
+      if (data.allow_download && data.download_url) {
+        var dl = document.getElementById('download');
+        dl.href = data.download_url;
+        dl.hidden = false;
+      }
+      if (data.allow_reshare) {
+        var reshare = document.getElementById('reshare');
+        reshare.hidden = false;
+        reshare.addEventListener('click', function () {
+          var text = '🎧 ' + (data.title || 'تسجيل') + ' على صدى: ' + location.href;
+          if (navigator.share) navigator.share({ text: text }).catch(function () {});
+          else window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+        });
+      }
+    })
+    .catch(function () { fail('مش قادرين نجيب التسجيل دلوقتي. جرّب تاني.'); });
+
+  function fmt(seconds) {
+    var m = Math.floor(seconds / 60);
+    var s = String(Math.floor(seconds % 60)).padStart(2, '0');
+    return m + ':' + s;
+  }
+})();
+</script>
+</body>
+</html>
