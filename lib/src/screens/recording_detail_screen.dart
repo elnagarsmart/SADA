@@ -10,6 +10,7 @@ import '../open_link.dart';
 import '../platform/bytes.dart';
 import '../services/listen_later.dart';
 import '../services/playback_queue.dart';
+import '../services/share_link_service.dart';
 import '../services/share_service.dart';
 import '../services/whatsapp_share.dart';
 import '../services/transcript_service.dart';
@@ -17,6 +18,7 @@ import '../storage/audio_probe.dart';
 import '../storage/storage_failure.dart';
 import '../theme.dart';
 import '../widgets/sada_page_route.dart';
+import '../widgets/share_link_dialog.dart';
 import '../widgets/share_sheet.dart';
 import '../errors.dart';
 
@@ -480,6 +482,38 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
     await openUpdateLink(WhatsAppShare.link(message));
   }
 
+  /// «لينك»: a link that opens this one recording for whoever holds it, for
+  /// seven days by default, and revocable at any time.
+  Future<void> _shareLinkSheet() async {
+    final services = SadaScope.of(context);
+    final links = ShareLinkService(services.client);
+    setState(() => _busy = true);
+    List<ShareLink> existing;
+    try {
+      existing = await links.forRecording(_recording.id);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _busy = false);
+      _show(sadaErrorText(error, 'مش قادرين نجيب لينكات المشاركة'));
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _busy = false);
+
+    final created = await showDialog<ShareLink>(
+      context: context,
+      builder: (context) => ShareLinkDialog(
+        recording: _recording,
+        service: links,
+        existing: existing,
+      ),
+    );
+    if (created == null || !mounted) return;
+    await Clipboard.setData(ClipboardData(text: created.url));
+    if (!mounted) return;
+    _show('اللينك اتنسخ: ${created.url}');
+  }
+
   Future<void> _shareSheet() async {
     final services = SadaScope.of(context);
     List<FriendEntry> friends;
@@ -751,6 +785,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
         if (recording.isMine) ...[
           button('مشاركة', Icons.ios_share_rounded, _shareSheet),
           button('واتساب', Icons.chat_rounded, _shareOnWhatsApp),
+          button('لينك', Icons.link_rounded, _shareLinkSheet),
           button('تغيير الاسم', Icons.edit_outlined, _rename),
           button('صورة الغلاف', Icons.image_outlined, _pickCover),
         ],
