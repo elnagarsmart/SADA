@@ -52,6 +52,10 @@ h2{font-size:clamp(30px,5vw,48px);line-height:1.2;margin:55px 0 12px}.sub{color:
       if (!rel) return;
       var set = function (id, text) { var el = document.getElementById(id); if (el) el.textContent = text; };
       set('cur-ver', rel.version);
+      // The list may already be on screen when this arrives; drop its copy of
+      // the version the card above already shows.
+      var drop = document.querySelectorAll('#older [data-version="' + rel.version + '"]');
+      for (var d = 0; d < drop.length; d++) drop[d].remove();
       if (rel.released_at) {
         var d = new Date(rel.released_at + 'T00:00:00Z');
         if (!isNaN(d)) set('cur-date', d.getUTCDate() + ' ' + months[d.getUTCMonth()] + ' ' + d.getUTCFullYear());
@@ -99,7 +103,7 @@ h2{font-size:clamp(30px,5vw,48px);line-height:1.2;margin:55px 0 12px}.sub{color:
           var label = /apk$/.test(name) ? 'أندرويد APK' : /setup\.exe$/.test(name) ? 'ويندوز EXE' : /portable\.zip$/.test(name) ? 'ويندوز محمول' : name;
           links += '<a href="' + esc(a.browser_download_url) + '" rel="noopener" style="margin-inline-end:10px">' + esc(label) + '</a>';
         });
-        html += '<article class="card"><h3>' + esc(tag) + '</h3><p class="small">' + esc(when) + '</p><p>' + esc(body) + '</p>' +
+        html += '<article class="card" data-version="' + esc(tag) + '"><h3>' + esc(tag) + '</h3><p class="small">' + esc(when) + '</p><p>' + esc(body) + '</p>' +
           (links ? '<p class="small">' + links + '</p>' : '<p class="small">الإصدار ده مابقاش متاح للتنزيل.</p>') + '</article>';
       });
       box.innerHTML = html;
