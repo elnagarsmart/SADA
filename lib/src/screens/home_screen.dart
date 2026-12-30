@@ -34,6 +34,7 @@ import 'groups_screen.dart';
 import 'profile_screen.dart';
 import 'recording_detail_screen.dart';
 import 'restore_screen.dart';
+import 'help_screen.dart';
 import 'shared_screen.dart';
 import '../errors.dart';
 import '../open_link.dart';
@@ -159,6 +160,13 @@ class _HomeScreenState extends State<HomeScreen>
       if (screen == 'restore') {
         Navigator.of(context).push(
           MaterialPageRoute(builder: (_) => const RestoreScreen()),
+        );
+      }
+      // `?screen=help` opens the help box, so a person who was told «ابعتلنا
+      // من هنا» lands on it instead of hunting through the profile.
+      if (screen == 'help') {
+        Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => const HelpScreen()),
         );
       }
     });

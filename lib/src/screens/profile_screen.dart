@@ -17,6 +17,7 @@ import '../platform/toast.dart';
 import '../theme.dart';
 import '../widgets/theme_picker.dart';
 import 'about_developer_screen.dart';
+import 'help_screen.dart';
 import '../widgets/avatar.dart';
 import '../widgets/background.dart';
 import '../errors.dart';
@@ -751,7 +752,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         style: SadaText.style(size: 11.5, color: SadaColors.muted),
                       ),
                     ),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 18),
+                    // A person with a problem should not have to hunt for
+                    // where to say it.
+                    OutlinedButton.icon(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => const HelpScreen()),
+                      ),
+                      icon: const Icon(Icons.support_agent_rounded, size: 19),
+                      label: const Text('محتاج مساعدة؟'),
+                    ),
+                    const SizedBox(height: 18),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
