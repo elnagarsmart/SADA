@@ -8,6 +8,7 @@ import '../app.dart';
 import '../models.dart';
 import '../open_link.dart';
 import '../platform/bytes.dart';
+import '../services/audio_cleanup.dart';
 import '../services/listen_later.dart';
 import '../services/playback_queue.dart';
 import '../services/share_link_service.dart';
@@ -482,6 +483,31 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
     await openUpdateLink(WhatsAppShare.link(message));
   }
 
+  /// «تنظيف الصوت»: a free, on-device pass over the audio. It never touches the
+  /// original: the result is a new file saved next to the app's downloads, and
+  /// the person decides whether to keep it.
+  Future<void> _cleanAudio() async {
+    if (!supportsAudioCleanup) {
+      _show('تنظيف الصوت متاح في المتصفح بس دلوقتي.');
+      return;
+    }
+    final services = SadaScope.of(context);
+    setState(() => _busy = true);
+    try {
+      final url = await services.recordings.downloadUrl(_recording);
+      final original = await readFileBytes(url);
+      final cleaned = await cleanAudio(original);
+      final name = '${_title.trim().isEmpty ? 'تسجيل' : _title.trim()}-نظيف.wav';
+      final path = await saveDownload(cleaned, name);
+      _show('الملف النظيف اتحفظ في: $path — الأصل زي ما هو.');
+    } catch (error) {
+      if (!mounted) return;
+      _show(sadaErrorText(error, 'مش قادرين ننظف الصوت دلوقتي'));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   /// «لينك»: a link that opens this one recording for whoever holds it, for
   /// seven days by default, and revocable at any time.
   Future<void> _shareLinkSheet() async {
@@ -791,6 +817,8 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
         ],
         if (recording.isMine || recording.canDownload)
           button('تنزيل', Icons.download_rounded, _download),
+        if (supportsAudioCleanup && (recording.isMine || recording.canDownload))
+          button('تنظيف الصوت', Icons.auto_fix_high_rounded, _cleanAudio),
         if (recording.isMine || recording.canListen)
           button(
             ListenLater.instance.contains(recording.id) ? 'مش بعدين' : 'بعدين',
