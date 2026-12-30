@@ -46,15 +46,29 @@ class SupportService {
       throw StateError('اكتب المشكلة الأول.');
     }
     final name = (user.userMetadata?['display_name'] as String?)?.trim();
-    await _client.from('support_messages').insert({
-      'user_id': user.id,
-      'name': (name == null || name.isEmpty) ? user.email : name,
-      'email': user.email,
-      'platform': platformLabel,
-      'app_version': AppConfig.appVersion,
-      'kind': kind,
-      'message': trimmed.length > 4000 ? trimmed.substring(0, 4000) : trimmed,
-    });
+    final row = await _client
+        .from('support_messages')
+        .insert({
+          'user_id': user.id,
+          'name': (name == null || name.isEmpty) ? user.email : name,
+          'email': user.email,
+          'platform': platformLabel,
+          'app_version': AppConfig.appVersion,
+          'kind': kind,
+          'message': trimmed.length > 4000 ? trimmed.substring(0, 4000) : trimmed,
+        })
+        .select('id')
+        .single();
+    // A note to Marwan's Telegram so a message does not sit unread. If the
+    // note fails, the message is already saved: the person is not asked to
+    // send it again.
+    try {
+      await _client.functions.invoke(
+        'support-notify',
+        body: {'id': row['id']},
+      );
+    } catch (_) {}
+    return;
   }
 
   /// The person's own earlier messages, newest first.
