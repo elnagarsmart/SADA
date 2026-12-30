@@ -8,6 +8,7 @@ import '../app.dart';
 import '../models.dart';
 import '../platform/bytes.dart';
 import '../services/share_service.dart';
+import '../services/whatsapp_share.dart';
 import '../services/transcript_service.dart';
 import '../storage/audio_probe.dart';
 import '../storage/storage_failure.dart';
@@ -436,6 +437,19 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
     }
   }
 
+  /// Sends the recording's name and length to WhatsApp, with the app's
+  /// address. There is no public link to the audio: a share lives inside the
+  /// app for the people the owner chose, so the message says where to look.
+  Future<void> _shareOnWhatsApp() async {
+    final recording = widget.recording;
+    final message = WhatsAppShare.message(
+      title: recording.title,
+      durationSeconds: recording.durationSeconds ?? 0,
+      sharedWithThem: _shares.isNotEmpty,
+    );
+    await openUpdateLink(WhatsAppShare.link(message));
+  }
+
   Future<void> _shareSheet() async {
     final services = SadaScope.of(context);
     List<FriendEntry> friends;
@@ -692,6 +706,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
       children: [
         if (recording.isMine) ...[
           button('مشاركة', Icons.ios_share_rounded, _shareSheet),
+          button('واتساب', Icons.chat_rounded, _shareOnWhatsApp),
           button('تغيير الاسم', Icons.edit_outlined, _rename),
           button('صورة الغلاف', Icons.image_outlined, _pickCover),
         ],
