@@ -6,18 +6,25 @@ import 'package:flutter/services.dart';
 
 import '../app.dart';
 import '../models.dart';
+import '../open_link.dart';
 import '../platform/bytes.dart';
+import '../services/playback_queue.dart';
 import '../services/share_service.dart';
 import '../services/whatsapp_share.dart';
 import '../services/transcript_service.dart';
 import '../storage/audio_probe.dart';
 import '../storage/storage_failure.dart';
 import '../theme.dart';
+import '../widgets/sada_page_route.dart';
 import '../widgets/share_sheet.dart';
 import '../errors.dart';
 
 class RecordingDetailScreen extends StatefulWidget {
-  const RecordingDetailScreen({super.key, required this.recording});
+  const RecordingDetailScreen({super.key, required this.recording, this.autoPlay = false});
+
+  /// True when the screen was opened by «شغّل الكل»: the first recording
+  /// starts on its own, and the rest follow when each one ends.
+  final bool autoPlay;
 
   final Recording recording;
 
@@ -78,7 +85,17 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
     _trimStartMs = widget.recording.trimStartMs;
     _trimEndMs = widget.recording.trimEndMs;
     _player.onPlayerComplete.listen((_) {
-      if (mounted) setState(() => _playing = false);
+      if (!mounted) return;
+      setState(() => _playing = false);
+      // A run through the list continues on its own; a single recording stops.
+      final next = PlaybackQueue.instance.advance();
+      if (next != null && mounted) {
+        Navigator.of(context).pushReplacement(
+          SadaPageRoute(
+            builder: (_) => RecordingDetailScreen(recording: next, autoPlay: true),
+          ),
+        );
+      }
     });
     _player.onPositionChanged.listen((value) {
       if (!mounted) return;
@@ -99,7 +116,12 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
       if (mounted) setState(() => _total = value);
     });
     _load();
-    _prepareSource();
+    _prepareSource().then((_) {
+      if (!mounted) return;
+      if (widget.autoPlay && _sourceReady && !_playing) {
+        _togglePlay();
+      }
+    });
   }
 
   @override

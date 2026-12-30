@@ -12,6 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../app.dart';
 import '../audio_settings.dart';
 import '../models.dart';
+import '../services/playback_queue.dart';
 import '../platform/bytes.dart';
 import '../platform/incoming_audio.dart';
 import '../storage/audio_length.dart';
@@ -828,11 +829,30 @@ class _HomeScreenState extends State<HomeScreen>
     ));
   }
 
-  Future<void> _open(Recording recording) async {
+  Future<void> _open(Recording recording, {bool autoPlay = false}) async {
     await Navigator.of(context).push(
-      SadaPageRoute(builder: (_) => RecordingDetailScreen(recording: recording)),
+      SadaPageRoute(
+        builder: (_) => RecordingDetailScreen(
+          recording: recording,
+          autoPlay: autoPlay,
+        ),
+      ),
     );
     await _refresh();
+  }
+
+  /// «شغّل الكل»: the list becomes a queue and the first recording starts.
+  /// Everything after it follows on its own, so a lesson split into parts
+  /// plays through without a tap between each one.
+  Future<void> _playAll(List<Recording> items) async {
+    final playable = items.where((r) => !_missingAudio.contains(r.id)).toList();
+    if (playable.isEmpty) {
+      _showMessage('مفيش تسجيلات صوتها موجود تشتغل.');
+      return;
+    }
+    PlaybackQueue.instance.start(playable);
+    await _open(playable.first, autoPlay: true);
+    PlaybackQueue.instance.clear();
   }
 
   /// The update card shows only for a version newer than this build, and only
@@ -1506,6 +1526,12 @@ class _HomeScreenState extends State<HomeScreen>
                       ? '${_mine.length} ملف'
                       : '${_visibleMine.length} من ${_mine.length}',
                   style: SadaText.style(size: 11.5, color: SadaColors.muted)),
+              if (_visibleMine.length > 1 && !_selecting)
+                IconButton(
+                  tooltip: 'شغّل الكل',
+                  icon: const Icon(Icons.play_circle_outline_rounded, size: 22),
+                  onPressed: () => _playAll(_visibleMine),
+                ),
               if (_mine.length > 1)
                 IconButton(
                   tooltip: _selecting ? 'إلغاء التحديد' : 'حدد تسجيلات للمشاركة',
