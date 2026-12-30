@@ -1,141 +1,182 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>تثبيت صدى — أندرويد وويندوز وآيفون</title>
-<meta name="theme-color" content="#FAF6EC">
-<link rel="icon" href="/favicon.png">
-<style>
-  :root{
-    --paper:#FAF6EC; --paper-2:#F2ECDD; --card:#FFFFFF; --line:#E7DDC7;
-    --green:#0E4D3A; --gold:#B08A3E; --ink:#1C1A14; --muted:#7B7565;
-  }
-  *{box-sizing:border-box}
-  body{margin:0;background:linear-gradient(180deg,var(--paper),var(--paper-2));color:var(--ink);
-       font-family:"IBM Plex Sans Arabic","Segoe UI",system-ui,sans-serif;line-height:1.8}
-  .wrap{max-width:720px;margin:0 auto;padding:28px 20px 64px}
-  header{display:flex;align-items:center;gap:14px;margin-bottom:8px}
-  header img{width:56px;height:56px;border-radius:16px;box-shadow:0 8px 22px rgba(0,0,0,.10)}
-  h1{font-size:26px;margin:0}
-  .lead{color:var(--muted);margin:6px 0 26px;font-size:15px}
-  section{background:var(--card);border-radius:24px;padding:22px;margin-bottom:18px;
-          box-shadow:0 8px 22px rgba(0,0,0,.06)}
-  h2{font-size:19px;margin:0 0 4px}
-  .hint{color:var(--muted);font-size:13.5px;margin:0 0 16px}
-  ol{margin:0;padding-inline-start:20px}
-  li{margin-bottom:10px;font-size:15px}
-  .btn{display:inline-flex;align-items:center;gap:10px;background:var(--green);color:#FDFBF4;
-       text-decoration:none;font-weight:700;font-size:15px;padding:14px 22px;border-radius:18px;margin:6px 8px 6px 0}
-  .btn.alt{background:transparent;color:var(--green);border:1.5px solid var(--green)}
-  .meta{color:var(--muted);font-size:12.5px;margin-top:10px}
-  .note{background:#FFF8E8;border-radius:16px;padding:14px 16px;font-size:13.5px;color:#6b5a2e;margin-top:14px}
-  .shot{width:100%;max-width:300px;display:block;margin:18px auto 4px;border-radius:22px;
-        box-shadow:0 12px 30px rgba(0,0,0,.12)}
-  footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:26px}
-  a{color:var(--green)}
-</style>
-<!-- seo:start -->
-<link rel="canonical" href="https://sada-soot.vercel.app/install/">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d1c">
+<title>تثبيت صدى — دليل مصوّر خطوة بخطوة</title>
+<meta name="description" content="دليل مصوّر لتثبيت تطبيق صدى على أندرويد وويندوز، أو استخدامه من المتصفح من غير تثبيت. وليه بيظهر تحذير «تطبيق غير معروف» — وده مش فيروس.">
+<link rel="canonical" href="https://sada-soot.vercel.app/install">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="صدى | SADA">
-<meta property="og:title" content="تنزيل صدى — أندرويد وويندوز">
-<meta property="og:description" content="نزّل صدى على أندرويد (APK) أو ويندوز، أو استخدمه في المتصفح من غير تثبيت.">
-<meta property="og:url" content="https://sada-soot.vercel.app/install/">
-<meta property="og:image" content="https://sada-soot.vercel.app/icons/Icon-512.png">
+<meta property="og:title" content="تثبيت صدى — دليل مصوّر خطوة بخطوة">
+<meta property="og:description" content="خطوات مصوّرة للتثبيت، وشرح بسيط لتحذير «تطبيق غير معروف».">
+<meta property="og:url" content="https://sada-soot.vercel.app/install">
+<meta property="og:image" content="https://sada-soot.vercel.app/install/share-1.png">
 <meta property="og:locale" content="ar_EG">
-<meta property="og:locale:alternate" content="en_US">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="تنزيل صدى — أندرويد وويندوز">
-<meta name="twitter:description" content="نزّل صدى على أندرويد (APK) أو ويندوز، أو استخدمه في المتصفح من غير تثبيت.">
-<meta name="twitter:image" content="https://sada-soot.vercel.app/icons/Icon-512.png">
-<link rel="alternate" hreflang="ar" href="https://sada-soot.vercel.app/install/">
-<link rel="alternate" hreflang="en" href="https://sada-soot.vercel.app/en/install/">
-<link rel="alternate" hreflang="x-default" href="https://sada-soot.vercel.app/install/">
-<!-- seo:end -->
-<meta name="description" content="نزّل صدى على أندرويد (APK) أو ويندوز، أو استخدمه في المتصفح من غير تثبيت.">
+<style>
+:root{--ink:#f6f7ff;--muted:#aab4d2;--line:#ffffff1f;--card:#ffffff0b;--brand:#9282ff;--brand2:#49bfe5;--ok:#5fe0a8;--warn:#ffcf6b}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 12% 3%,#27305c 0,transparent 42%),linear-gradient(150deg,#090d1c,#10152c 55%,#080b16);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,"Noto Sans Arabic",sans-serif;line-height:1.9}
+main{width:min(760px,calc(100% - 30px));margin:0 auto;padding:34px 0 60px}
+.brand{display:flex;align-items:center;gap:13px}
+.mark{width:52px;height:52px;border-radius:17px;display:grid;place-items:center;background:linear-gradient(135deg,#a18bff,#49c9e8);box-shadow:0 12px 30px #5f71de55}
+.mark svg{width:30px;height:30px}
+.brand h1{font-size:22px;margin:0;letter-spacing:2px}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:13px}
+h2{font-size:clamp(24px,6vw,34px);line-height:1.35;margin:44px 0 10px}
+h3{font-size:19px;margin:0 0 8px}
+p{color:#c8d1ea;margin:0 0 12px}
+.lead{font-size:16px;color:#cfd8ef}
+.hero{margin-top:26px;padding:22px;border:1px solid var(--line);background:var(--card);border-radius:24px}
+.hero h2{margin:0 0 8px;font-size:clamp(26px,7vw,36px)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:14px 20px;border-radius:14px;text-decoration:none;font-weight:800;font-size:15px;background:linear-gradient(100deg,var(--brand),var(--brand2));color:#07101d}
+.btn.alt{background:#ffffff12;color:#e8eeff;border:1px solid #ffffff2b}
+.btn.wa{background:#1f8a4c;color:#fff}
+.note{margin-top:14px;padding:14px 16px;border-radius:16px;background:#ffcf6b14;border:1px solid #ffcf6b44;color:#ffe6b0;font-size:14px}
+.note b.dom{direction:ltr;unicode-bidi:isolate;white-space:nowrap;display:inline-block}
+.steps{display:flex;flex-direction:column;gap:18px;margin-top:18px}
+.step{display:grid;grid-template-columns:1fr;gap:14px;padding:16px;border:1px solid var(--line);background:var(--card);border-radius:22px}
+.step .txt{display:flex;gap:12px;align-items:flex-start}
+.num{flex:0 0 auto;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-weight:900;font-size:19px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#08111f}
+.step img{width:100%;max-width:300px;border-radius:16px;display:block;margin:0 auto;border:1px solid #ffffff14}
+.step .why{color:var(--muted);font-size:13.5px;margin:4px 0 0}
+.method{margin-top:34px;padding-top:8px;border-top:1px solid var(--line)}
+.method .tag{display:inline-block;font-size:12px;font-weight:800;padding:5px 12px;border-radius:999px;background:#9282ff22;color:#cfc4ff;border:1px solid #9282ff55;margin-bottom:10px}
+.virus{margin-top:20px;padding:20px;border-radius:22px;border:1px solid #5fe0a855;background:#5fe0a80f}
+.virus h3{display:flex;align-items:center;gap:9px}
+.virus ul{margin:10px 0 0;padding-inline-start:20px;color:#d7e0f5}
+.virus li{margin-bottom:8px}
+.check{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #ffffff12}
+.check:last-child{border:0}
+.check b{color:#fff}
+.video{margin-top:18px;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:#000}
+.video video{display:block;width:100%;height:auto}
+.share{margin-top:18px;display:flex;flex-wrap:wrap;gap:10px}
+.share img{width:min(240px,46vw);border-radius:16px;border:1px solid var(--line)}
+.footer{margin-top:44px;color:#8d99bb;font-size:12.5px;line-height:1.9}
+.footer a{color:#9bcbf4}
+@media(max-width:619px){.btns{flex-direction:column}.btns .btn{width:100%;justify-content:center}}
+@media(min-width:620px){.step{grid-template-columns:1fr 240px;align-items:center}.step img{max-width:240px;margin:0}}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"صدى (SADA)","operatingSystem":"Android, Windows, Web","applicationCategory":"MultimediaApplication","inLanguage":"ar","url":"https://sada-soot.vercel.app/","downloadUrl":"https://sada-soot.vercel.app/download","installUrl":"https://sada-soot.vercel.app/install","author":{"@type":"Person","name":"مروان هاني النجار","alternateName":"Marwan Hany El-Naggar"},"offers":{"@type":"Offer","price":"0","priceCurrency":"EGP"}}
+</script>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <img src="/icons/Icon-192.png" alt="صدى">
-    <div>
-      <h1>تثبيت صدى</h1>
-      <div class="meta" id="ver-line">آخر إصدار</div>
-    </div>
-  </header>
-  <p class="lead">صدى شغال على أندرويد وويندوز، وعلى الآيفون من المتصفح من غير تثبيت من المتجر.</p>
+<main>
+<div class="brand"><div class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#08111f" stroke-width="2.2" stroke-linecap="round"><path d="M2.5 13.5c1.8-4.5 3.6-4.5 5.4 0s3.6 4.5 5.4 0 3.6-4.5 5.4 0"/></svg></div><div><h1>SADA</h1><p>صدى • تسجيلاتك الصوتية في مكان واحد</p></div></div>
 
-  <section>
-    <h2>أندرويد</h2>
-    <p class="hint">ملف واحد بحجم 58 ميجا تقريبًا.</p>
-    <ol>
-      <li>دوس «تنزيل APK» تحت.</li>
-      <li>لما التنزيل يخلص، افتح الملف من الإشعارات أو من «التنزيلات».</li>
-      <li>أندرويد هيقول «التثبيت من مصادر غير معروفة» — دوس «الإعدادات» وفعّل السماح للمتصفح، وبعدين ارجع ودوس تثبيت.</li>
-      <li>افتح صدى، سجّل بإيميلك، وخلاص.</li>
-    </ol>
-    <a class="btn" href="/downloads/sada-android.apk" download>تنزيل APK</a>
-    <div class="meta" id="apk-line">بيانات الإصدار</div>
-    <div class="note">لو عندك نسخة قديمة متثبتة، التحديث بينزل فوقها وبيحافظ على حسابك.</div>
-  </section>
+<section class="hero">
+  <h2>ثبّت صدى في ٣ دقايق</h2>
+  <p class="lead">كل خطوة بصورة. لو ظهرلك تحذير على الموبايل، متخافش — تحت في قسم كامل بيشرحه: <b>ده مش فيروس</b>.</p>
+  <div class="btns">
+    <a class="btn" href="download">نزّل التطبيق</a>
+    <a class="btn alt" href="./">استخدمه من المتصفح</a>
+    <a class="btn wa" id="shareTop" href="#">شارك الدليل</a>
+  </div>
+  <div class="note">اللينك اللي هتحتاجه: <b class="dom">sada-soot.vercel.app</b> — أي ملف جاي من مكان تاني مش من هنا، امسحه.</div>
+</section>
 
-  <section>
-    <h2>ويندوز</h2>
-    <p class="hint">فيه نسختين: مثبّت عادي، أو نسخة محمولة من غير تثبيت.</p>
-    <ol>
-      <li><strong>المثبّت:</strong> نزّل الملف وافتحه، واتبع الخطوات. بيعمل اختصار على سطح المكتب.</li>
-      <li><strong>المحمولة:</strong> نزّل ملف الـZIP، فك ضغطه في أي فولدر، وافتح <code>sada.exe</code> من جواه. مش بتثبت حاجة على الجهاز.</li>
-    </ol>
-    <a class="btn" href="/downloads/sada-windows-setup.exe" download>تنزيل المثبّت</a>
-    <a class="btn alt" id="portable" href="/downloads/sada-windows-portable.zip">نسخة محمولة (ZIP)</a>
-    <div class="note">ويندوز ممكن يعرض تحذير «Windows protected your PC» لأن الملف مش موقّع بشهادة مدفوعة. دوس «More info» وبعدين «Run anyway».</div>
-  </section>
+<section class="method">
+  <span class="tag">الطريقة الأولى</span>
+  <h2>تثبيت على أندرويد من الموقع</h2>
+  <p>دي الطريقة اللي بننصح بيها. سبع خطوات بالصورة.</p>
+  <div class="steps">
+    <div class="step"><div class="txt"><div class="num">١</div><div><h3>افتح لينك صدى في المتصفح</h3><p>اكتب <b>sada-soot.vercel.app</b> في كروم أو سفاري، واضغط Enter.</p><p class="why">مش محتاج تنزّل أي حاجة من مكان تاني.</p></div></div><img src="install/step-1.png" alt="كتابة لينك صدى في المتصفح" loading="lazy"></div>
+    <div class="step"><div class="txt"><div class="num">٢</div><div><h3>اضغط «تنزيل» واختار Android</h3><p>هيبدأ ينزّل ملف اسمه SADA. استنى لحد ما يخلص.</p></div></div><img src="install/step-2.png" alt="صفحة التنزيل وزرار Android" loading="lazy"></div>
+    <div class="step"><div class="txt"><div class="num">٣</div><div><h3>كروم بيقول «قد يكون هذا الملف ضارًا»</h3><p>ده تحذير عادي لأي ملف APK مش من متجر جوجل. اضغط <b>«تنزيل على أي حال»</b> (ولو فيه «إظهار المزيد» اضغطه الأول).</p></div></div><img src="install/step-3.png" alt="تحذير كروم من الملف" loading="lazy"></div>
+    <div class="step"><div class="txt"><div class="num">٤</div><div><h3>اسمح للتثبيت من المتصفح</h3><p>هيسألك: «السماح بتثبيت التطبيقات من هذا المصدر؟» فعّل المفتاح. الإذن ده للمتصفح مش للتطبيق، وتقدر تقفله بعد التثبيت.</p></div></div><img src="install/step-4.png" alt="إذن التثبيت من المصدر" loading="lazy"></div>
+    <div class="step"><div class="txt"><div class="num">٥</div><div><h3>لو ظهر Play Protect</h3><p>اضغط <b>«مزيد من التفاصيل»</b> وبعدها <b>«تثبيت على أي حال»</b>. الشرح الكامل تحت.</p></div></div><img src="install/step-5.png" alt="شاشة Play Protect" loading="lazy"></div>
+    <div class="step"><div class="txt"><div class="num">٦</div><div><h3>اتأكد إنه تطبيقنا</h3><p>الاسم: <b>صدى — SADA</b> · الإصدار: <b>1.0.45</b> · المصدر: <b>sada-soot.vercel.app</b>.</p></div></div><img src="install/step-6.png" alt="التأكد من اسم التطبيق ومصدره" loading="lazy"></div>
+    <div class="step"><div class="txt"><div class="num">٧</div><div><h3>خلصت — افتح صدى</h3><p>الأيقونة هتلاقيها على الشاشة. سجّل دخولك بالكود اللي على بريدك، واضغط الزرار الأخضر وسجّل أول مقطع.</p></div></div><img src="install/step-7.png" alt="التطبيق بعد التثبيت" loading="lazy"></div>
+  </div>
+</section>
 
-  <section>
-    <h2>آيفون وآيباد</h2>
-    <p class="hint">من غير App Store: بتضيف صدى للشاشة الرئيسية من سفاري.</p>
-    <ol>
-      <li>افتح <a href="https://sada-soot.vercel.app/">sada-soot.vercel.app</a> في <strong>سفاري</strong>.</li>
-      <li>دوس زر المشاركة (المربع اللي فيه سهم لفوق).</li>
-      <li>اختار «إضافة إلى الشاشة الرئيسية».</li>
-      <li>افتح صدى من الأيقونة — هيفتح بحجم الشاشة الكامل زي أي تطبيق.</li>
-    </ol>
-  </section>
+<section class="method">
+  <span class="tag">الطريقة التانية</span>
+  <h2>لينك APK مباشر</h2>
+  <p>لو عايز الملف نفسه على طول، من غير ما تعدّي على الصفحة: اللينك تحت، وهو نفس الملف اللي على الموقع.</p>
+  <div class="btns">
+    <a class="btn" id="apkDirect" href="https://github.com/elnagarsmart/SADA/releases/latest">نزّل ملف APK</a>
+  </div>
+  <p class="why" style="color:var(--muted);font-size:13.5px">بعد التنزيل، افتح الملف من شريط التنزيلات، وكمّل من الخطوة ٣ اللي فوق.</p>
+</section>
 
-  <section>
-    <h2>على الكمبيوتر من غير تثبيت</h2>
-    <p class="hint">نفس التطبيق في المتصفح، ومن غير أي تنزيل.</p>
-    <a class="btn" href="https://sada-soot.vercel.app/">افتح صدى على الويب</a>
-  </section>
+<section class="method">
+  <span class="tag">الطريقة التالتة</span>
+  <h2>من غير تثبيت خالص</h2>
+  <p>التسجيل والتشغيل والمشاركة شغالين جوه المتصفح على الموبايل والكمبيوتر. مفيش ملف، مفيش إذن، مفيش تحذير.</p>
+  <div class="steps">
+    <div class="step"><div class="txt"><div class="num">١</div><div><h3>افتح <b>sada-soot.vercel.app</b></h3><p>سجّل دخولك بالكود اللي على بريدك وابدأ على طول.</p><p class="why">على الآيفون دي الطريقة الوحيدة — تقدر كمان تضيفه للشاشة الرئيسية من سفاري: زرار المشاركة ← «إضافة إلى الشاشة الرئيسية».</p></div></div><img src="install/browser.png" alt="استخدام صدى من المتصفح" loading="lazy"></div>
+  </div>
+</section>
 
-  <img class="shot" src="/install/app.png" alt="شاشة صدى">
+<section class="method">
+  <span class="tag">الطريقة الرابعة</span>
+  <h2>ويندوز</h2>
+  <p>نزّل مثبّت ويندوز من صفحة التنزيل، وبعد ما تفتحه:</p>
+  <div class="steps">
+    <div class="step"><div class="txt"><div class="num">١</div><div><h3>لو ظهر «Windows protected your PC»</h3><p>اضغط <b>More info</b> وبعدها <b>Run anyway</b>، وكمّل Next لحد ما التثبيت يخلص.</p><p class="why">الرسالة دي بتظهر لأن المثبّت مش موقّع بشهادة تجارية مدفوعة، مش لأن فيه مشكلة.</p></div></div><img src="install/windows.png" alt="تحذير ويندوز" loading="lazy"></div>
+  </div>
+</section>
 
-  <footer><a href="/about/">عن صدى</a> · صدى — سجّل صوتك، واحفظ النسخة الأصلية، وشاركها مع اللي تثق فيه.</footer>
-</div>
+<section class="virus">
+  <h3>❓ «ده فيروس؟» — لأ</h3>
+  <p>صدى تطبيق مستقل، مش منشور على متجر جوجل. أندرويد وكروم وويندوز بيحذّروا من أي ملف مش من المتجر — التحذير معناه «مش عارفينه»، مش «فيه ضرر».</p>
+  <ul>
+    <li><b>Play Protect</b> أو «التطبيق غير معروف»: بيظهر لكل تطبيق مش متسجل في المتجر. الحل: «مزيد من التفاصيل» ← «تثبيت على أي حال».</li>
+    <li><b>«قد يكون هذا الملف ضارًا»</b> في كروم: بيظهر لأي APK. الحل: «تنزيل على أي حال».</li>
+    <li><b>«السماح من هذا المصدر»</b>: إذن للمتصفح عشان يثبّت ملف نزّلته بنفسك. تقدر تقفله بعد التثبيت.</li>
+  </ul>
+  <h3 style="margin-top:18px">إزاي تتأكد إنه بتاعنا</h3>
+  <div class="check"><div class="num">١</div><div><b>الاسم:</b> صدى — SADA</div></div>
+  <div class="check"><div class="num">٢</div><div><b>الإصدار:</b> 1.0.45 (بيظهر في صفحة الإصدارات)</div></div>
+  <div class="check"><div class="num">٣</div><div><b>المصدر:</b> sada-soot.vercel.app — أو لينك GitHub الرسمي بتاعنا</div></div>
+  <p style="margin-top:14px">أي حد يبعتلك ملف من مصدر تاني — حتى لو قال إنه مننا — امسحه ومتثبتهوش.</p>
+</section>
 
+<section class="method">
+  <h2>فيديو الشرح</h2>
+  <p>دقيقة واحدة، بالصوت، بتوضّح الخطوات على الشاشة.</p>
+  <div class="video"><video controls playsinline preload="metadata" poster="install/share-1.png" src="install/sada-install.mp4"></video></div>
+</section>
+
+<section class="method">
+  <h2>ابعت الدليل لحد محتاجه</h2>
+  <p>الصور دي مربعة وجاهزة للواتساب — فيها الخطوات و«ده مش فيروس».</p>
+  <div class="btns"><a class="btn wa" id="shareBottom" href="#">شارك على واتساب</a><a class="btn alt" id="copyLink" href="#">انسخ اللينك</a></div>
+  <div class="share">
+    <a href="install/share-1.png"><img src="install/share-1.png" alt="ده مش فيروس" loading="lazy"></a>
+    <a href="install/share-2.png"><img src="install/share-2.png" alt="خطوات ١ و٢" loading="lazy"></a>
+    <a href="install/share-3.png"><img src="install/share-3.png" alt="خطوات ٣ و٤" loading="lazy"></a>
+    <a href="install/share-4.png"><img src="install/share-4.png" alt="خطوة ٥" loading="lazy"></a>
+    <a href="install/share-5.png"><img src="install/share-5.png" alt="إزاي تتأكد" loading="lazy"></a>
+    <a href="install/share-6.png"><img src="install/share-6.png" alt="من المتصفح" loading="lazy"></a>
+  </div>
+</section>
+
+<div class="footer">© SADA — مشروع مستقل. <a href="./">التطبيق</a> · <a href="download">التنزيل</a> · <a href="versions">الإصدارات</a> · <a href="privacy">الخصوصية</a>.</div>
+</main>
 <script>
-// Every number on this page comes from release.json at load time. A hand-typed
-// version is how this page once showed an old build while the app had moved on,
-// and tool/check_release_numbers.py now fails the build if one comes back.
-(function () {
-  var fmt = function (n) { return Number(n || 0).toLocaleString('en-US'); };
-  fetch('/release.json', { cache: 'no-store' })
-    .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (rel) {
-      if (!rel) return;
-      var ver = document.getElementById('ver-line');
-      if (ver) ver.textContent = 'آخر إصدار ' + rel.version;
-      var line = document.getElementById('apk-line');
-      if (line) {
-        line.textContent = 'الإصدار ' + rel.version +
-          (rel.version_code ? ' · versionCode ' + rel.version_code : '') +
-          (rel.apk_bytes ? ' · ' + fmt(rel.apk_bytes) + ' بايت' : '');
-      }
-      var portable = document.getElementById('portable');
-      if (portable && rel.windows_portable_url) portable.href = rel.windows_portable_url;
-    })
-    .catch(function () {});
+(function(){
+  var url='https://sada-soot.vercel.app/install';
+  var text='دليل تثبيت صدى خطوة بخطوة — ولو ظهر تحذير «تطبيق غير معروف» فهو مش فيروس، الشرح هنا:';
+  function share(e){ if(e) e.preventDefault();
+    if(navigator.share){ navigator.share({title:'تثبيت صدى',text:text,url:url}).catch(function(){}); }
+    else { window.open('https://wa.me/?text='+encodeURIComponent(text+' '+url),'_blank'); }
+  }
+  ['shareTop','shareBottom'].forEach(function(id){var el=document.getElementById(id); if(el) el.addEventListener('click',share);});
+  var copy=document.getElementById('copyLink');
+  if(copy) copy.addEventListener('click',function(e){ e.preventDefault();
+    var done=function(){ copy.textContent='اتنسخ ✓'; setTimeout(function(){copy.textContent='انسخ اللينك';},1800); };
+    if(navigator.clipboard){ navigator.clipboard.writeText(url).then(done).catch(done); } else { done(); }
+  });
+  fetch('release.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(rel){
+    if(!rel) return;
+    var a=document.getElementById('apkDirect');
+    if(a && rel.apk_url){ a.href=rel.apk_url; }
+  }).catch(function(){});
 })();
 </script>
 </body>
