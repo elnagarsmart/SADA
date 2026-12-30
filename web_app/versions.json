@@ -1,5 +1,53 @@
 [
   {
+    "version": "1.0.46",
+    "tag_name": "v1.0.46",
+    "published_at": "2026-12-30T18:50:06Z",
+    "body": "التسجيل بقى محفوظ على جهازك الأول، وبيترفع في طابور بيكمّل لو الشاشة قفلت أو التطبيق اتقفل، وبيحاول تلقائيًا ويقول سبب الفشل بدل ما يختفي. والملفات الكبيرة بتترفع على أجزاء. وفي شاشة «استعادة من السيرفر» بتسأل السيرفر عن كل تسجيل وبتعرض الصوت الموجود وتنزّله تاني. والمشاركة بقت لأكتر من شخص مرة واحدة، والتسجيل اللي صوته مش موجود بقى بيقول كده بوضوح.",
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "sada-android.apk",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.46/sada-android.apk",
+        "size": 59914556
+      },
+      {
+        "name": "sada-windows-portable.zip",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.46/sada-windows-portable.zip",
+        "size": 13735805
+      },
+      {
+        "name": "sada-windows-setup.exe",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.46/sada-windows-setup.exe",
+        "size": 11638239
+      }
+    ]
+  },
+  {
+    "version": "1.0.45",
+    "tag_name": "v1.0.45",
+    "published_at": "2026-12-30T04:01:55Z",
+    "body": "التسجيل بقى محفوظ على جهازك الأول، وبيترفع في طابور بيكمّل لو الشاشة قفلت أو التطبيق اتقفل، وبيحاول تلقائيًا ويقول سبب الفشل بدل ما يختفي. والملفات الكبيرة بتترفع على أجزاء. وفي شاشة «استعادة من السيرفر» بتسأل السيرفر عن كل تسجيل وبتعرض الصوت الموجود وتنزّله تاني. والمشاركة بقت لأكتر من شخص مرة واحدة، والتسجيل اللي صوته مش موجود بقى بيقول كده بوضوح.",
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "sada-android.apk",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.45/sada-android.apk",
+        "size": 59444771
+      },
+      {
+        "name": "sada-windows-portable.zip",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.45/sada-windows-portable.zip",
+        "size": 13685066
+      },
+      {
+        "name": "sada-windows-setup.exe",
+        "browser_download_url": "https://github.com/elnagarsmart/SADA/releases/download/v1.0.45/sada-windows-setup.exe",
+        "size": 11603194
+      }
+    ]
+  },
+  {
     "version": "1.0.44",
     "tag_name": "v1.0.44",
     "published_at": "2026-12-28T21:31:54Z",

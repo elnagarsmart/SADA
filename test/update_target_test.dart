@@ -92,10 +92,15 @@ void main() {
         .where((version) => version.isNotEmpty)
         .toList();
     expect(listed, isNotEmpty);
-    expect(listed, isNot(contains(live.version)),
-        reason: 'the current release is rendered from release.json, not from the list');
-    expect(live.isNewerThan(listed.first), isTrue,
-        reason: 'an install of ${listed.first} must be offered ${live.version}');
+    // The list is the published releases, so it may already carry the current
+    // one; the page renders that card from release.json and skips the duplicate.
+    expect(
+      File('web_app/versions.html').readAsStringSync().contains('tag === current'),
+      isTrue,
+      reason: 'the page must skip the release it already shows on top',
+    );
+    expect(listed.first == live.version || live.isNewerThan(listed.first), isTrue,
+        reason: 'the newest listed release cannot be ahead of ${live.version}');
   });
 
   test('release.json never runs ahead of the source that builds the binaries', () {
