@@ -83,13 +83,17 @@ void main() {
     // The changelog's current card is filled from release.json at load time,
     // so every version written into the page by hand is history, and the
     // newest of them must be older than what release.json announces.
-    final listed = RegExp(r'<h3>(\d+\.\d+\.\d+)</h3>')
-        .allMatches(File('web_app/versions.html').readAsStringSync())
-        .map((match) => match.group(1)!)
+    // The list below the current card is the published release list, so the
+    // newest version there is the build people already have installed.
+    final listed = (jsonDecode(File('web_app/versions.json').readAsStringSync())
+            as List<dynamic>)
+        .map((entry) => ((entry as Map<String, dynamic>)['tag_name'] as String? ?? '')
+            .replaceFirst(RegExp(r'^v'), ''))
+        .where((version) => version.isNotEmpty)
         .toList();
     expect(listed, isNotEmpty);
     expect(listed, isNot(contains(live.version)),
-        reason: 'the current release is rendered from release.json, not typed in');
+        reason: 'the current release is rendered from release.json, not from the list');
     expect(live.isNewerThan(listed.first), isTrue,
         reason: 'an install of ${listed.first} must be offered ${live.version}');
   });

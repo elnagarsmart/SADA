@@ -8,6 +8,7 @@ import '../app.dart';
 import '../models.dart';
 import '../open_link.dart';
 import '../platform/bytes.dart';
+import '../services/listen_later.dart';
 import '../services/playback_queue.dart';
 import '../services/share_service.dart';
 import '../services/whatsapp_share.dart';
@@ -82,6 +83,11 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
   @override
   void initState() {
     super.initState();
+    if (!ListenLater.instance.isLoaded) {
+      ListenLater.instance.load().then((_) {
+        if (mounted) setState(() {});
+      });
+    }
     _trimStartMs = widget.recording.trimStartMs;
     _trimEndMs = widget.recording.trimEndMs;
     _player.onPlayerComplete.listen((_) {
@@ -702,6 +708,20 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
     }
   }
 
+  /// «اسمعلها بعدين»: a local reminder, so a long recording can be left for
+  /// later without it disappearing among the rest.
+  Future<void> _toggleListenLater(Recording recording) async {
+    final saved = await ListenLater.instance.toggle(recording.id);
+    if (!mounted) return;
+    setState(() {});
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(saved
+          ? 'حفظناها في «اسمعلها بعدين»'
+          : 'شيلناها من «اسمعلها بعدين»'),
+      duration: const Duration(seconds: 2),
+    ));
+  }
+
   /// What he can do with this recording, in words. The bar used to hold five
   /// bare icons; on a phone that is five guesses.
   Widget _actionRow(Recording recording) {
@@ -734,6 +754,12 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
         ],
         if (recording.isMine || recording.canDownload)
           button('تنزيل', Icons.download_rounded, _download),
+        if (recording.isMine || recording.canListen)
+          button(
+            ListenLater.instance.contains(recording.id) ? 'مش بعدين' : 'بعدين',
+            Icons.schedule_rounded,
+            () => _toggleListenLater(recording),
+          ),
         if (recording.isMine)
           button('حذف', Icons.delete_outline_rounded, _delete, danger: true),
       ],

@@ -3,23 +3,22 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('only the current release card offers a download', () {
+  test('only the current release card offers the newest download', () {
     final page = File('web_app/versions.html').readAsStringSync();
-    final cards = RegExp(r'<article class="card[^>]*">.*?</article>', dotAll: true)
-        .allMatches(page)
-        .map((match) => match.group(0)!)
-        .toList();
-    expect(cards.length, greaterThan(1), reason: 'the page keeps older releases listed');
-    // The current card is filled from release.json and is the only one allowed
-    // to link the rolling files: /downloads holds the newest build, so an older
-    // card handing it over would lie about what the download is.
-    final current = cards.where((card) => card.contains('id="current-card"')).toList();
-    expect(current.length, 1, reason: 'there is exactly one current card');
-    expect(RegExp(r'href="downloads/').allMatches(current.single).length, 2,
+    // The current card is filled from release.json at load time and is the one
+    // place the newest build is handed over.
+    expect(RegExp(r'id="current-card"').allMatches(page).length, 1,
+        reason: 'there is exactly one current card');
+    expect(page.contains('id="cur-apk"') && page.contains('id="cur-win"'), isTrue,
         reason: 'the current card links the APK and the Windows setup');
-    for (final older in cards.where((card) => card != current.single)) {
-      expect(older.contains('downloads/'), isFalse,
-          reason: 'an older card must not hand over the current file');
-    }
+    expect(page.contains("fetch('release.json'"), isTrue,
+        reason: 'the current card cannot announce a version the app does not serve');
+    // No card hands over a rolling file: every older card links its own release
+    // assets from the published list, so a card can never lie about what the
+    // download is.
+    expect(page.contains('href="downloads/'), isFalse,
+        reason: 'a card must not link a rolling download path');
+    expect(page.contains("fetch('versions.json'"), isTrue,
+        reason: 'older cards come from the published release list');
   });
 }

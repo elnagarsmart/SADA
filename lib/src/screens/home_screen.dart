@@ -12,11 +12,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../app.dart';
 import '../audio_settings.dart';
 import '../models.dart';
+import '../services/listen_later.dart';
 import '../services/playback_queue.dart';
 import '../platform/bytes.dart';
 import '../platform/incoming_audio.dart';
 import '../storage/audio_length.dart';
 import '../storage/audio_probe.dart';
+import '../storage/zip_writer.dart';
 import '../services/upload_log.dart';
 import '../services/upload_worker.dart';
 import '../storage/upload_queue.dart';
@@ -89,6 +91,7 @@ class _HomeScreenState extends State<HomeScreen>
   bool _ampSeen = false;
   Timer? _ampFallback;
   bool _busy = false;
+  String? _busyProgress;
   bool _loading = true;
   String? _error;
   UpdateInfo? _update;
@@ -98,6 +101,7 @@ class _HomeScreenState extends State<HomeScreen>
   Timer? _noticeTimer;
   SadaServices? _services;
   String _query = '';
+  bool _onlyLater = false;
   _SortMode _sort = _SortMode.newest;
   bool _offline = false;
   int _friendRequests = 0;
@@ -107,6 +111,7 @@ class _HomeScreenState extends State<HomeScreen>
   List<Recording> get _visibleMine {
     final term = _query.trim().toLowerCase();
     final list = _mine.where((recording) {
+      if (_onlyLater && !ListenLater.instance.contains(recording.id)) return false;
       if (term.isEmpty) return true;
       return recording.title.toLowerCase().contains(term) ||
           (recording.description ?? '').toLowerCase().contains(term);
@@ -129,6 +134,12 @@ class _HomeScreenState extends State<HomeScreen>
   @override
   void initState() {
     super.initState();
+    // «اسمعلها بعدين» lives on the device, so the filter is ready before the
+    // first network call returns.
+    ListenLater.instance.load().then((_) {
+      if (mounted) setState(() {});
+    });
+    ListenLater.instance.addListener(_onListenLaterChanged);
     _checkUpdate();
     // Once a day, not in a loop: a version check on launch and then daily.
     _dailyCheck = Timer.periodic(const Duration(days: 1), (_) => _checkUpdate());
@@ -194,6 +205,7 @@ class _HomeScreenState extends State<HomeScreen>
     _services?.notifications.stop();
     _dailyCheck?.cancel();
     _sharePoll?.cancel();
+    ListenLater.instance.removeListener(_onListenLaterChanged);
     _ampSub?.cancel();
     _timer?.cancel();
     _recorder.dispose();
@@ -855,6 +867,70 @@ class _HomeScreenState extends State<HomeScreen>
     PlaybackQueue.instance.clear();
   }
 
+  /// «تنزيل الكل»: one file instead of one download per recording. A recording
+  /// whose audio cannot be read is counted and named at the end instead of
+  /// silently missing from the archive.
+  Future<void> _downloadAll(List<Recording> items) async {
+    if (!supportsFileDownload) {
+      _showMessage('التنزيل المباشر متاح في تطبيقات الجوال والكمبيوتر.');
+      return;
+    }
+    if (items.isEmpty) return;
+    final services = SadaScope.of(context);
+    setState(() => _busy = true);
+    final zip = ZipWriter();
+    var failed = 0;
+    try {
+      for (var i = 0; i < items.length; i++) {
+        final recording = items[i];
+        if (mounted) {
+          setState(() => _busyProgress = 'بنجهّز ${i + 1} من ${items.length}…');
+        }
+        try {
+          final url = await services.recordings.downloadUrl(recording);
+          final bytes = await readFileBytes(url);
+          final dot = recording.storagePath.lastIndexOf('.');
+          final extension =
+              dot >= 0 ? recording.storagePath.substring(dot + 1) : 'm4a';
+          zip.addFile('${_archiveName(recording.title)}.$extension', bytes);
+        } catch (_) {
+          failed++;
+        }
+      }
+      if (zip.entryCount == 0) {
+        _showMessage('مفيش تسجيل قدرنا نقرا صوته.');
+        return;
+      }
+      final stamp = DateTime.now();
+      final path = await saveDownload(
+        zip.build(),
+        'sada-${stamp.year}-${stamp.month.toString().padLeft(2, '0')}-${stamp.day.toString().padLeft(2, '0')}.zip',
+      );
+      _showMessage(failed == 0
+          ? 'الملف اتحفظ في: $path'
+          : 'الملف اتحفظ في: $path — $failed تسجيل صوتهم مش موجود.');
+    } catch (error) {
+      _showMessage(sadaErrorText(error, 'مش قادرين نجهّز الملف'));
+    } finally {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _busyProgress = null;
+        });
+      }
+    }
+  }
+
+  /// A file name a phone, a PC and a mac all accept: the recording's own name
+  /// with the characters those systems refuse taken out.
+  String _archiveName(String title) {
+    final cleaned = title
+        .replaceAll(RegExp(r'[\\/:*?"<>|]'), ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+    return cleaned.isEmpty ? 'تسجيل' : cleaned;
+  }
+
   /// The update card shows only for a version newer than this build, and only
   /// until he closes it: the version he closed stays closed on this device.
   Future<void> _checkUpdate() async {
@@ -1510,6 +1586,11 @@ class _HomeScreenState extends State<HomeScreen>
     await _refresh();
   }
 
+  void _onListenLaterChanged() {
+    if (!mounted) return;
+    setState(() {});
+  }
+
   Widget _mineSection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1522,15 +1603,34 @@ class _HomeScreenState extends State<HomeScreen>
                 child: Text('تسجيلاتي', style: SadaText.display(size: 18)),
               ),
               Text(
-                  _query.trim().isEmpty
-                      ? '${_mine.length} ملف'
-                      : '${_visibleMine.length} من ${_mine.length}',
+                  _busyProgress ??
+                      (_query.trim().isEmpty
+                          ? '${_mine.length} ملف'
+                          : '${_visibleMine.length} من ${_mine.length}'),
                   style: SadaText.style(size: 11.5, color: SadaColors.muted)),
+              if (ListenLater.instance.count > 0)
+                IconButton(
+                  tooltip: _onlyLater ? 'اعرض كل التسجيلات' : 'اسمعلها بعدين',
+                  icon: Icon(
+                    _onlyLater
+                        ? Icons.bookmark_rounded
+                        : Icons.bookmark_border_rounded,
+                    size: 21,
+                    color: _onlyLater ? SadaColors.primary : null,
+                  ),
+                  onPressed: () => setState(() => _onlyLater = !_onlyLater),
+                ),
               if (_visibleMine.length > 1 && !_selecting)
                 IconButton(
                   tooltip: 'شغّل الكل',
                   icon: const Icon(Icons.play_circle_outline_rounded, size: 22),
                   onPressed: () => _playAll(_visibleMine),
+                ),
+              if (_visibleMine.length > 1 && !_selecting)
+                IconButton(
+                  tooltip: 'تنزيل الكل كملف مضغوط',
+                  icon: const Icon(Icons.folder_zip_outlined, size: 20),
+                  onPressed: _busy ? null : () => _downloadAll(_visibleMine),
                 ),
               if (_mine.length > 1)
                 IconButton(
