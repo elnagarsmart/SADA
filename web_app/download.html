@@ -69,7 +69,7 @@ h2{font-size:clamp(30px,5vw,48px);line-height:1.2;margin:55px 0 12px}.sub{color:
   var site='sada-soot.vercel.app', base='https://'+site;
   // Every download link comes from release.json at load time. There used to be
   // a copy of the APK sitting in /downloads on this site, and it stayed on
-  // 1.0.35 while the app moved on: the site handed out a month-old build.
+  // an old number while the app moved on: the site handed out a month-old build.
   var apk='https://github.com/elnagarsmart/SADA/releases/latest', exe=apk;
   fetch('release.json', { cache: 'no-store' })
     .then(function (r) { return r.ok ? r.json() : null; })
