@@ -23,6 +23,10 @@ class AuthScreen extends StatefulWidget {
   /// reset flow instead of having to find it themselves.
   static bool openInReset = false;
 
+  /// Set by a link that lands here to make an account: `/s/<token>` carries
+  /// «إنشاء حساب» for whoever just listened to a shared recording.
+  static bool openInSignup = false;
+
   @override
   State<AuthScreen> createState() => _AuthScreenState();
 }
@@ -89,6 +93,9 @@ class _AuthScreenState extends State<AuthScreen> {
     if (AuthScreen.openInReset) {
       AuthScreen.openInReset = false;
       _mode = _Mode.reset;
+    } else if (AuthScreen.openInSignup) {
+      AuthScreen.openInSignup = false;
+      _mode = _Mode.signup;
     }
     _checkUpdate();
   }

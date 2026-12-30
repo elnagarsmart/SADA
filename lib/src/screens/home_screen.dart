@@ -1608,17 +1608,25 @@ class _HomeScreenState extends State<HomeScreen>
                           ? '${_mine.length} ملف'
                           : '${_visibleMine.length} من ${_mine.length}'),
                   style: SadaText.style(size: 11.5, color: SadaColors.muted)),
-              if (ListenLater.instance.count > 0)
-                IconButton(
-                  tooltip: _onlyLater ? 'اعرض كل التسجيلات' : 'اسمعلها بعدين',
+              // Always on screen: a filter that only appears after you have
+              // used it once looks like the feature does not exist. With
+              // nothing saved it is still there, greyed out, and says why.
+              IconButton(
+                  tooltip: ListenLater.instance.count == 0
+                      ? 'مفيش تسجيلات محفوظة في «اسمعلها بعدين» — دوس «بعدين» في أي تسجيل'
+                      : (_onlyLater ? 'اعرض كل التسجيلات' : 'اسمعلها بعدين'),
                   icon: Icon(
                     _onlyLater
                         ? Icons.bookmark_rounded
                         : Icons.bookmark_border_rounded,
                     size: 21,
-                    color: _onlyLater ? SadaColors.primary : null,
+                    color: _onlyLater
+                        ? SadaColors.primary
+                        : (ListenLater.instance.count == 0 ? SadaColors.muted : null),
                   ),
-                  onPressed: () => setState(() => _onlyLater = !_onlyLater),
+                  onPressed: ListenLater.instance.count == 0
+                      ? null
+                      : () => setState(() => _onlyLater = !_onlyLater),
                 ),
               if (_visibleMine.length > 1 && !_selecting)
                 IconButton(

@@ -83,6 +83,11 @@ class SadaRoot extends StatelessWidget {
       builder: (context, snapshot) {
         final user = services.auth.currentUser;
         if (user == null) {
+          // A link can ask for the sign-up tab: `?screen=signup` comes from the
+          // share page, where someone just listened and may want their own.
+          if (Uri.base.queryParameters['screen'] == 'signup') {
+            AuthScreen.openInSignup = true;
+          }
           return const AuthScreen();
         }
         return _ProfileGate(key: ValueKey(user.id));
